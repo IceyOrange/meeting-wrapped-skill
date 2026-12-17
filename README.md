@@ -4,13 +4,35 @@
 
 ## 安装
 
-将 `skills/meeting-wrapped` 整个目录复制到支持 `SKILL.md` 的客户端技能目录，例如 Codex 项目中的 `.agents/skills/meeting-wrapped/`。保留 `references/` 相对路径。
+将 `skills/meeting-wrapped` 整个目录复制到支持 `SKILL.md` 的客户端技能目录，例如 Codex 项目中的 `.agents/skills/meeting-wrapped/`。保留 `assets/`、`references/`、`scripts/`、`examples/` 的完整目录结构。字体资源约22MB，供离线构建使用。
 
 ## 使用
 
 > 使用 meeting-wrapped，结合我在 Moonix 的所有可访问记录，制作自启动以来的个人会议回顾。
 
 需要已授权的 Moonix 只读连接器，或用户提供的记录导出。这个仓库本身不提供 MCP 服务，也不会自动配置 OAuth。工具缺失时先说明访问限制；数据缺失时降级，不补造数字。
+
+## 让不同 Agent 使用同一套前端
+
+默认视觉契约 **1.0.0**。Agent 应先读 [前端视觉契约](skills/meeting-wrapped/references/frontend-spec.md)，按 schema 填写真实数据，然后复用随包 HTML/CSS/JS；不从风格描述重新设计页面。
+
+```bash
+python skills/meeting-wrapped/scripts/test_build.py
+python skills/meeting-wrapped/scripts/build_report.py skills/meeting-wrapped/examples/demo.json /tmp/meeting-wrapped-demo.html
+# 真实报告：将 examples/demo.json 换成位于私有工作区的 report-data.json。
+```
+
+可选的浏览器验收（已安装 Playwright 与 Chromium 时）：
+
+```bash
+python skills/meeting-wrapped/scripts/check_frontend.py
+# 只有明确更新默认视觉版本时才重做参考图：
+python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
+```
+
+构建只依赖 Python 3.9+。可选 `fonttools` 自动裁剪随包字体以缩小输出；未安装时使用完整字体，仍可离线打开。模板支持所有必备模块与可选里程碑、节奏、极值、发言洞察、想法回声和会议提问。结构化输入会校验来源引用、字段和四维字母一致性。
+
+对照 [手机参考图](skills/meeting-wrapped/examples/reference-mobile.png) 与 [桌面参考图](skills/meeting-wrapped/examples/reference-desktop.png)。参考图和 [demo.json](skills/meeting-wrapped/examples/demo.json) 均为虚构数据，不能用于真实报告。字体、断点、组件和交互保持一致；不同内容长度与浏览器引擎仍可能改变具体换行。
 
 ## 设计要点
 
@@ -25,6 +47,9 @@
 
 - [SKILL.md](skills/meeting-wrapped/SKILL.md)：主工作流程。
 - [数据口径](skills/meeting-wrapped/references/data-methods.md)：统计、发言、极值及里程碑规范。
+- [前端视觉契约](skills/meeting-wrapped/references/frontend-spec.md)：精确设计变量、字号、组件结构、断点与默认实现。
+- [数据 Schema](skills/meeting-wrapped/references/report-data.schema.json)：结构化内容格式。
+- [默认前端](skills/meeting-wrapped/assets/report.template.html)：配套 CSS、JS 与离线字体。
 - [报告与交互](skills/meeting-wrapped/references/report-design.md)：视觉、引用浮层、四色人格卡、字母填色、字体排版和验收。
 
 本仓库只包含通用方法，不包含真实用户的录音、逐字稿、个人报告或授权材料。Impeccable 为可选的外部设计工具，未将其源码或运行时打包进本仓库。

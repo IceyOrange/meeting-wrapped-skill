@@ -1,0 +1,360 @@
+{
+  "meta": {
+    "displayName": "示例用户",
+    "title": "Meeting Wrapped · 虚构演示",
+    "range": "2025.07.01—2025.08.15",
+    "cutoff": "2025.08.15",
+    "timezone": "Asia/Shanghai",
+    "demo": true
+  },
+  "overview": {
+    "headline": "那些认真聊过的事，正在连成一条路。",
+    "description": "自启动以来，产品的提问、内容的构想和协作的下一步，在这些声音里慢慢连起来。",
+    "durationLabel": "已核实录音时长",
+    "hours": "4.5",
+    "days": "0.19",
+    "note": "以下全部为虚构演示：6 条录音均提供时长，合计 4.5 小时。"
+  },
+  "persona": {
+    "code": "ENTP",
+    "name": "点子联结者",
+    "tagline": "把问题问深一点，让可能多一点。",
+    "summary": "你在示例对话里，会先连接不同想法，再尝试把它们变成可以讨论的方案。",
+    "note": "演示画像不对应真实用户。填色是定性支持程度，不是心理分数。",
+    "axes": [
+      {
+        "key": "EI",
+        "letter": "E",
+        "support": 1,
+        "title": "在交流中，把想法展开。",
+        "description": "示例用户主动连接不同人的问题。",
+        "note": "本维度只使用虚构的演示描述。",
+        "sourceIds": [
+          "demo-1",
+          "demo-2"
+        ]
+      },
+      {
+        "key": "SN",
+        "letter": "N",
+        "support": 3,
+        "title": "从具体问题，想到新的组织方式。",
+        "description": "示例内容把分类和检索连接成一套方法。",
+        "note": "本维度只使用虚构的演示描述。",
+        "sourceIds": [
+          "demo-1",
+          "demo-2"
+        ]
+      },
+      {
+        "key": "TF",
+        "letter": "T",
+        "support": 2,
+        "title": "你会追问：这个判断，凭什么？",
+        "description": "示例发言要求用任务检查方案是否有效。",
+        "note": "本维度只使用虚构的演示描述。",
+        "sourceIds": [
+          "demo-1",
+          "demo-2"
+        ]
+      },
+      {
+        "key": "JP",
+        "letter": "P",
+        "support": 1,
+        "title": "留住几个值得继续探索的可能。",
+        "description": "示例内容在验证前保留多种方案。",
+        "note": "本维度只使用虚构的演示描述。",
+        "sourceIds": [
+          "demo-1",
+          "demo-2"
+        ]
+      }
+    ]
+  },
+  "milestones": [
+    {
+      "date": "07.08",
+      "status": "个人提案",
+      "title": "把一个模糊想法，变成可讨论的方案。",
+      "description": "示例用户提出按主题整理反馈；团队决定先讨论小范围试用。",
+      "sourceIds": [
+        "demo-1"
+      ]
+    },
+    {
+      "date": "08.05",
+      "status": "团队决策",
+      "title": "先验证最重要的一步。",
+      "description": "示例团队选择先做原型验证，此处没有把讨论写成已经交付的成果。",
+      "sourceIds": [
+        "demo-2"
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "label": "已核实录音时长",
+      "value": "4.5",
+      "unit": "小时",
+      "note": "6 条示例录音提供时长。"
+    },
+    {
+      "label": "录音条数",
+      "value": "6",
+      "note": "演示记录，不等于真实会议场次。"
+    },
+    {
+      "label": "我的待办",
+      "value": "8",
+      "note": "示例中的已采纳个人待办。"
+    },
+    {
+      "label": "标记完成",
+      "value": "5",
+      "note": "仅为演示完成勾选状态。"
+    }
+  ],
+  "rhythm": {
+    "months": [
+      {
+        "label": "7 月",
+        "value": 2,
+        "unit": "h",
+        "caption": "3 条录音"
+      },
+      {
+        "label": "8 月",
+        "value": 2.5,
+        "unit": "h",
+        "caption": "3 条录音"
+      }
+    ],
+    "dayparts": [
+      {
+        "label": "早间",
+        "value": 2,
+        "unit": "条"
+      },
+      {
+        "label": "午后",
+        "value": 3,
+        "unit": "条"
+      },
+      {
+        "label": "晚间",
+        "value": 1,
+        "unit": "条"
+      }
+    ],
+    "week": [
+      {
+        "label": "周一至周五",
+        "value": 5,
+        "unit": "条"
+      },
+      {
+        "label": "周末",
+        "value": 1,
+        "unit": "条"
+      }
+    ],
+    "note": "虚构节奏。月份按实际覆盖范围展示，不作为完整月份比较。"
+  },
+  "extremes": [
+    {
+      "label": "把话题聊得最久",
+      "value": "1 小时 40 分",
+      "caption": "07.08 · 示例产品讨论",
+      "sourceIds": [
+        "demo-1"
+      ]
+    },
+    {
+      "label": "最早开场",
+      "value": "09:00",
+      "caption": "08.05 · 示例原型讨论",
+      "sourceIds": [
+        "demo-2"
+      ]
+    },
+    {
+      "label": "最晚开场",
+      "value": "18:30",
+      "caption": "07.15 · 示例内容讨论",
+      "sourceIds": [
+        "demo-3"
+      ]
+    }
+  ],
+  "themes": [
+    {
+      "title": "让信息更容易被找到",
+      "keywords": [
+        "分类",
+        "检索",
+        "反馈"
+      ],
+      "description": "从不同提问里，反复出现的是同一个关心：信息怎样在需要时派上用场。",
+      "meetingCount": 2,
+      "sourceIds": [
+        "demo-1",
+        "demo-2"
+      ]
+    },
+    {
+      "title": "让想法更容易被理解",
+      "keywords": [
+        "表达",
+        "内容",
+        "用户场景"
+      ],
+      "description": "示例讨论不只关心做什么，也关心怎样把价值讲清楚。",
+      "meetingCount": 2,
+      "sourceIds": [
+        "demo-2",
+        "demo-3"
+      ]
+    }
+  ],
+  "speaking": {
+    "coverage": "只展示 2 条虚构的对话样本，不代表真实用户的平均水平。",
+    "metrics": [
+      {
+        "label": "样本平均发言占比",
+        "value": "25%",
+        "note": "仅用于演示数字卡片。"
+      },
+      {
+        "label": "最长连续发言",
+        "value": "45",
+        "unit": "秒",
+        "note": "虚构片段，不对应实际音频。"
+      },
+      {
+        "label": "提问轮次",
+        "value": "10",
+        "unit": "轮",
+        "note": "虚构的示例统计。"
+      }
+    ],
+    "summary": "把“这是什么”再问成“为什么这样”，让讨论多走一步。",
+    "sourceIds": [
+      "demo-1",
+      "demo-2"
+    ]
+  },
+  "echoes": [
+    {
+      "label": "整理与查找",
+      "before": {
+        "date": "07.08",
+        "title": "先把反馈放在一起。",
+        "description": "虚构提案：把同一主题的信息连起来。",
+        "sourceIds": [
+          "demo-1"
+        ]
+      },
+      "after": {
+        "date": "08.05",
+        "title": "需要时，能不能找到它？",
+        "description": "虚构原型讨论：用检索任务检查整理方式。",
+        "sourceIds": [
+          "demo-2"
+        ]
+      }
+    },
+    {
+      "label": "表达与场景",
+      "before": {
+        "date": "07.15",
+        "title": "让别人听懂这个想法。",
+        "description": "虚构内容讨论关注说明方式。",
+        "sourceIds": [
+          "demo-3"
+        ]
+      },
+      "after": {
+        "date": "08.05",
+        "title": "把它放进一个真实任务。",
+        "description": "虚构讨论用具体任务验证表达。",
+        "sourceIds": [
+          "demo-2"
+        ]
+      }
+    }
+  ],
+  "inspiration": {
+    "title": "正式会议之外，留一点自由生长。",
+    "description": "这里单独放少量虚构的产品随想，不放大它们在会议中的占比。",
+    "items": [
+      {
+        "date": "07.12 · 个人随记",
+        "title": "如果记录能按问题聚在一起？",
+        "description": "这是用于演示灵感卡片的虚构构想。",
+        "sourceIds": [
+          "demo-4"
+        ]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "text": "这一步，具体帮谁省下了什么？",
+      "reason": "这是根据示例主题生成的未来提问，不是历史原话。"
+    },
+    {
+      "text": "先验证哪件事，会最有帮助？",
+      "reason": "让下次讨论从一个可以检查的问题开始。"
+    }
+  ],
+  "share": {
+    "workTitle": "从一个好问题，走到下一步行动。",
+    "workCaption": "个人构想与团队讨论，分别留下标记。",
+    "note": "虚构演示 · 6 条示例录音，合计 4.5 小时。"
+  },
+  "closing": {
+    "quote": {
+      "date": "07.08 · 虚构产品讨论",
+      "text": "“先把问题说清楚，再决定做什么。”",
+      "sourceIds": [
+        "demo-1"
+      ]
+    },
+    "response": "这些虚构片段，只为展示回顾怎样回应一个人的表达。",
+    "message": "还有你希望事情变得更好的方式。",
+    "everyday": {
+      "date": "07.12 · 虚构文本记录",
+      "text": "“今天的咖啡，刚刚好。”",
+      "sourceIds": [
+        "demo-4"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "id": "demo-1",
+      "date": "2025.07.08",
+      "title": "虚构：产品反馈整理讨论",
+      "excerpt": "演示提案与讨论，不代表真实会议。示例原话：先把问题说清楚，再决定做什么。"
+    },
+    {
+      "id": "demo-2",
+      "date": "2025.08.05",
+      "title": "虚构：检索原型验证讨论",
+      "excerpt": "讨论用一个具体任务检查原型，全部内容用于模板演示。"
+    },
+    {
+      "id": "demo-3",
+      "date": "2025.07.15",
+      "title": "虚构：产品内容说明讨论",
+      "excerpt": "讨论怎样用具体用户场景表达产品价值，全部内容为虚构。"
+    },
+    {
+      "id": "demo-4",
+      "date": "2025.07.12",
+      "title": "虚构：个人随记与生活文本",
+      "excerpt": "用于展示产品随想和一句生活记录，不对应真实用户。"
+    }
+  ]
+}

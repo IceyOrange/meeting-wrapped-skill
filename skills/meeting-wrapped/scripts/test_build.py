@@ -1,0 +1,23 @@
+import copy,json,unittest,hashlib
+from pathlib import Path
+from build_report import ROOT,build,validate,check_references
+class ContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.demo=json.loads((ROOT/'examples/demo.json').read_text(encoding='utf-8'));cls.schema=json.loads((ROOT/'references/report-data.schema.json').read_text(encoding='utf-8'))
+    def test_asset_fingerprints(self):
+        manifest=json.loads((ROOT/'assets/manifest.json').read_text(encoding='utf-8'))
+        for name,digest in manifest['sha256'].items():self.assertEqual(hashlib.sha256((ROOT/'assets'/name).read_bytes()).hexdigest(),digest,name)
+    def test_fixture_and_axis_consistency(self):
+        validate(self.demo,self.schema,self.schema);check_references(self.demo)
+        bad=copy.deepcopy(self.demo);bad['persona']['code']='INTP'
+        with self.assertRaisesRegex(ValueError,'differs'):check_references(bad)
+    def test_broken_source_cannot_ship(self):
+        bad=copy.deepcopy(self.demo);bad['themes'][0]['sourceIds']=['not-in-records']
+        with self.assertRaisesRegex(ValueError,'Unknown citation'):check_references(bad)
+    def test_missing_duration_and_topics_are_allowed(self):
+        small=copy.deepcopy(self.demo);small['overview'].pop('hours');small['overview'].pop('days');small['themes']=[];small['persona'].pop('axes');small['persona'].pop('code');validate(small,self.schema,self.schema);check_references(small)
+    def test_script_escape_and_single_template_pass(self):
+        data=copy.deepcopy(self.demo);data['overview']['description']='</script><script>alert(1)</script> {{REPORT_CSS}}'
+        html=build(data);self.assertNotIn('</script><script>alert(1)',html);self.assertIn('\\u003c/script',html);self.assertIn('{{REPORT_CSS}}',html);self.assertIn('data:font/woff;base64,',html);self.assertNotIn('<link ',html);self.assertEqual(html,build(data))
+if __name__=='__main__':unittest.main()
