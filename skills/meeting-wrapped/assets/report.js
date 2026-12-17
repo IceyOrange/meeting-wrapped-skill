@@ -1,4 +1,4 @@
-/* Meeting Wrapped renderer 1.2.0. Data is text, never HTML. No network requests. */
+/* Meeting Wrapped renderer 1.2.1. Data is text, never HTML. No network requests. */
 (()=>{'use strict';
 const d=JSON.parse(document.getElementById('report-data').textContent),root=document.getElementById('report-content'),nav=document.querySelector('.chapter-nav');
 const E=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined&&text!==null)e.textContent=String(text);return e};
