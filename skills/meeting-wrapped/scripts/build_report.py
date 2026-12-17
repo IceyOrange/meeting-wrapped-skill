@@ -68,8 +68,6 @@ def check_content_contract(data):
         elif isinstance(item,list):
             for i,value in enumerate(item):walk(value,path+'['+str(i)+']')
     walk(data)
-    for q in data.get('quiz',[]):
-        if q['correctIndex']>=len(q['options']) or len(set(q['options']))!=len(q['options']):raise ValueError('Quiz needs distinct options and a valid answer index')
     overview=data['overview']
     if overview.get('importedAudio') and 'seconds' not in overview['importedAudio']:raise ValueError('importedAudio.seconds is required for the combined total')
     if 'hours' in overview:
@@ -83,7 +81,6 @@ def check_content_contract(data):
             if (lower and not -1e-6<=actual-number<step+1e-6) or (not lower and abs(number-actual)>step/2+1e-6):raise ValueError('overview.'+key+': display differs from recordingSeconds; use combined recording and imported seconds, not rounded hours')
     for metric in data['metrics']+data.get('speaking',{}).get('metrics',[]):
         if ('%' in str(metric['value']) or metric.get('unit')=='%') and not metric.get('note'):raise ValueError('Percentage metrics require note with numerator, denominator and aggregation method')
-    if data.get('extremes') and not data.get('extremesScope'):raise ValueError('extremesScope is required: identify population and comparison sampleCount')
     if 'rhythm' not in data:return
     r=data['rhythm']
     if not 0<=r['durationSampleCount']<=r['timeSampleCount']<=r['recordCount']:raise ValueError('rhythm sample counts are inconsistent')

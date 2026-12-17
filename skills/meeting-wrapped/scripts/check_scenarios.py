@@ -9,9 +9,8 @@ def main():
   x=copy.deepcopy(data);x['persona']['code']=''.join(letters)
   for axis,letter in zip(x['persona']['axes'],letters):axis['letter']=letter
   cases.append(('type-'+''.join(letters),x))
- for key in ['milestones','rhythm','extremes','echoes','closing','share']:
+ for key in ['milestones','rhythm','echoes','closing','share']:
   x=copy.deepcopy(data);x.pop(key)
-  if key=='extremes':x.pop('extremesScope')
   cases.append(('without-'+key,x))
  x=copy.deepcopy(data);x['persona'].pop('axes');x['persona'].pop('code');x['persona']['fallbackReason']='仅有外部材料，缺少可确认的本人发言或个人文字，尚不能完成四维分析。';cases.append(('explicit-fallback',x))
  x=copy.deepcopy(x)
@@ -20,9 +19,6 @@ def main():
  cases.append(('minimal',x))
  for label,early,late in [('夜猫子型','01:30','12:00'),('朝九晚六型','09:00','18:30'),('早鸟开场型','06:30','17:00'),('晚间开场型','12:00','21:00'),('自己的节奏型','11:00','15:00')]:
   x=copy.deepcopy(data)
-  for item in x['extremes']:
-   if item['statistic']=='earliestStart':item['value']=early
-   if item['statistic']=='latestStart':item['value']=late
   x['rhythm']['startExtremes'].update(earliest=early,latest=late);x['rhythm'].pop('hourlyStarts',None)
   cases.append(('timing-'+label,x))
  for seconds in [30,7200,14400,16200,18001]:

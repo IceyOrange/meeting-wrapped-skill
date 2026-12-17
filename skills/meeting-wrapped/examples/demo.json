@@ -309,35 +309,6 @@
       0
     ]
   },
-  "extremes": [
-    {
-      "label": "把话题聊得最久",
-      "value": "1 小时 40 分",
-      "caption": "07.08 · 示例产品讨论",
-      "sourceIds": [
-        "demo-1"
-      ],
-      "statistic": "longestDuration"
-    },
-    {
-      "label": "最早开场",
-      "value": "09:00",
-      "caption": "08.05 · 示例原型讨论",
-      "sourceIds": [
-        "demo-2"
-      ],
-      "statistic": "earliestStart"
-    },
-    {
-      "label": "最晚开场",
-      "value": "18:30",
-      "caption": "07.15 · 示例内容讨论",
-      "sourceIds": [
-        "demo-3"
-      ],
-      "statistic": "latestStart"
-    }
-  ],
   "themes": [
     {
       "title": "让信息更容易被找到",
@@ -471,10 +442,5 @@
       "title": "虚构：个人随记与生活文本",
       "excerpt": "用于展示产品随想和一句生活记录，不对应真实用户。"
     }
-  ],
-  "extremesScope": {
-    "population": "meetings",
-    "sampleCount": 3,
-    "note": "仅比较虚构示例中的3场会议，保留长记录。"
-  }
+  ]
 }

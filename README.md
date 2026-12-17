@@ -1,97 +1,68 @@
-# Meeting Wrapped Skill
+# Meeting Wrapped Skill · 1.7.0
 
-从单一用户的 Moonix 记录出发，制作有依据、可分享的个人会议回顾。覆盖工作主旋律、阶段里程碑、时间节奏、发言洞察、MeetingBTI 与小彩蛋，默认交付离线可打开的单文件 HTML。
+从单一用户的 Moonix 记录制作以本人表达为主的会议回顾。默认复用随包前端，输出离线可打开的单文件 HTML；不预设任何 MBTI，也不把团队背景当作个人表达。
 
-## 安装
+## 安装与使用
 
-将 `skills/meeting-wrapped` 整个目录复制到支持 `SKILL.md` 的客户端技能目录，例如 Codex 项目中的 `.agents/skills/meeting-wrapped/`。保留 `assets/`、`references/`、`scripts/`、`examples/` 的完整目录结构。字体资源约22MB，供离线构建使用。
+完整复制 `skills/meeting-wrapped/` 到支持 Agent Skills 的客户端，例如项目中的 `.agents/skills/meeting-wrapped/`。保留 assets、references、scripts、examples，不能只复制 SKILL.md。随包字体约22MB，构建会裁剪，报告通常远小于字体源文件。
 
-## 使用
+> 使用 meeting-wrapped，结合我在 Moonix 的全部可访问记录，制作自启动以来的个人会议回顾。使用随包前端和构建脚本。
 
-> 使用 meeting-wrapped，结合我在 Moonix 的所有可访问记录，制作自启动以来的个人会议回顾。
+需要已授权的 Moonix 只读工具或用户提供的导出。仓库不提供 MCP 服务、不自动配置认证。连接不可用、数据缺失时如实说明，不声称已经读过数据。
 
-需要已授权的 Moonix 只读连接器，或用户提供的记录导出。这个仓库本身不提供 MCP 服务，也不会自动配置 OAuth。工具缺失时先说明访问限制；数据缺失时降级，不补造数字。
+## 默认流程
 
-## 让不同 Agent 使用同一套前端
-
-默认视觉与呈现契约 **1.5.0**。统计短说明与详细算法已分字段：正文有长度限制，详细 note 仅在 i 内展示；时间图必须声明次数/时长、样本数与分组边界。1.0 数据请按 [迁移说明](skills/meeting-wrapped/references/statistics-contract.md) 更新。Agent 应先读 [前端视觉契约](skills/meeting-wrapped/references/frontend-spec.md)，按 schema 填写真实数据，然后复用随包 HTML/CSS/JS；不从风格描述重新设计页面。
+Agent 先按 [SKILL.md](skills/meeting-wrapped/SKILL.md) 获取与核实数据，按 [数据 Schema](skills/meeting-wrapped/references/report-data.schema.json) 准备私有输入，复用随包 HTML/CSS/JS，不从风格描述另写页面。
 
 ```bash
-python skills/meeting-wrapped/scripts/test_build.py
-python skills/meeting-wrapped/scripts/build_report.py skills/meeting-wrapped/examples/demo.json /tmp/meeting-wrapped-demo.html
-# 真实报告：将 examples/demo.json 换成位于私有工作区的 report-data.json。
+python skills/meeting-wrapped/scripts/build_report.py skills/meeting-wrapped/examples/demo.json /tmp/moonix-demo.html
+# 真实报告：把 demo.json 换成私有工作区的 report-data.json。
 ```
 
-可选的浏览器验收（已安装 Playwright 与 Chromium 时）：
+Python 3.9+；默认内嵌裁剪字体需要 fonttools。没有该包时可用 `--system-fonts`，使用设备字体且不联网。禁止静默内嵌整套字体，HTML 超4MiB会报错。不要通过删事实或截字绕过限制。
 
-```bash
-python skills/meeting-wrapped/scripts/check_frontend.py
-# 只有明确更新默认视觉版本时才重做参考图：
-python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
-```
+默认内嵌由用户提供AI矢量文件导出的 Moonix SVG。`--logo /path/to/exact-logo.svg` 可覆盖。Logo透明，深色分享卡仅作样式反白，不拉伸、不重画。字体附OFL，品牌标识权利归原权利人。
 
-构建只依赖 Python 3.9+。默认需 `fonttools` 裁剪字体；未安装时使用 `--system-fonts` 轻量模式，不嵌入完整字体。模板支持必备模块与可选里程碑、节奏、极值和想法回声；发言洞察只融入人格依据。结构化输入会校验来源引用、字段和四维字母一致性。
+## 当前阅读与交互
 
-对照 [手机参考图](skills/meeting-wrapped/examples/reference-mobile.png) 与 [桌面参考图](skills/meeting-wrapped/examples/reference-desktop.png)。参考图和 [demo.json](skills/meeting-wrapped/examples/demo.json) 均为虚构数据，不能用于真实报告。字体、断点、组件和交互保持一致；不同内容长度与浏览器引擎仍可能改变具体换行。
+开场、会议人格、工作里程碑、核心数据、时间节奏、主旋律、想法回声、灵感彩蛋、分享卡、收束。可选部分无数据时连同导航省略。
 
-## 设计要点
+- 已删除特别时刻独立章节、独立发言风格、会议问答和下次会议。
+- 时间为一张图，切换月/星期七天/四个时段/节奏型；最早最晚圆标、范围说明和最长录音都在此处。
+- 最长录音入口：“你还记得你录制最长的一次是哪一次吗？”。长于四五小时仅提示核对，不断言遗忘，不剔除。
+- 分享类别为会议人格与会议高光，包含年份和“数据来源于 Moonix”；只从分享区之前的已展示文案选句。
+- 保留原版草木绿、纸白、暮紫；轻量配色按钮和“换一句”在卡片下方。配置在卡片下方，SVG导出同步构图与选句。
+- 短 caption 与隐藏 note 分字段；正文避免术语与解释墙，重要分母可见，细则和多个来源合并到同一个 i。
 
-- 以会议与几条工作主旋律为核心，严格区分本人贡献、团队进展和未完成计划。
-- 使用真实统计口径，保留长会议；发言指标注明本人识别覆盖和样本限制。
-- MeetingBTI 是只读会议风格画像，不预设任何四字母类型；方法就地说明，正文与分享卡简洁自信。
-- 四维采用协调的整卡四色；说明与同段多个来源合为一个圆圈 i，就地悬浮查看，不跳页。
-- 清楚的章节标题与当前位置导航，手机和桌面自然换行。
-- 重要信息默认展示，减少不必要换行；末尾用原话、回应和生活小句构成清楚的收束。
+只需网页交付，不默认制作PDF。ChatGPT内置查看器不一定接受HTML或执行脚本，不能以浏览器测试通过冒充客户端真机兼容性。
 
-## 文件
+## 身份与人格
 
-- [SKILL.md](skills/meeting-wrapped/SKILL.md)：主工作流程。
-- [数据口径](skills/meeting-wrapped/references/data-methods.md)：统计、发言、极值及里程碑规范。
-- [前端视觉契约](skills/meeting-wrapped/references/frontend-spec.md)：精确设计变量、字号、组件结构、断点与默认实现。
-- [统计与文案呈现](skills/meeting-wrapped/references/statistics-contract.md)：短口径/详细说明分层，图表统计量、样本、分母与构建约束。
-- [数据 Schema](skills/meeting-wrapped/references/report-data.schema.json)：结构化内容格式。
-- [默认前端](skills/meeting-wrapped/assets/report.template.html)：配套 CSS、JS 与离线字体。
-- [报告与交互](skills/meeting-wrapped/references/report-design.md)：视觉、引用浮层、四色人格卡、字母填色、字体排版和验收。
+当前 speaker 为手动整理，优先用明确映射、姓名和 person_id；不可靠声纹false不是本人沉默。无标记时先找身份锚点，再尝试跨对话文本归属，不能仅凭相同话题或口头禅认人。
 
-本仓库只包含通用方法，不包含真实用户的录音、逐字稿、个人报告或授权材料。Impeccable 为可选的外部设计工具，未将其源码或运行时打包进本仓库。
+每维必须有个人表达 evidence；团队背景、整理规整程度不能单独定型。有完整四维时不提交降级理由；确实缺乏本人表达才给出具体 fallbackReason。分享与正文类型一致，不允许在页面改字母。
 
-## 身份与完整性回归
+## 规范与参考
 
-当前 Moonix speaker 为手动整理。声纹不可用时，仍会审阅明确的 speaker/本人映射、person_id、别名与本人文字；手动整理习惯可作为人格的辅助观察，不能直接将规整程度等同 J。详见 [Speaker 与人格](skills/meeting-wrapped/references/speaker-and-personality.md)。
+- [前端视觉契约](skills/meeting-wrapped/references/frontend-spec.md)：变量、字体、布局、断点与固定分享模板。
+- [固定分享模板](skills/meeting-wrapped/references/share-templates.md)：三套原版直接填数据，换句与配色同步导出，不使用生图背景。
+- [统计与文案呈现](skills/meeting-wrapped/references/statistics-contract.md)：短说明、分母、时间归类与数据校验。
+- [数据口径](skills/meeting-wrapped/references/data-methods.md)：计算、归属与结果边界。
+- [Speaker 与人格](skills/meeting-wrapped/references/speaker-and-personality.md)、[本人表达与趣味](skills/meeting-wrapped/references/personal-voice-and-delight.md)。
+- [手机参考图](skills/meeting-wrapped/examples/reference-mobile.png)、[桌面参考图](skills/meeting-wrapped/examples/reference-desktop.png)、[虚构演示数据](skills/meeting-wrapped/examples/demo.json)。
+
+示例与参考图全部为虚构数据，不能复制其中的类型、数字或原话进入真实报告。Impeccable可用于保留既定视觉的审查、润色；未打包其源码或运行时。
+
+## 检查
 
 ```bash
 python -m unittest discover -s skills/meeting-wrapped/scripts -p 'test_*.py'
 python skills/meeting-wrapped/scripts/check_scenarios.py
 python skills/meeting-wrapped/scripts/check_frontend.py
+# 明确更新默认视觉后：
+python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
 ```
 
-后两项需已安装 Playwright/Chromium。回归覆盖全部16类型、各可选模块缺失、明确降级、最少数据与手机/桌面；不会把通过结构测试当成人格推断真实有效的证明。Speaker 工具接受归一化输入，实际字段仍由 Agent 按服务 schema 转换，不会自动修改原始记录。
+后两项需 Playwright 与 Chromium。覆盖全部16类型、降级、最少数据、可选章节缺失、节奏类型、时长边界、触屏、三种配色、换句与SVG导出。见 [测试范围](skills/meeting-wrapped/references/test-coverage.md)。结构测试不证明人格结论准确，Chromium模拟也不等于真机Safari测试。
 
-## 本人表达优先与可选问答（1.3）
-
-Agent 需先建立有出处的本人表达库，再逐维分析；无标记时主动尝试有锚点的跨对话归属，不能把风格相似当确定身份。详见 [本人表达与趣味交互](skills/meeting-wrapped/references/personal-voice-and-delight.md)。每个维度必须带个人表达 evidence；更新旧输入时需补充证据。
-
-新增可选会议记忆问答，提供对错反馈、来源说明与重答；demo题全部虚构。其余可选玩法包括原话揭晓、主题漫游和生活彩蛋，不默认全部加入。地方表达仅作为少量有真实话题触发的作者文案，不冒充用户原话。
-
-## 1.4：轻量阅读与兼容交付
-
-移除问答、下次会议和独立发言风格；一张时间图切换月份/七天/四时段，统一开始次数。分享提供会议人格/会议高光、已展示金句和三种皮肤，注明年份与Moonix来源。
-
-```bash
-python skills/meeting-wrapped/scripts/build_report.py private-data.json report.html --logo /path/to/exact-moonix-logo.jpg
-python skills/meeting-wrapped/scripts/export_reading.py report.html /private/output
-```
-
-第二条需Playwright/Chromium，生成无脚本reading.html、reading.pdf和六张PNG分享卡。ChatGPT内置查看器可能不接受HTML或脚本，应优先提供PDF/PNG作为阅读后备，不承诺移动端原生浏览器兼容性等于ChatGPT内置查看器兼容性。Logo须提供可读取的文件路径；只收到图片预览但未挂载源文件时，不得假称已嵌入原Logo。
-
-已内置由用户提供AI直接导出的Moonix SVG/PNG标识；默认构建自动内嵌。AI工程文件与私有元数据未打包。
-
-### 文件体积与手机读取
-
-默认嵌入裁剪字体需要fonttools。缺少时构建明确失败，不再嵌入整套字体造成几十MB HTML；可以安装fonttools或使用`--system-fonts`（纯Python标准库、使用设备字体，字形可能随系统变化）。HTML超过4MiB会被拒绝，应精简引用摘录或调整字体，而非偷偷截断事实。
-
-`export_reading.py ... --quote-index N`可按页面既有金句选项导出PNG，0表示各卡原句。PNG不会保留不可点击的i图标。
-
-## 1.5当前默认
-
-只生成网页。时间节奏新增按节奏型、时段最早/最晚圆标和最长录音展开入口；长录音只是可能忘记结束，不自动删除。分享配置在卡片下方，Logo透明、深底反白。export_reading.py保留为历史可选工具，默认任务不再运行或交付PDF。
+真实录音、逐字稿、个人报告、截图与授权材料不得进入公开仓库。

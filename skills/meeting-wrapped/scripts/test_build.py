@@ -29,8 +29,8 @@ class ContractTests(unittest.TestCase):
         bad=copy.deepcopy(self.demo);bad['rhythm']['daypartRanges'][0]['endMinute']=400
         with self.assertRaisesRegex(ValueError,'overlaps'):check_content_contract(bad)
     def test_sample_scope_and_ratio_method_cannot_be_omitted(self):
-        bad=copy.deepcopy(self.demo);bad.pop('extremesScope')
-        with self.assertRaisesRegex(ValueError,'extremesScope'):check_content_contract(bad)
+        bad=copy.deepcopy(self.demo);bad['extremes']=[]
+        with self.assertRaisesRegex(ValueError,'unknown field'):validate(bad,self.schema,self.schema)
         bad=copy.deepcopy(self.demo);bad['metrics'][0]['value']='25%';bad['metrics'][0].pop('note',None)
         with self.assertRaisesRegex(ValueError,'numerator, denominator'):check_content_contract(bad)
     def test_mbti_cannot_silently_disappear(self):
@@ -43,7 +43,7 @@ class ContractTests(unittest.TestCase):
         bad=copy.deepcopy(self.demo);bad['persona']['axes'][0]['evidence'][0]['kind']='crossConversation'
         with self.assertRaisesRegex(ValueError,'identity anchor'):check_references(bad)
     def test_removed_sections_are_rejected(self):
-        for key in ['speaking','questions','quiz']:
+        for key in ['speaking','questions','quiz','extremes','extremesScope']:
             bad=copy.deepcopy(self.demo);bad[key]={}
             with self.assertRaisesRegex(ValueError,'unknown field'):validate(bad,self.schema,self.schema)
     def test_lightweight_mode_does_not_load_fonts(self):

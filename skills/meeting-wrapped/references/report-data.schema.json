@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/meeting-wrapped/report-data.schema.json",
-  "title": "Meeting Wrapped report data 1.5.0",
+  "title": "Meeting Wrapped report data 1.6.0",
   "type": "object",
   "properties": {
     "meta": {
@@ -472,58 +472,6 @@
       ],
       "additionalProperties": false
     },
-    "extremes": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "label": {
-            "type": "string"
-          },
-          "value": {
-            "type": [
-              "string",
-              "number"
-            ]
-          },
-          "unit": {
-            "type": "string"
-          },
-          "caption": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64,
-            "pattern": "^[^\\r\\n]*$"
-          },
-          "note": {
-            "type": "string"
-          },
-          "sourceIds": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "statistic": {
-            "enum": [
-              "longestDuration",
-              "earliestStart",
-              "latestStart",
-              "speakerLabels",
-              "maxTextRate",
-              "minTranscriptCoverage"
-            ]
-          }
-        },
-        "required": [
-          "label",
-          "value",
-          "caption",
-          "statistic"
-        ],
-        "additionalProperties": false
-      }
-    },
     "themes": {
       "type": "array",
       "minItems": 0,
@@ -641,7 +589,8 @@
       "type": "object",
       "properties": {
         "workTitle": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 40
         },
         "workCaption": {
           "type": "string"
@@ -742,29 +691,6 @@
       "items": {
         "$ref": "#/$defs/source"
       }
-    },
-    "extremesScope": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "population": {
-          "enum": [
-            "recordings",
-            "meetings"
-          ]
-        },
-        "sampleCount": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "note": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "population",
-        "sampleCount"
-      ]
     }
   },
   "required": [

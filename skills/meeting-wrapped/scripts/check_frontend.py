@@ -1,5 +1,6 @@
 """Optional Chromium checks. Requires playwright and its browser or system chromium."""
 import argparse,json,shutil,tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from build_report import ROOT,build
 
@@ -17,7 +18,7 @@ def main():
             mobile=w<1024;q=b.new_page(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile);errors=[];requests=[];q.on('pageerror',lambda e:errors.append(str(e)));q.on('request',lambda r:requests.append(r.url));q.set_content(html);q.evaluate('document.fonts.ready');q.add_style_tag(content='html{scroll-behavior:auto!important}')
             assert not errors,errors
             assert not any(url.startswith(('http:','https:')) for url in requests),requests
-            assert q.locator('#report-content>section').count()==10
+            assert q.locator('#report-content>section').count()==9
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
             assert q.locator('.stat .value,.extreme .value').evaluate_all('(es)=>es.every(e=>e.scrollWidth<=e.clientWidth+1)'),w
             assert q.locator('.share-code').first.inner_text()==data['persona']['code']
@@ -28,7 +29,9 @@ def main():
             assert q.locator('#rhythm-week .bar-row').count()==7
             for key in ['week','dayparts','type','months']:
                 q.locator('#rhythm-tab-'+key).click();assert q.locator('#rhythm .rhythm-plot:visible').count()==1
-            assert not q.locator('#memory-quiz,#next-meeting,#speaking').count()
+            assert not q.locator('#memory-quiz,#next-meeting,#speaking,#extremes').count()
+            assert not q.locator('.chapter-nav a[href="#extremes"]').count()
+            assert q.locator('.longest-recording summary').inner_text().startswith('你还记得你录制最长的一次是哪一次吗？')
             assert q.locator('#rhythm-dayparts .time-mark').count()==2
             assert q.locator('#rhythm-dayparts .info').count()==5
             q.locator('.longest-recording summary').click();assert q.locator('.longest-answer').is_visible()
@@ -50,12 +53,28 @@ def main():
                 action=q.locator('.share-toolbar>.action');action.tap() if mobile else action.click()
             dl.value.save_as(str(Path(td)/'share.svg'));svg=(Path(td)/'share.svg').read_text(encoding='utf-8');assert data['share']['caption'] in svg;assert data['share']['note'] not in svg;assert data['persona']['code'] in svg
             for style in ['paper','purple','forest']:
-                q.locator('select[aria-label="选择分享卡样式"]').select_option(style)
+                q.locator('.share-swatch[data-style="'+style+'"]').click()
+                assert q.locator('.share-swatch[aria-pressed=true]').count()==1
+                assert q.locator('#share-panel-0').get_attribute('data-style')==style
+                with q.expect_download() as themed:q.locator('.share-toolbar>.action').click()
+                themed.value.save_as(str(Path(td)/('style-'+style+'.svg')))
+                exported=(Path(td)/('style-'+style+'.svg')).read_text(encoding='utf-8');assert 'data-layout="'+style+'"' in exported;assert data['meta']['cutoff'][:4] in exported;ET.fromstring(exported)
+            assert q.locator('.share-swatch').count()==3
+            assert q.locator('#share-panel-0 .share-vector,.share-art').count()==0
+            old=q.locator('#share-panel-0 .share-quote').inner_text()
+            q.get_by_role('button',name='换一句已展示的金句').click()
+            fresh=q.locator('#share-panel-0 .share-quote').inner_text()
+            assert fresh!=old and fresh==q.locator('select[aria-label="选择已展示的金句"]').input_value()
+            assert q.locator('#share-panel-0 .share-code').inner_text()==data['persona']['code']
+            with q.expect_download() as cycled:q.locator('.share-toolbar>.action').click()
+            cycled.value.save_as(str(Path(td)/'cycled.svg'));raw=(Path(td)/'cycled.svg').read_text();ET.fromstring(raw)
+            text=''.join(ET.fromstring(raw).itertext());assert fresh in text and '换一句' not in text
+
             q.locator('select[aria-label="选择已展示的金句"]').select_option(index=2)
             selected=q.locator('select[aria-label="选择已展示的金句"]').input_value()
             assert q.locator('#share-panel-0 .share-quote').inner_text()==selected
             with q.expect_download() as custom_dl:q.locator('.share-toolbar>.action').click()
-            custom_dl.value.save_as(str(Path(td)/'custom.svg'));custom=(Path(td)/'custom.svg').read_text(encoding='utf-8');assert '数据来源于 Moonix' in custom;assert '#293e2b' in custom
+            custom_dl.value.save_as(str(Path(td)/'custom.svg'));custom=(Path(td)/'custom.svg').read_text(encoding='utf-8');assert '数据来源于 Moonix' in custom;assert 'data-layout="forest"' in custom;assert data['meta']['cutoff'][:4] in custom
             # Active chapter follows page scroll; no script-driven page jump is allowed.
             q.locator('#themes').evaluate('(e)=>scrollTo(0,e.getBoundingClientRect().top+scrollY-90)');q.wait_for_function('document.querySelector(".chapter-nav [aria-current]")?.hash==="#themes"')
             if w==375:
