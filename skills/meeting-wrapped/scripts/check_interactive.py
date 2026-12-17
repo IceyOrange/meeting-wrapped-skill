@@ -20,6 +20,9 @@ def main():
             q.locator('.persona-facets .angle-next').click()
             assert set(old)!=set(angles.all_text_contents())
             assert q.locator('.topic-turns li').count()==4
+            assert q.locator("#rhythm + #themes").count()==1
+            assert not q.locator("#milestones,#echoes").count()
+            assert q.locator(".progress-topic").first.locator(".progress-task").count()==2
             assert q.locator('#share-panel-0 .share-quote').inner_text()=='「'+data['myQuotes'][0]['text']+'」'
             options=q.locator('.recall-options button')
             options.first.click()

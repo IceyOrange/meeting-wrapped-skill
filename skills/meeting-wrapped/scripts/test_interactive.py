@@ -1,6 +1,6 @@
 import json
 import unittest
-from build_report import ROOT, build
+from build_report import ROOT, build, group_progress
 
 
 class InteractiveTests(unittest.TestCase):
@@ -44,3 +44,19 @@ class InteractiveTests(unittest.TestCase):
         self.data['recall'][1]['answer']=2
         with self.assertRaisesRegex(ValueError,'Recall options'):
             self.render()
+
+    def test_progress(self):
+        report=group_progress(self.data)
+        self.assertEqual(len(report['progress'][0]['steps']),2)
+        self.assertEqual(report['echoes'],[])
+        self.data['echoes'][0]['after']['sourceIds']=['demo-3']
+        self.assertEqual(len(group_progress(self.data)['echoes']),1)
+
+    def test_legacy_milestones(self):
+        for m in self.data['milestones']:
+            del m['theme']
+        report=group_progress(self.data)
+        self.assertEqual(report['progress'][-1]['title'],'其他关键进展')
+        self.assertEqual(report['progress'][-1]['steps'][0]['task'],self.data['milestones'][1]['task'])
+        self.data['themes']=[]
+        self.assertEqual(len(group_progress(self.data)['progress'][0]['steps']),2)

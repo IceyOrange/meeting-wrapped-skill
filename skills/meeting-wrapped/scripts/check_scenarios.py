@@ -1,6 +1,6 @@
 """Behavioral regression cases: all 16 types, optional sections, explicit fallback."""
 import copy,itertools,json,re,shutil
-from build_report import ROOT,build,validate,check_references,check_content_contract
+from build_report import ROOT,build,group_progress,validate,check_references,check_content_contract
 from playwright.sync_api import sync_playwright
 
 def main():
@@ -37,7 +37,7 @@ def main():
   b=p.chromium.launch(**options)
   for name,case in cases:
    validate(case,schema,schema);check_references(case);check_content_contract(case)
-   payload=json.dumps(case,ensure_ascii=False).replace('<','\\u003c').replace('&','\\u0026')
+   payload=json.dumps(group_progress(case),ensure_ascii=False).replace('<','\\u003c').replace('&','\\u0026')
    html=re.sub(r'(<script id="report-data" type="application/json">).*?(</script>)',lambda m:m[1]+payload+m[2],base,flags=re.S)
    for width in [375,1440]:
     q=b.new_page(viewport={'width':width,'height':900});errors=[];q.on('pageerror',lambda e:errors.append(str(e)));q.set_content(html);assert not errors,(name,errors)

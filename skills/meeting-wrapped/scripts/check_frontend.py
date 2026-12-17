@@ -18,7 +18,7 @@ def main():
             mobile=w<1024;q=b.new_page(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile);errors=[];requests=[];q.on('pageerror',lambda e:errors.append(str(e)));q.on('request',lambda r:requests.append(r.url));q.set_content(html);q.evaluate('document.fonts.ready');q.add_style_tag(content='html{scroll-behavior:auto!important}')
             assert not errors,errors
             assert not any(url.startswith(('http:','https:')) for url in requests),requests
-            assert q.locator('#report-content>section').count()==9
+            assert q.locator('#report-content>section').count()==7
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
             assert q.locator('.stat .value,.extreme .value').evaluate_all('(es)=>es.every(e=>e.scrollWidth<=e.clientWidth+1)'),w
             assert q.locator('.share-code').first.inner_text()==data['persona']['code']

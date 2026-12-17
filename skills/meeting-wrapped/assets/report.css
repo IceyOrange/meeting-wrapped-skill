@@ -178,3 +178,14 @@ h1,h2,h3,h4,blockquote,.persona-line,.letter-response .letter-message,p{text-wra
 .recall-options [aria-pressed=true]{color:white;background:#805727}
 .recall-options [aria-pressed=true]:disabled{background:#35552e}
 @media(max-width:480px){#report-content .section-head{column-gap:12px;padding:16px 14px;border-radius:16px}#report-content .section-head h2{font-size:24px}.recall-options button{font-size:15px}}
+.progress-list{display:grid;gap:28px}
+.progress-topic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:18px 36px;align-items:start;overflow-wrap:anywhere}
+.progress-intro h3{margin:5px 0;font-size:clamp(21px,2vw,28px)}
+.progress-intro p{margin:6px 0;color:var(--muted);line-height:1.7}
+.progress-topic .topic-turns{margin:0;gap:0;padding:4px 18px;border-radius:18px;background:#f5f2f7}
+.progress-topic .topic-turns li{padding:12px 0 12px 20px;position:relative;background:none}
+.progress-topic li:before{content:"";position:absolute;left:0;top:21px;width:8px;height:8px;background:#785b8c;border-radius:50%}
+.progress-topic li:not(:last-child):after{content:"";position:absolute;left:3px;top:32px;height:calc(100% - 14px);width:2px;background:#dcd1e3}
+.progress-task{display:flex;gap:10px;color:#345636;font-size:14px;line-height:1.65}
+.progress-task b{flex:none}
+@media(max-width:720px){.progress-topic{grid-template-columns:100%;gap:8px}.progress-topic .topic-turns{padding-inline:14px}}

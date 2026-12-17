@@ -48,7 +48,7 @@ if(facets.length>=2){
  }
  pc.append(box);
 }
-if(A(d.milestones).length){const s=chapter('milestones','工作里程碑','工作怎样一步步向前。'),line=E('div','timeline');d.milestones.forEach(m=>{const a=E('article','milestone'),meta=append(E('div','milestone-meta'),E('time','meta',m.date),E('span','status',m.status));append(a,meta,E('h3','',m.title));paragraph(a,m.description,'',m);line.append(a)});s.append(line)}
+
 const stats=chapter('stats','核心数据',''),grid=E('div','stats');
 function pair(title,value,unit,detail,items=[],note=''){
  const card=E('article','stat'),label=E('span','meta',title);
@@ -94,18 +94,28 @@ if(r.longestRecording){const x=r.longestRecording,details=E('details','longest-r
 function scheduleTitle(r){const x=r?.startExtremes;if(!x)return '自己的节奏型';const parse=t=>Number(t.slice(0,2))+Number(t.slice(3))/60,early=parse(x.earliest),late=parse(x.latest),hist=A(r.hourlyStarts),night=hist.length?hist.slice(0,6).reduce((a,b)=>a+b,0)+hist.slice(22).reduce((a,b)=>a+b,0):0;if(night>0||(late>=22||early<6))return '夜猫子型';if(early>=8&&early<=10&&late>=16&&late<=19)return '朝九晚六型';if(early<8)return '早鸟开场型';if(late>=20)return '晚间开场型';return '自己的节奏型'}
 
 
-const themes=chapter('themes','几条主旋律','你的会议，常常围着这些事转。','purple'),tg=E('div','theme-grid');d.themes.forEach(t=>{const a=E('article','theme');if(t.meetingCount!==undefined)a.append(E('span','meta',t.meetingCount+' 条相关会议'));append(a,E('h3','',t.title),P(A(t.keywords).join(' · '),'keywords'));paragraph(a,t.description,'',t);
- if(A(t.turns).length){
+const themes=chapter('themes','主题进展','最近在忙什么，推进到了哪一步？','purple'),tg=E('div','progress-list');
+for(const t of A(d.progress)){
+ const a=E('article','progress-topic'),intro=E('div','progress-intro');
+ if(t.meetingCount!==undefined)intro.append(E('span','meta',t.meetingCount+' 条相关会议'));
+ intro.append(E('h3','',t.title));
+ if(t.description)paragraph(intro,t.description,'',t);
+ a.append(intro);
+ if(t.steps.length){
   const list=E('ol','topic-turns');
-  for(const turn of t.turns){
-   const row=E('li');row.append(E('strong','',turn.label));
-   paragraph(row,turn.text,'',turn);list.append(row);
+  for(const step of t.steps){
+   const row=E('li');row.append(E('strong','',step.label));
+   paragraph(row,step.text,'',{sourceIds:step.sourceIds,note:[step.detail,step.note].filter(Boolean).join(' ')});
+   if(step.task)row.append(append(E('div','progress-task'),E('b','','关键任务'),E('span','',step.task)));
+   list.append(row);
   }
   a.append(list);
  }
- tg.append(a)});themes.append(tg);if(!d.themes.length)themes.append(P('当前记录还不足以归纳稳定的主题。','scope'));
-
-if(A(d.echoes).length){const s=chapter('echoes','想法的回声','有些想法，后来又遇见了自己。','purple'),tabs=E('div','tabs'),buttons=[],panels=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看想法呼应');d.echoes.forEach((x,i)=>{const panel=E('article','echo-panel');panel.id='echo-panel-'+i;for(const [index,part] of [x.before,x.after].entries()){const block=append(E('div'),E('time','meta',part.date),E('h3','',part.title));paragraph(block,part.description,'',part);panel.append(block);if(index===0)panel.append(P('同一个问题，换了个入口','echo-bridge'))}const button=tabButton(x.label,'echo-tab-'+i,panel);tabs.append(button);buttons.push(button);panels.push(panel)});s.append(tabs,...panels);bindTabs(tabs,buttons,panels)}
+ tg.append(a);
+}
+themes.append(tg);
+if(!tg.childElementCount)themes.append(P('当前记录还不足以归纳稳定的主题。','scope'));
+if(A(d.echoes).length){const s=chapter('echoes','想法的回声','不同话题里，你又想到了同一件事。','purple'),tabs=E('div','tabs'),buttons=[],panels=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看想法呼应');d.echoes.forEach((x,i)=>{const panel=E('article','echo-panel');panel.id='echo-panel-'+i;for(const [index,part] of [x.before,x.after].entries()){const block=append(E('div'),E('time','meta',part.date),E('h3','',part.title));paragraph(block,part.description,'',part);panel.append(block);if(index===0)panel.append(P('同一个问题，换了个入口','echo-bridge'))}const button=tabButton(x.label,'echo-tab-'+i,panel);tabs.append(button);buttons.push(button);panels.push(panel)});s.append(tabs,...panels);bindTabs(tabs,buttons,panels)}
 if(A(d.recall).length&&d.themes.length){
  const game=E('aside','recall'),stage=E('div'),feedback=E('div');
  feedback.setAttribute('aria-live','polite');
@@ -137,7 +147,7 @@ if(A(d.recall).length&&d.themes.length){
  }
  ask(0);
 }
-const ins=chapter('inspiration','灵感彩蛋','正式会议之外，还有几颗小火花。','amber'),egg=E('div','egg'),eggLead=append(E('div'),E('h3','',d.inspiration.title),P(d.inspiration.description)),eggItems=E('div');A(d.inspiration.items).forEach(x=>{const item=append(E('article','egg-item'),E('time','meta',x.date));const title=E('h4','',x.title);info(title,x);append(item,title,P(x.description));eggItems.append(item)});append(egg,eggLead,eggItems.childElementCount?eggItems:null);ins.append(egg);
+const ins=chapter('inspiration','灵感彩蛋','离开会议桌，你随手记下了什么？','amber'),egg=E('div','egg'),eggLead=append(E('div'),E('h3','',d.inspiration.title),P(d.inspiration.description)),eggItems=E('div');A(d.inspiration.items).forEach(x=>{const item=append(E('article','egg-item'),E('time','meta',x.date));const title=E('h4','',x.title);info(title,x);append(item,title,P(x.description));eggItems.append(item)});append(egg,eggLead,eggItems.childElementCount?eggItems:null);ins.append(egg);
 
 
 function shareFooter(){
@@ -274,7 +284,7 @@ download.addEventListener('click',async()=>{
  finally{clearTimeout(timer)}
 });
 
-if(d.closing){const s=chapter('closing','最后一页','最后，给你留了一小页。','amber'),letter=E('div','letter'),main=E('div');if(d.closing.quote){main.append(E('time','meta',d.closing.quote.date));const q=E('blockquote','',d.closing.quote.text);info(q,d.closing.quote);main.append(q)}paragraph(main,d.closing.response,'',d.closing);const response=append(E('div','letter-response'),P(d.closing.messageIntro||'你留下的，不只是一段声音。'),P(d.closing.message,'letter-message'));append(letter,main,response);if(d.closing.everyday){const x=d.closing.everyday,ps=append(E('div','postscript'),P('会议之外，也有生活。','meta'));const q=E('blockquote','',x.text);info(q,x);append(ps,q,E('time','meta',x.date));letter.append(ps)}s.append(letter)}
+if(d.closing){const s=chapter('closing','最后一页','留给你的一句话。','amber'),letter=E('div','letter'),main=E('div');if(d.closing.quote){main.append(E('time','meta',d.closing.quote.date));const q=E('blockquote','',d.closing.quote.text);info(q,d.closing.quote);main.append(q)}paragraph(main,d.closing.response,'',d.closing);const response=append(E('div','letter-response'),P(d.closing.messageIntro||'你留下的，不只是一段声音。'),P(d.closing.message,'letter-message'));append(letter,main,response);if(d.closing.everyday){const x=d.closing.everyday,ps=append(E('div','postscript'),P('会议之外，也有生活。','meta'));const q=E('blockquote','',x.text);info(q,x);append(ps,q,E('time','meta',x.date));letter.append(ps)}s.append(letter)}
 if(sources.size){const list=E('details','source-list');list.append(E('summary','','记录索引 · '+sources.size+' 条'));sources.forEach(x=>append(list,append(E('article'),E('time','meta',x.date),E('h4','',x.title),P(x.excerpt))));root.append(list)}
 // Combined source popover. Touch opens only on click, never before pointer-up.
 const note=E('aside','note-panel');note.hidden=true;document.body.append(note);let owner=null,timer;const touch=()=>matchMedia('(hover: none) and (pointer: coarse)').matches&&innerWidth<=1024;

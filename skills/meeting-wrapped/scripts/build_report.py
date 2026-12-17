@@ -183,6 +183,47 @@ def topic_summary(data):
                 rate=('<0.1' if rate<.05 else f'{rate:.1f}') if rate else None,
                 breakdown='、'.join(f'{k}（{v} 条）' for k,v in sorted(counts.items(),key=lambda kv:-kv[1])))
 
+def group_progress(data):
+    """Bind by explicit topic, or by unique full citation match in older reports."""
+    topics=[dict(t,steps=[dict(v) for v in t.get('turns',[])]) for t in data['themes']]
+    other=[]
+    for m in data.get('milestones',[]):
+        ids=set(m.get('sourceIds',[]))
+        if 'theme' in m:
+            matches=[t for t in topics if t['title']==m['theme']]
+            if len(matches)!=1:
+                raise ValueError('Milestone theme must match exactly one theme title')
+        else:
+            matches=[t for t in topics if ids and ids<=set(t.get('sourceIds',[]))]
+        step=dict(label=m['date']+' · '+m['status'],text=m['title'],detail=m['description'],
+                  task=m.get('task',''),sourceIds=list(m.get('sourceIds',[])),note=m.get('note',''))
+        if len(matches)!=1:
+            other.append(step)
+            continue
+        steps=matches[0]['steps']
+        same=[v for v in steps if ids and set(v['sourceIds'])==ids and 'detail' not in v]
+        if len(same)==1:
+            turn=same[0]
+            step['text']=turn['text']
+            step['detail']=' '.join(dict.fromkeys(x for x in [m['title'],m['description']] if x!=turn['text']))
+            turn.update(step)
+        else:
+            steps.append(step)
+    if other:
+        topics.append(dict(title='其他关键进展' if topics else '关键进展',steps=other))
+    dates={s['id']:s.get('date','') for s in data['sources']}
+    def stamp(step):
+        return max((dates.get(i,'').replace('-','.') for i in step.get('sourceIds',[])),default='')
+    for t in topics:
+        if all(re.fullmatch(r'\d{4}\.\d{2}\.\d{2}',stamp(v)) for v in t['steps']):
+            t['steps'].sort(key=stamp)
+    scopes=[set(t.get('sourceIds',[])).union(*(v['sourceIds'] for v in t['steps'])) for t in topics if t.get('description')]
+    def distinct(e):
+        pair=set(e['before'].get('sourceIds',[])+e['after'].get('sourceIds',[]))
+        return bool(pair) and not any(pair<=scope for scope in scopes)
+    return dict(data,progress=topics,echoes=[e for e in data.get('echoes',[]) if distinct(e)])
+
+
 def reading_summary(data):
     """Remain readable if a viewer strips or blocks script execution."""
     overview,persona=data['overview'],data['persona']
@@ -194,8 +235,10 @@ def reading_summary(data):
     lines.extend(m['label']+'  '+str(m['value'])+m.get('unit','') for m in data['metrics'])
     if data.get('topicSummary'):
         lines.append('聊过的话题  '+str(data['topicSummary']['count'])+' 种')
-    for key in ('milestones','themes'):
-        lines.extend(m['title'] for m in data.get(key,[]))
+    for topic in data.get('progress',[]):
+        lines.append(topic['title'])
+        for v in topic['steps']:
+            lines.append(' · '.join(filter(None,[v['label'],v['text'],v.get('task')])))
     lines.extend([data['inspiration']['title'],'用浏览器打开，可查看完整回顾和分享卡片。'])
     return '<article class="reading-summary">'+''.join('<p>'+escape(line)+'</p>' for line in lines)+'</article>'
 
@@ -234,6 +277,7 @@ def build(data,full_fonts=False,logo=None,system_fonts=False):
     if summary:
         data['topicSummary']=summary
     data['metrics']=[dict(m,value=data['overview']['hours'],unit='小时') if m['label']=='累计音频时长' and 'hours' in data['overview'] else m for m in data['metrics']]
+    data=group_progress(data)
     fallback=reading_summary(data)
     css=(ROOT/'assets/report.css').read_text(encoding='utf-8');js=(ROOT/'assets/report.js').read_text(encoding='utf-8');template=(ROOT/'assets/report.template.html').read_text(encoding='utf-8')
     payload=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('&','\\u0026').replace('<','\\u003c').replace('>','\\u003e').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
