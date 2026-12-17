@@ -197,6 +197,11 @@
           "items": {
             "type": "string"
           }
+        },
+        "fallbackReason": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 120
         }
       },
       "required": [

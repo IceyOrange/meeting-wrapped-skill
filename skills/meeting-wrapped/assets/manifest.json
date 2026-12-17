@@ -2,7 +2,7 @@
   "version": "1.2.1",
   "sha256": {
     "report.css": "fabbf319499c2799e895696a3fe6f63ac13f303ccb32f4651615d82f57a4b6db",
-    "report.js": "0840da631788fa4e785d89ee2ff4ca425eb3b710ef06023ee7e1a2fad7293dc2",
+    "report.js": "52dde44dc398eea231fde6f3688825b5a056f8429d3c8816fb36d707a336a111",
     "report.template.html": "88b83a5ee7dfc3c261481db18b11998a6c6a4d4580fc59b42f29acd529ee2bd4",
     "fonts/wrapped-serif.woff": "3e1f9c9866839e143a4288cc168fdb4ba95e72617350b1cbd5f5576fa2db96ba",
     "fonts/wrapped-sans.woff": "fe9a8b24c7bb17808c7a07c1bb601b718051e59a39a52ebd4433c2cae88a458d",

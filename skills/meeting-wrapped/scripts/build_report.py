@@ -42,6 +42,8 @@ def check_references(data):
             for value in item:walk(value)
     walk(data)
     axes=data['persona'].get('axes',[])
+    if not axes and not data['persona'].get('fallbackReason'):raise ValueError('MeetingBTI is missing: provide four evidence-based axes and code, or an explicit fallbackReason after reviewing all available personal material')
+    if not axes and data['persona'].get('code'):raise ValueError('A four-letter code requires four supporting axes')
     if axes:
         if [x['key'] for x in axes]!=['EI','SN','TF','JP']:raise ValueError('Use four axes in EI/SN/TF/JP order, or omit axes for a single label')
         for axis in axes:
