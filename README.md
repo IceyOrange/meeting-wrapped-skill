@@ -54,3 +54,15 @@ python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
 - [报告与交互](skills/meeting-wrapped/references/report-design.md)：视觉、引用浮层、四色人格卡、字母填色、字体排版和验收。
 
 本仓库只包含通用方法，不包含真实用户的录音、逐字稿、个人报告或授权材料。Impeccable 为可选的外部设计工具，未将其源码或运行时打包进本仓库。
+
+## 身份与完整性回归
+
+当前 Moonix speaker 为手动整理。声纹不可用时，仍会审阅明确的 speaker/本人映射、person_id、别名与本人文字；手动整理习惯可作为人格的辅助观察，不能直接将规整程度等同 J。详见 [Speaker 与人格](skills/meeting-wrapped/references/speaker-and-personality.md)。
+
+```bash
+python -m unittest discover -s skills/meeting-wrapped/scripts -p 'test_*.py'
+python skills/meeting-wrapped/scripts/check_scenarios.py
+python skills/meeting-wrapped/scripts/check_frontend.py
+```
+
+后两项需已安装 Playwright/Chromium。回归覆盖全部16类型、各可选模块缺失、明确降级、最少数据与手机/桌面；不会把通过结构测试当成人格推断真实有效的证明。Speaker 工具接受归一化输入，实际字段仍由 Agent 按服务 schema 转换，不会自动修改原始记录。
