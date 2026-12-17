@@ -43,7 +43,7 @@ def review(axis):
     rows, direct = collect(False), collect(True)
     sign = direction(direct) or direction(rows)
     if not sign:
-        raise ValueError(f'{key}: no clear direction; review more sources or use fallback')
+        raise Unresolved('两种做法都有，暂时分不出偏好' if rows else '只看到了职责要求的行为')
     counts = Counter(x[1] for x in rows)
     dates = sorted({x[0] for x in rows})
     mid = len(dates)//2
@@ -74,3 +74,47 @@ def calibrated(persona):
         result.append(dict(axis, support=level, evidence=[
             {k:v for k,v in e.items() if k!='choice'} for e in axis['evidence']]))
     return dict(persona, axes=result)
+
+
+class Unresolved(ValueError):
+    pass
+
+
+def prepare(persona):
+    """Retain individual findings if one axis is missing or genuinely tied."""
+    axes = persona.get('axes', [])
+    if not axes and persona.get('fallbackReason','').strip() and not persona.get('code'):
+        return persona
+    dimensions = ('EI','SN','TF','JP')
+    ordered = {a['key']:a for a in axes}
+    if len(ordered)!=len(axes) or set(ordered)-set(dimensions):
+        raise ValueError('Duplicate or invalid persona dimension')
+    kept, reasons = [], []
+    for key in dimensions:
+        a = ordered.get(key)
+        if not a:
+            reasons.append('/'.join(key)+' 缺少可核对的本人表达')
+            continue
+        if not any(e['kind'] in ('speakerMapped','selfExpression','selfAuthored','crossConversation') for e in a['evidence']):
+            reasons.append('/'.join(key)+' 只有团队讨论或整理记录')
+            continue
+        if any('choice' in e for e in a['evidence']):
+            try:
+                letter, level = review(a)
+            except Unresolved as exc:
+                reasons.append('/'.join(key)+' '+str(exc))
+                continue
+            if letter!=a['letter']:
+                raise ValueError(f'{key}: evidence favors {letter}; revisit copy and counterexamples')
+            a=dict(a,support=level)
+        kept.append(a)
+    if not reasons:
+        out=dict(persona,axes=kept)
+        if not out.get('code'):
+            out['code']=''.join(a['letter'] for a in kept)
+        return out
+    reason='；'.join(reasons)+'。' if axes else '这份报告里没有足够的本人表达来判断四个维度。'
+    return dict(name='会议中的你',tagline='先看看有记录支持的习惯。' if kept else '从聊过的话题，回看你的会议。',
+                summary=' · '.join(a['letter']+' '+a['title'] for a in kept),
+                sourceIds=list(dict.fromkeys(i for a in kept for e in a['evidence'] for i in e['sourceIds'])),
+                fallbackReason=reason,facets=persona.get('facets',[]))

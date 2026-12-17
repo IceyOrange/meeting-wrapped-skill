@@ -4,9 +4,9 @@ from html import escape
 import argparse,base64,io,json,math,re,sys
 from pathlib import Path
 if __package__:
-    from .persona_review import calibrated
+    from .persona_review import calibrated, prepare
 else:
-    from persona_review import calibrated
+    from persona_review import calibrated, prepare
 ROOT=Path(__file__).resolve().parent.parent
 
 def validate(value,schema,document,path='$'):
@@ -189,6 +189,8 @@ def reading_summary(data):
     lines=['虚构演示数据'] if data['meta'].get('demo') else []
     lines.extend([overview['headline'],overview['description'],
                   (persona.get('code','')+' '+persona['name']).strip(),persona['tagline']])
+    if persona.get('fallbackReason'):
+        lines.extend([persona['summary'],'未显示完整 MeetingBTI。'+persona['fallbackReason']])
     lines.extend(m['label']+'  '+str(m['value'])+m.get('unit','') for m in data['metrics'])
     if data.get('topicSummary'):
         lines.append('聊过的话题  '+str(data['topicSummary']['count'])+' 种')
@@ -205,8 +207,28 @@ def build(data,full_fonts=False,logo=None,system_fonts=False):
         if not mime:raise ValueError('Logo must be SVG, JPG, PNG or WebP')
         logo_data='data:'+mime+';base64,'+base64.b64encode(logo.read_bytes()).decode('ascii')
     schema=json.loads((ROOT/'references/report-data.schema.json').read_text(encoding='utf-8'))
-    validate(data,schema,schema);check_references(data);check_content_contract(data)
+    if not data.get('persona'):
+        data=dict(data,persona=dict(name='会议中的你',tagline='回看讨论里的选择。',summary='',
+                                    fallbackReason='这份报告没有提供可核对的个人发言分析。'))
+    validate(data,schema,schema)
+    sources={s['id']:s for s in data['sources']}
+    for q in data.get('recall',[]):
+        if len(set(x.strip() for x in q['options']))!=len(q['options']) or q['answer']>=len(q['options']):
+            raise ValueError('Recall options must be distinct and include the answer')
+    for q in data.get('myQuotes',[]):
+        if not q['text'].strip() or q['text'] not in sources.get(q['sourceIds'][0],{}).get('excerpt',''):
+            raise ValueError('Personal quote must match the cited source excerpt')
+    for axis in data['persona'].get('axes',[]):
+        for e in axis['evidence']:
+            if not set(e['sourceIds'])<=sources.keys():
+                raise ValueError('Unknown citation source ID')
+            if e['kind']=='crossConversation' and (not e.get('anchorSourceIds') or not set(e['anchorSourceIds'])<=sources.keys()):
+                raise ValueError('Cross-conversation evidence requires known identity anchor sources')
+    data=dict(data,persona=prepare(data['persona']))
+    check_references(data);check_content_contract(data)
     data=dict(data,persona=calibrated(data["persona"]))
+    if data.get('myQuotes'):
+        data['myQuotes']=[dict(text=q['text'],sourceIds=q['sourceIds']) for q in data['myQuotes']]
     summary=topic_summary(data)
     data={k:v for k,v in data.items() if k!='topicRecords'}
     if summary:

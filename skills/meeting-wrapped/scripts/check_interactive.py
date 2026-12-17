@@ -1,0 +1,39 @@
+"""Exercise the optional context, quotes and recall controls with fictional records."""
+import json
+import shutil
+from playwright.sync_api import sync_playwright
+from build_report import build, ROOT
+
+
+def main():
+    data=json.loads((ROOT/'examples/interactive.json').read_text(encoding='utf-8'))
+    html=build(data)
+    with sync_playwright() as p:
+        b=p.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
+        for w in [320,390,1440]:
+            q=b.new_page(viewport={'width':w,'height':900})
+            q.set_default_timeout(4000)
+            q.set_content(html)
+            q.locator('.persona-facets summary').click()
+            angles=q.locator('.angle-list strong')
+            old=angles.all_text_contents()
+            q.locator('.persona-facets .angle-next').click()
+            assert set(old)!=set(angles.all_text_contents())
+            assert q.locator('.topic-turns li').count()==4
+            assert q.locator('#share-panel-0 .share-quote').inner_text()=='「'+data['myQuotes'][0]['text']+'」'
+            options=q.locator('.recall-options button')
+            options.first.click()
+            assert '再想想' in q.locator('.recall').inner_text()
+            options.nth(1).click()
+            assert '答对了' in q.locator('.recall').inner_text()
+            q.locator('.recall .angle-next').click()
+            options.first.click()
+            assert q.locator('.recall .info').count()==1
+            assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            q.close()
+        b.close()
+    print('Context, quotes, topic turns and recall passed at three widths.')
+
+
+if __name__=='__main__':
+    main()

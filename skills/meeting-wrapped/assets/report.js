@@ -5,7 +5,8 @@ const E=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=
 const append=(host,...children)=>{children.filter(Boolean).forEach(c=>host.append(c));return host};
 const P=(text,cls)=>E('p',cls,text),A=value=>Array.isArray(value)?value:[],sources=new Map(A(d.sources).map(x=>[x.id,x])),chapters=[];
 const tones={green:['#35552e','#bfcdb4'],purple:['#694b7b','#d5c6df'],blue:['#3e6683','#c1d2de'],amber:['#805727','#ddcfb6']};
-function chapter(id,label,deck,tone='green'){const s=E('section');s.id=id;s.setAttribute('aria-labelledby',id+'-title');const h=E('h2','',label);h.id=id+'-title';const head=append(E('div','section-head'),h,deck?P(deck,'deck'):null);s.append(head);s.style.setProperty('--chapter-ink',tones[tone][0]);s.style.setProperty('--chapter-rule',tones[tone][1]);root.append(s);chapters.push(s);const link=E('a','',label);link.href='#'+id;nav.append(link);return s}
+function chapter(id,label,deck,tone='green'){const s=E('section');s.id=id;s.setAttribute('aria-labelledby',id+'-title');const h=E('h2','',label);h.id=id+'-title';const head=append(E('div','section-head'),h,deck?P(deck,'deck'):null);head.prepend(E('span','chapter-index',String(chapters.length+1).padStart(2,'0')));
+s.append(head);s.style.setProperty('--chapter-ink',tones[tone][0]);s.style.setProperty('--chapter-rule',tones[tone][1]);root.append(s);chapters.push(s);const link=E('a','',label);link.href='#'+id;nav.append(link);return s}
 const noteStore=new WeakMap();
 function info(host,item={}){const ids=[...new Set(A(item.sourceIds))].filter(id=>sources.has(id));if(!item.note&&!ids.length)return;const btn=E('button','info');btn.type='button';btn.setAttribute('aria-label','查看来源与说明');btn.setAttribute('aria-expanded','false');const glyph=E('span','','i');glyph.setAttribute('aria-hidden','true');btn.append(glyph);noteStore.set(btn,{note:item.note,ids});const cluster=E('span','info-cluster'),last=host.lastChild;if(last?.nodeType===3){const chars=Array.from(last.textContent),tail=chars.splice(-2).join('');last.textContent=chars.join('');cluster.append(document.createTextNode(tail))}cluster.append(btn);host.append(cluster)}
 function paragraph(host,text,cls,item){const p=P(text,cls);if(item)info(p,item);host.append(p);return p}
@@ -16,7 +17,7 @@ function tabButton(label,id,panel){const b=E('button','',label);b.id=id;b.type='
 if(d.meta.demo){const banner=P('虚构演示数据 · 仅用于检验版式，不代表任何真实用户','demo-banner');document.body.prepend(banner)}
 document.title=d.meta.title||'Meeting Wrapped';document.getElementById('report-date').textContent='截至 '+d.meta.cutoff;document.querySelector('.print').addEventListener('click',()=>print());
 const hero=E('header','hero');append(hero,E('h1','',d.overview.headline));paragraph(hero,d.overview.description,'hero-description');const heroSurface=E('div','hero-surface'),heroNumber=E('div','hero-number');append(heroNumber,E('div','metric-label',d.overview.durationLabel));if(d.overview.hours!==undefined){const hn=E('strong','value',d.overview.hours);hn.append(E('span','unit','小时'));heroNumber.append(hn);if(d.overview.days!==undefined)heroNumber.append(P('凝固了约 '+d.overview.days+' 天的岁月。'))}else heroNumber.append(P('时长暂未提供，先从记录里的主题开始回看。'));paragraph(heroNumber,d.overview.caption,'meta hero-caption',d.overview);const wave=E('div','wave');wave.setAttribute('aria-hidden','true');[16,32,54,78,112,142,176,134,96,56,92,145,195,156,110,78,112,170,135,95,60,38].forEach(n=>{const x=E('span');x.style.setProperty('--h',n+'px');wave.append(x)});append(heroSurface,heroNumber,wave);append(hero,heroSurface,P(d.meta.range+' · '+d.meta.timezone,'scope'));root.append(hero);
-const pc=chapter('personality','会议人格','从主旋律，读你的会议风格。','purple'),persona=E('div','persona'),lead=E('div');append(lead,E('h3','',d.persona.name),P(d.persona.tagline,'persona-line'));paragraph(lead,d.persona.summary,'persona-summary',{note:d.persona.note,sourceIds:d.persona.sourceIds});if(d.persona.fallbackReason)paragraph(lead,d.persona.fallbackReason,'persona-summary');persona.append(lead);
+const pc=chapter('personality','会议人格','从主旋律，读你的会议风格。','purple'),persona=E('div','persona'),lead=E('div');append(lead,E('h3','',d.persona.name),P(d.persona.tagline,'persona-line'));paragraph(lead,d.persona.summary,'persona-summary',{note:d.persona.note,sourceIds:d.persona.sourceIds});if(d.persona.fallbackReason)paragraph(lead,'未显示完整 MeetingBTI。'+d.persona.fallbackReason,'persona-reason');persona.append(lead);
 const palettes={EI:['#f5e8d4','#8b5928','内省与交流'],SN:['#eee3f4','#745489','联想与系统'],TF:['#e3eee5','#3f6b56','依据与逻辑'],JP:['#e2edf4','#3e6683','探索与章法']};
 if(A(d.persona.axes).length){const side=E('div'),tabs=E('div','axis-tabs'),panels=[],buttons=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看四维依据');d.persona.axes.forEach((axis,i)=>{const panel=E('article','axis-panel');panel.id='axis-'+axis.key;append(panel,E('h4','',axis.title));paragraph(panel,axis.description,'axis-description',axis);const button=tabButton('', 'axis-tab-'+axis.key,panel);button.className='axis-tab';const colors=palettes[axis.key];button.style.setProperty('--letter-ink',colors[1]);const glyph=E('span','axis-letter',axis.letter);glyph.dataset.letter=axis.letter;glyph.style.setProperty('--fill',({1:34,2:67,3:100})[axis.support]+'%');glyph.setAttribute('aria-hidden','true');append(button,glyph,E('small','',colors[2]));button.setAttribute('aria-label',axis.key+'：'+axis.letter+'，查看依据');tabs.append(button);buttons.push(button);panels.push(panel)});const legend=E('div','confidence','判断把握');
 for(const [i,label] of ['低','中','高'].entries()){
@@ -28,11 +29,22 @@ const facets=A(d.persona.facets);
 if(facets.length>=2){
  const box=E('details','persona-facets');
  box.append(E('summary','','换个场景看你'));
- for(const f of facets){
-  const row=E('div');
-  row.append(E('strong','',f.label));
-  paragraph(row,f.text,'persona-summary',{sourceIds:f.sourceIds});
-  box.append(row);
+ const rows=E('div','angle-list'),again=E('button','angle-next','换个角度');
+ rows.setAttribute('aria-live','polite');
+ let start=Math.floor(Math.random()*facets.length);
+ function showAngles(){
+  rows.replaceChildren();
+  for(let i=0;i<2;i++){
+   const f=facets[(start+i)%facets.length],row=E('div');
+   row.append(E('strong','',f.label));
+   paragraph(row,f.text,'persona-summary',{sourceIds:f.sourceIds});
+   rows.append(row);
+  }
+ }
+ box.append(rows);showAngles();
+ if(facets.length>2){
+  again.type='button';again.onclick=()=>{start=(start+1)%facets.length;showAngles()};
+  box.append(again);
  }
  pc.append(box);
 }
@@ -82,9 +94,49 @@ if(r.longestRecording){const x=r.longestRecording,details=E('details','longest-r
 function scheduleTitle(r){const x=r?.startExtremes;if(!x)return '自己的节奏型';const parse=t=>Number(t.slice(0,2))+Number(t.slice(3))/60,early=parse(x.earliest),late=parse(x.latest),hist=A(r.hourlyStarts),night=hist.length?hist.slice(0,6).reduce((a,b)=>a+b,0)+hist.slice(22).reduce((a,b)=>a+b,0):0;if(night>0||(late>=22||early<6))return '夜猫子型';if(early>=8&&early<=10&&late>=16&&late<=19)return '朝九晚六型';if(early<8)return '早鸟开场型';if(late>=20)return '晚间开场型';return '自己的节奏型'}
 
 
-const themes=chapter('themes','几条主旋律','你的会议，常常围着这些事转。','purple'),tg=E('div','theme-grid');d.themes.forEach(t=>{const a=E('article','theme');if(t.meetingCount!==undefined)a.append(E('span','meta',t.meetingCount+' 条相关会议'));append(a,E('h3','',t.title),P(A(t.keywords).join(' · '),'keywords'));paragraph(a,t.description,'',t);tg.append(a)});themes.append(tg);if(!d.themes.length)themes.append(P('当前记录还不足以归纳稳定的主题。','scope'));
+const themes=chapter('themes','几条主旋律','你的会议，常常围着这些事转。','purple'),tg=E('div','theme-grid');d.themes.forEach(t=>{const a=E('article','theme');if(t.meetingCount!==undefined)a.append(E('span','meta',t.meetingCount+' 条相关会议'));append(a,E('h3','',t.title),P(A(t.keywords).join(' · '),'keywords'));paragraph(a,t.description,'',t);
+ if(A(t.turns).length){
+  const list=E('ol','topic-turns');
+  for(const turn of t.turns){
+   const row=E('li');row.append(E('strong','',turn.label));
+   paragraph(row,turn.text,'',turn);list.append(row);
+  }
+  a.append(list);
+ }
+ tg.append(a)});themes.append(tg);if(!d.themes.length)themes.append(P('当前记录还不足以归纳稳定的主题。','scope'));
 
 if(A(d.echoes).length){const s=chapter('echoes','想法的回声','有些想法，后来又遇见了自己。','purple'),tabs=E('div','tabs'),buttons=[],panels=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看想法呼应');d.echoes.forEach((x,i)=>{const panel=E('article','echo-panel');panel.id='echo-panel-'+i;for(const [index,part] of [x.before,x.after].entries()){const block=append(E('div'),E('time','meta',part.date),E('h3','',part.title));paragraph(block,part.description,'',part);panel.append(block);if(index===0)panel.append(P('同一个问题，换了个入口','echo-bridge'))}const button=tabButton(x.label,'echo-tab-'+i,panel);tabs.append(button);buttons.push(button);panels.push(panel)});s.append(tabs,...panels);bindTabs(tabs,buttons,panels)}
+if(A(d.recall).length&&d.themes.length){
+ const game=E('aside','recall'),stage=E('div'),feedback=E('div');
+ feedback.setAttribute('aria-live','polite');
+ game.append(E('h3','','还记得吗？'),stage,feedback);
+ themes.append(game);
+ function ask(index){
+  const item=d.recall[index];
+  stage.replaceChildren(P(item.question,'recall-question'));feedback.replaceChildren();
+  const options=E('div','recall-options');
+  stage.append(options);
+  item.options.forEach((label,i)=>{
+   const option=E('button','',label);option.type='button';
+   option.onclick=()=>{
+    const correct=i===item.answer;
+    feedback.replaceChildren();
+    options.querySelectorAll('button').forEach((b,n)=>{
+     b.setAttribute('aria-pressed',String(n===i));
+     if(correct)b.disabled=true;
+    });
+    if(!correct){feedback.append(P('再想想，还有别的选项。'));return}
+    paragraph(feedback,'答对了！'+item.explanation,'',item);
+    if(index+1<d.recall.length){
+     const next=E('button','angle-next','下一题');next.type='button';
+     next.onclick=()=>{ask(index+1);stage.querySelector('button').focus()};feedback.append(next);
+    }
+   };
+   options.append(option);
+  });
+ }
+ ask(0);
+}
 const ins=chapter('inspiration','灵感彩蛋','正式会议之外，还有几颗小火花。','amber'),egg=E('div','egg'),eggLead=append(E('div'),E('h3','',d.inspiration.title),P(d.inspiration.description)),eggItems=E('div');A(d.inspiration.items).forEach(x=>{const item=append(E('article','egg-item'),E('time','meta',x.date));const title=E('h4','',x.title);info(title,x);append(item,title,P(x.description));eggItems.append(item)});append(egg,eggLead,eggItems.childElementCount?eggItems:null);ins.append(egg);
 
 
@@ -115,13 +167,18 @@ function changeMoon(key){
  }
  tick(time)
 }
+const originals=A(d.myQuotes).map(q=>'「'+q.text+'」');
+if(originals.length){
+ const words=E('details','own-lines');words.append(E('summary','','你说过的话'));
+ d.myQuotes.forEach((q,i)=>paragraph(words,originals[i],'',q));pc.append(words);
+}
 const shareSection=chapter('share','分享卡片','把这段足迹，留成一张卡片。'),toolbar=E('div','share-toolbar'),stabs=E('div','tabs'),download=E('button','action','下载分享卡');download.type='button';stabs.setAttribute('role','tablist');stabs.setAttribute('aria-label','选择分享卡片');const sharePanels=[],shareButtons=[],shareItems=[{label:'会议人格',code:d.persona.code,title:d.persona.tagline,caption:d.persona.name}];if(A(d.milestones).length)shareItems.push({label:'会议高光',headline:d.milestones[d.milestones.length-1].title,title:d.share?.workTitle||d.milestones[d.milestones.length-1].description,caption:d.share?.workCaption||d.milestones[d.milestones.length-1].status});const shareMetrics=i=>i===0?[duration,audio].filter(Boolean):[{label:'讨论节点',value:A(d.milestones).length},{label:'会议主题',value:A(d.themes).length}];shareItems.forEach((x,i)=>{const panel=E('article','share');panel.id='share-panel-'+i;append(panel,append(E('div','share-top'),E('span','',d.meta.displayName),E('span','','数据来源于 Moonix')));if(x.code)panel.append(E('div','share-code',x.code));else panel.append(E('div','share-code',i===0?'风格':'高光'));panel.append(E('p','share-edition',(d.meta.cutoff.match(/\d{4}/)?.[0]||'')+' · '+x.label));append(panel,E('h3','share-quote',x.title),P(x.caption,'share-caption'));const logo=document.querySelector('.brand-logo');if(logo){const img=E('img','share-logo');img.src=logo.src;img.alt='Moonix';panel.querySelector('.share-top').prepend(img)}const metrics=E('div','share-metrics');shareMetrics(i).forEach(m=>{const part=append(E('div'),E('div','value',m.value+(m.unit?' '+m.unit:'')),E('span','meta',m.label));metrics.append(part)});const heading=E('div','card-heading'),code=panel.querySelector('.share-code');
 code.textContent=x.code||x.headline||d.persona.name;
 heading.append(code);if(x.code||i)heading.append(panel.querySelector('.share-caption'));else panel.querySelector('.share-caption').remove();
 panel.insertBefore(heading,panel.querySelector('.share-quote'));
 metrics.append(shareFooter());panel.append(metrics);panel.append(E('span','motif'));const b=tabButton(x.label,'share-tab-'+i,panel);stabs.append(b);shareButtons.push(b);sharePanels.push(panel)});let shareIndex=0;append(toolbar,stabs,download);shareSection.append(toolbar,...sharePanels);const downloadStatus=P('','feedback');downloadStatus.classList.add('share-status');downloadStatus.setAttribute('role','status');shareSection.append(downloadStatus);
-const styles={forest:{label:'草木绿',bg:'#293e2b',ink:'#f3f3ea',accent:'#d8ef98',muted:'#d0dac6'},paper:{label:'纸白',bg:'#f4f0e7',ink:'#293e2b',accent:'#536b3e',muted:'#526148'},purple:{label:'暮紫',bg:'#e8dff0',ink:'#493653',accent:'#745489',muted:'#63516e'}};let styleKey='forest';const quotes=[...new Set([d.persona.tagline,d.overview.headline,...A(d.themes).map(x=>x.title),...A(d.echoes).flatMap(x=>[x.before.title,x.after.title])].filter(text=>text&&Array.from(text).length<=40))];const savedQuotes=[];let selectedQuote=null;const custom=E('div','share-customize'),quoteLabel=E('label','','卡片金句'),quoteSelect=E('select'),swatches=E('div','share-swatches'),nextQuote=E('button','share-next');
-quoteSelect.setAttribute('aria-label','选择已展示的金句');quoteSelect.append(E('option','','沿用卡片原句'));for(const text of quotes){const o=E('option','',text);o.value=text;quoteSelect.append(o)}
+const styles={forest:{label:'草木绿',bg:'#293e2b',ink:'#f3f3ea',accent:'#d8ef98',muted:'#d0dac6'},paper:{label:'纸白',bg:'#f4f0e7',ink:'#293e2b',accent:'#536b3e',muted:'#526148'},purple:{label:'暮紫',bg:'#e8dff0',ink:'#493653',accent:'#745489',muted:'#63516e'}};let styleKey='forest';const quotes=[...new Set([...originals,d.persona.tagline,d.overview.headline,...A(d.themes).map(x=>x.title),...A(d.echoes).flatMap(x=>[x.before.title,x.after.title])].filter(text=>text&&Array.from(text).length<=42))];const savedQuotes=shareItems.map(()=>originals[0]||null);let selectedQuote=savedQuotes[0];const custom=E('div','share-customize'),quoteLabel=E('label','','卡片金句'),quoteSelect=E('select'),swatches=E('div','share-swatches'),nextQuote=E('button','share-next');
+quoteSelect.setAttribute('aria-label','选择已展示的金句');quoteSelect.append(E('option','','沿用卡片原句'));for(const text of quotes){const o=E('option','',text);o.value=text;quoteSelect.append(o)}if(selectedQuote)quoteSelect.value=selectedQuote;
 swatches.setAttribute('role','group');swatches.setAttribute('aria-label','选择卡片配色');const colorButtons=[];
 for(const [key,v] of Object.entries(styles)){const b=E('button','share-swatch');b.type='button';b.setAttribute('aria-label',v.label);b.title=v.label;b.dataset.style=key;b.style.setProperty('--swatch',v.bg);b.append(E('span'));b.addEventListener('click',()=>{changeMoon(key);downloadStatus.textContent='已换成'+v.label+'。'});swatches.append(b);colorButtons.push(b)}
 nextQuote.type='button';nextQuote.setAttribute('aria-label','换一句已展示的金句');nextQuote.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a7.5 7.5 0 0 0-13-3L3 9m0-5v5h5M5 15a7.5 7.5 0 0 0 13 3l3-3m0 5v-5h-5"/></svg>';nextQuote.append(E('span','','换一句'));

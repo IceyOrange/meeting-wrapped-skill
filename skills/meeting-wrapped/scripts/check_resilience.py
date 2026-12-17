@@ -37,8 +37,10 @@ with sync_playwright() as p:
         assert page.locator('#share-panel-0 .share-quote').inner_text()==chosen
         with page.expect_download() as result:
             page.locator('.share-toolbar .action').evaluate('e=>e.click()')
-        import xml.etree.ElementTree as ET
-        assert chosen in ''.join(ET.parse(result.value.path()).getroot().itertext())
+        import base64
+        png=result.value.path().read_bytes()
+        assert png.startswith(bytes.fromhex("89504e470d0a1a0a"))
+        assert png==base64.b64decode(page.locator(".save-preview img").get_attribute("src").split(",")[1])
         page.close()
     browser.close()
 print('Offline summary and long data passed')

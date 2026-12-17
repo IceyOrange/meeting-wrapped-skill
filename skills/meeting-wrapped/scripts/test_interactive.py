@@ -1,0 +1,46 @@
+import json
+import unittest
+from build_report import ROOT, build
+
+
+class InteractiveTests(unittest.TestCase):
+    def setUp(self):
+        self.data=json.loads((ROOT/'examples/interactive.json').read_text(encoding='utf-8'))
+        self.p=self.data['persona']
+
+    def render(self):
+        return build(self.data,system_fonts=True)
+
+    def test_recover(self):
+        code=self.p.pop('code')
+        self.p['axes'].reverse()
+        self.assertIn('"code":"'+code+'"',self.render())
+
+    def test_reason_in_static_view(self):
+        self.p['axes'].pop()
+        summary=self.render().split('id="report-content"')[0]
+        self.assertIn('J/P 缺少',summary)
+        self.assertIn('N '+self.p['axes'][1]['title'],summary)
+
+    def test_conflicting_choices(self):
+        ev=self.p['axes'][0]['evidence']
+        ev.append(dict(ev[0],choice=dict(ev[0]['choice'],side='I')))
+        self.assertIn('E/I 两种做法',self.render())
+
+    def test_role_bound(self):
+        self.p['axes'][0]['evidence'][0]['choice']['roleBound']=True
+        self.assertIn('职责要求',self.render())
+
+    def test_absent_persona(self):
+        self.data.pop('persona')
+        self.assertIn('没有提供可核对的个人发言分析',self.render())
+
+    def test_quote(self):
+        self.data['myQuotes'][0]['text']='改写后不再是原话'
+        with self.assertRaisesRegex(ValueError,'Personal quote'):
+            self.render()
+
+    def test_recall(self):
+        self.data['recall'][1]['answer']=2
+        with self.assertRaisesRegex(ValueError,'Recall options'):
+            self.render()

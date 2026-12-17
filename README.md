@@ -31,7 +31,7 @@ Python 3.9+；默认内嵌裁剪字体需要 fonttools。没有该包时可用 `
 
 开场、会议人格、工作里程碑、核心数据、时间节奏、主旋律、想法回声、灵感彩蛋、分享卡、收束。可选部分无数据时连同导航省略。
 
-- 已删除特别时刻独立章节、独立发言风格、会议问答和下次会议。
+- 已删除特别时刻独立章节、独立发言风格、独立问答章节和下次会议。
 - 时间为一张图，切换月/星期七天/四个时段，节奏型并入时段；最早最晚标注、范围说明和最长录音都在此处。
 - 最长录音入口：“你还记得你录制最长的一次是哪一次吗？”。长于四五小时仅提示核对，不断言遗忘，不剔除。
 - 分享类别为会议人格与会议高光，包含年份和“数据来源于 Moonix”；只从分享区之前的已展示文案选句。
@@ -79,3 +79,5 @@ python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
 ### MeetingBTI 场景复核
 
 新报告先按[本人证据与场景复核](skills/meeting-wrapped/references/speaker-and-personality.md)给每条个人表达标注 choice。构建器对照本人归属、会议场景和日期复核四维，自动调整填色。没有 choice 的旧报告保持原样。再从[16 型的 32 套文案](skills/meeting-wrapped/references/persona-copy.md)中选写贴合本人经历的一套。两种以上场景可用时可展开「换个场景看你」。这是会议行为解读，尚未通过独立人格测评验证。
+
+[互动样例](skills/meeting-wrapped/examples/interactive.json) 展示本人原话、不同场景、话题变化和回忆小题。使用构建示例时将 demo.json 换为 interactive.json。运行 scripts/check_interactive.py 检查交互。新报告缺少完整四维时，页面和静态摘要都保留原因。

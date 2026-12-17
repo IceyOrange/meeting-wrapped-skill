@@ -306,7 +306,7 @@
         },
         "facets": {
           "type": "array",
-          "maxItems": 3,
+          "maxItems": 8,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -588,6 +588,41 @@
             "items": {
               "type": "string"
             }
+          },
+          "turns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 18
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 68
+                },
+                "sourceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "maxItems": 3
+                }
+              },
+              "required": [
+                "label",
+                "text",
+                "sourceIds"
+              ]
+            },
+            "minItems": 2,
+            "maxItems": 3
           }
         },
         "required": [
@@ -830,6 +865,102 @@
           }
         }
       }
+    },
+    "myQuotes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "kind": {
+            "enum": [
+              "speakerMapped",
+              "selfAuthored",
+              "selfExpression"
+            ]
+          },
+          "attributionReason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "text",
+          "sourceIds",
+          "kind",
+          "attributionReason"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 6
+    },
+    "recall": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 54
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "minItems": 2,
+            "maxItems": 3
+          },
+          "answer": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "question",
+          "options",
+          "answer",
+          "explanation",
+          "sourceIds"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 2
     }
   },
   "required": [
