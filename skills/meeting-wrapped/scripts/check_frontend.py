@@ -59,7 +59,14 @@ def main():
             action=q.locator('#share-tab-0');action.tap() if mobile else action.click()
             with q.expect_download() as dl:
                 action=q.locator('.share-toolbar>.action');action.tap() if mobile else action.click()
-            dl.value.save_as(str(Path(td)/'share.svg'));svg=(Path(td)/'share.svg').read_text(encoding='utf-8');assert data['share']['caption'] in svg;assert data['share']['note'] not in svg;assert data['persona']['code'] in svg
+            def verify_png(download):
+                import struct,base64
+                raw=download.path().read_bytes()
+                assert download.suggested_filename.endswith('.png') and raw.startswith(bytes.fromhex('89504e470d0a1a0a'))
+                size=q.locator('.share:visible').evaluate('e=>{const r=e.getBoundingClientRect();return [Math.round(r.width*3),Math.round(r.height*3)]}')
+                assert list(struct.unpack('>II',raw[16:24]))==size
+                assert raw==base64.b64decode(q.locator('.save-preview img').get_attribute('src').split(',')[1])
+            verify_png(dl.value)
             preview=q.locator('.save-preview img')
             preview.wait_for(timeout=5000)
             with q.expect_download() as png:
@@ -75,11 +82,8 @@ def main():
                 assert q.locator('.share-swatch[aria-pressed=true]').count()==1
                 assert q.locator('#share-panel-0').get_attribute('data-style')==style
                 with q.expect_download() as themed:q.locator('.share-toolbar>.action').click()
-                themed.value.save_as(str(Path(td)/('style-'+style+'.svg')))
-                exported=(Path(td)/('style-'+style+'.svg')).read_text(encoding='utf-8');assert 'data-layout="'+style+'"' in exported;assert data['meta']['cutoff'][:4] in exported;ET.fromstring(exported)
-                target=next(e.attrib['data-phase'] for e in ET.fromstring(exported).iter() if 'data-phase' in e.attrib)
-                assert target!=prior
-                q.wait_for_function("v=>document.querySelector('#share-panel-0 [data-phase]').getAttribute('data-phase')===v",arg=target)
+                verify_png(themed.value)
+                assert moon.get_attribute('data-phase')!=prior
             assert q.locator('.share-swatch').count()==3
             assert q.locator('#share-panel-0 .share-vector,.share-art').count()==0
             old=q.locator('#share-panel-0 .share-quote').inner_text()
@@ -88,14 +92,16 @@ def main():
             assert fresh!=old and fresh==q.locator('select[aria-label="选择已展示的金句"]').input_value()
             assert q.locator('#share-panel-0 .share-code').inner_text()==data['persona']['code']
             with q.expect_download() as cycled:q.locator('.share-toolbar>.action').click()
-            cycled.value.save_as(str(Path(td)/'cycled.svg'));raw=(Path(td)/'cycled.svg').read_text();ET.fromstring(raw)
-            text=''.join(ET.fromstring(raw).itertext());assert fresh in text and '换一句' not in text
-
+            verify_png(cycled.value)
             q.locator('select[aria-label="选择已展示的金句"]').select_option(index=2)
             selected=q.locator('select[aria-label="选择已展示的金句"]').input_value()
             assert q.locator('#share-panel-0 .share-quote').inner_text()==selected
             with q.expect_download() as custom_dl:q.locator('.share-toolbar>.action').click()
-            custom_dl.value.save_as(str(Path(td)/'custom.svg'));custom=(Path(td)/'custom.svg').read_text(encoding='utf-8');assert '数据来源于 Moonix' in custom;assert 'data-layout="forest"' in custom;assert data['meta']['cutoff'][:4] in custom
+            verify_png(custom_dl.value)
+            q.locator('#share-tab-1').click()
+            with q.expect_download() as highlight:q.locator('.share-toolbar>.action').click()
+            verify_png(highlight.value)
+            q.locator('#share-tab-0').click()
             # Active chapter follows page scroll; no script-driven page jump is allowed.
             q.locator('#themes').evaluate('(e)=>scrollTo(0,e.getBoundingClientRect().top+scrollY-90)');q.wait_for_function('document.querySelector(".chapter-nav [aria-current]")?.hash==="#themes"')
             if w==375:
@@ -107,5 +113,5 @@ def main():
                 q.locator('select[aria-label="选择已展示的金句"]').evaluate('(e)=>{e.selectedIndex=0;e.dispatchEvent(new Event("change",{bubbles:true}))}');q.evaluate('scrollTo(0,0)');q.locator('#axis-tab-SN').evaluate('(e)=>e.click()');q.locator('#share-tab-0').evaluate('(e)=>e.click()');q.evaluate('document.activeElement?.blur()');q.locator('.feedback').evaluate_all('(es)=>es.forEach(e=>e.textContent="")');q.screenshot(path=str(ROOT/'examples'/('reference-mobile.png' if w==375 else 'reference-desktop.png')),full_page=True)
             q.close()
         b.close()
-    print('Passed: seven sizes, portrait/landscape, no remote requests, touch notes, tabs, active navigation and SVG with source scope. Chromium simulation; not physical-device/Safari coverage.')
+    print('Passed: seven sizes, portrait/landscape, no remote requests, touch notes, tabs, active navigation and PNG dimensions and preview bytes. Chromium simulation; not physical-device/Safari coverage.')
 if __name__=='__main__':main()

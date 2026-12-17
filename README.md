@@ -35,7 +35,7 @@ Python 3.9+；默认内嵌裁剪字体需要 fonttools。没有该包时可用 `
 - 时间为一张图，切换月/星期七天/四个时段，节奏型并入时段；最早最晚标注、范围说明和最长录音都在此处。
 - 最长录音入口：“你还记得你录制最长的一次是哪一次吗？”。长于四五小时仅提示核对，不断言遗忘，不剔除。
 - 分享类别为会议人格与会议高光，包含年份和“数据来源于 Moonix”；只从分享区之前的已展示文案选句。
-- 保留原版草木绿、纸白、暮紫；轻量配色按钮和“换一句”在卡片下方。配置在卡片下方，SVG导出同步构图与选句。
+- 保留原版草木绿、纸白、暮紫；轻量配色按钮和“换一句”在卡片下方。配置在卡片下方，PNG导出同步构图与选句。
 - 短 caption 与隐藏 note 分字段；正文避免术语与解释墙，重要分母可见，细则和多个来源合并到同一个 i。
 
 只需网页交付，不默认制作PDF。ChatGPT内置查看器不一定接受HTML或执行脚本，不能以浏览器测试通过冒充客户端真机兼容性。
@@ -68,7 +68,7 @@ python skills/meeting-wrapped/scripts/check_frontend.py
 python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
 ```
 
-浏览器检查需 Playwright 与 Chromium。覆盖全部16类型、降级、最少数据、可选章节缺失、节奏类型、时长边界、触屏、三种配色、换句与SVG导出。见 [测试范围](skills/meeting-wrapped/references/test-coverage.md)。结构测试不证明人格结论准确，Chromium模拟也不等于真机Safari测试。
+浏览器检查需 Playwright 与 Chromium。覆盖全部16类型、降级、最少数据、可选章节缺失、节奏类型、时长边界、触屏、三种配色、换句与PNG导出。见 [测试范围](skills/meeting-wrapped/references/test-coverage.md)。结构测试不证明人格结论准确，Chromium模拟也不等于真机Safari测试。
 
 真实录音、逐字稿、个人报告、截图与授权材料不得进入公开仓库。
 

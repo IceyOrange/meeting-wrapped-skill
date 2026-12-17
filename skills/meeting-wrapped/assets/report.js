@@ -126,63 +126,53 @@ const animateQuote=()=>sharePanels.forEach(panel=>{const q=panel.querySelector('
 quoteSelect.addEventListener('change',()=>{selectedQuote=quoteSelect.selectedIndex?quoteSelect.value:null;updateShare();animateQuote();downloadStatus.textContent='金句已更新，下载时会一起保存。'});
 nextQuote.hidden=quotes.length<2;nextQuote.addEventListener('click',()=>{const now=selectedQuote||shareItems[shareIndex].title,index=quotes.indexOf(now);selectedQuote=quotes[(index+1)%quotes.length];quoteSelect.value=selectedQuote;updateShare();animateQuote();downloadStatus.textContent='已换成另一句，下载时会一起保存。'});updateShare();
 
-const xml=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
-// Prepare one local file on intent. Recheck all mutable inputs on click.
-let prepared;
-function prepareCard(){
- const key=JSON.stringify([shareIndex,styleKey,phase,selectedQuote]);
- if(prepared?.key===key)return prepared;
- const x={...shareItems[shareIndex],title:selectedQuote||shareItems[shareIndex].title},palette=styles[styleKey],font=document.getElementById('wrapped-fonts').textContent,logo=document.querySelector('.brand-logo'),year=d.meta.cutoff.match(/\d{4}/)?.[0]||'',code=x.code||x.headline||d.persona.name;const chars=(v,n)=>Array.from(String(v)).reduce((a,c,i)=>{if(i%n===0)a.push('');a[a.length-1]+=c;return a},[]),quote=chars(x.title,10),head=chars(code,9),cap=chars(x.caption,15),base=x.code?540+(cap.length-1)*46:Math.max(530,315+head.length*76+(x.headline?cap.length*52:0)),height=base+quote.length*83+310;let content='';const text=(xx,y,size,value,color=palette.ink,family='Wrapped Sans',anchor='start')=>'<text x="'+xx+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-family="'+family+'" fill="'+color+'">'+xml(value)+'</text>';const rect=(xx,y,w,h,color,rx=0)=>'<rect x="'+xx+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+color+'"/>';const brand=(yy,invert)=>logo?'<image href="'+logo.src+'" x="70" y="'+yy+'" width="150" height="42" style="filter:'+(invert?'invert(1)':'none')+'" preserveAspectRatio="xMinYMid meet"/>':'';
-{content+=rect(0,0,1080,height,palette.bg,32)+brand(55,styleKey==='forest')+text(270,85,Math.min(22,495/Math.max(1,Array.from(d.meta.displayName||'').length)),d.meta.displayName||'',palette.muted)+text(1010,85,21,'数据来源于 Moonix',palette.muted,'Wrapped Sans','end')+text(75,177,30,year+' · '+x.label,palette.muted)+'<g transform="translate(670 '+height/2+') scale('+height/52+') translate(-58 -28)">'+motif(styleKey,palette.accent)+'</g>';
-if(x.code){content+=text(70,376,155,code,palette.accent);cap.forEach((v,i)=>content+=text(75,443+i*46,35,v))}
-else{head.forEach((v,i)=>content+=text(75,280+i*76,62,v,palette.accent));if(x.headline)cap.forEach((v,i)=>content+=text(75,270+head.length*76+i*52,35,v,palette.muted))}
-quote.forEach((line,i)=>content+=text(75,base+i*83,58,line,palette.ink,'Wrapped Serif'));
-shareMetrics(shareIndex).forEach((m,i)=>{content+=text(75+i*330,height-150,Math.min(44,310/String(m.value+(m.unit||'')).length),m.value+(m.unit?' '+m.unit:''))+text(75+i*330,height-85,28,m.label,palette.muted)});
-content+=text(1005,height-85,25,'截至 '+d.meta.cutoff,palette.muted,'Wrapped Sans','end')+'<desc>'+xml(d.share?.caption||d.overview.caption)+'</desc>';}
-const svg='<svg xmlns="http://www.w3.org/2000/svg" data-layout="'+styleKey+'" width="1080" height="'+height+'"><style>'+font+'</style><metadata>'+xml(document.getElementById('font-license')?.textContent||'')+'</metadata>'+content+'</svg>';prepared={key,blob:new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),name:'Moonix-'+(x.code||x.label)+'-分享卡.svg'};
- return prepared;
+// Freeze the rendered card, including viewport-dependent line breaks and grid tracks.
+async function snapshotCard(panel){
+ await document.fonts.ready;
+ cancelAnimationFrame(frame);paintMoon(phase);
+ const {width,height}=panel.getBoundingClientRect(),copy=panel.cloneNode(true);
+ const nodes=[copy,...copy.querySelectorAll('*')];
+ [panel,...panel.querySelectorAll('*')].forEach((node,i)=>{
+  if(node.closest('svg')&&node.tagName!=='svg')return;
+  const css=getComputedStyle(node),out=nodes[i].style;
+  for(const key of css)if(!key.startsWith('--'))out.setProperty(key,css.getPropertyValue(key));
+  out.animation='none';out.transition='none';out.transform='none';
+ });
+ copy.style.margin='0';
+ copy.querySelectorAll('button').forEach(b=>b.style.opacity='0');
+ const fonts=E('style');fonts.textContent=document.getElementById('wrapped-fonts').textContent;
+ copy.append(fonts);
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.round(width*3);canvas.height=Math.round(height*3);
+ const markup=new XMLSerializer().serializeToString(copy);
+ const data='<svg xmlns="http://www.w3.org/2000/svg" width="'+canvas.width+'" height="'+canvas.height+'" viewBox="0 0 '+width+' '+height+'"><foreignObject width="100%" height="100%">'+markup+'</foreignObject></svg>';
+ const image=new Image();
+ await new Promise((resolve,reject)=>{
+  image.onload=resolve;image.onerror=reject;
+  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data);
+ });
+ canvas.getContext('2d').drawImage(image,0,0);
+ const png=canvas.toDataURL('image/png');
+ if(!png.startsWith('data:image/png'))throw Error();
+ return png;
 }
 function closePreview(){shareSection.querySelector('.save-preview')?.remove()}
-download.addEventListener('click',()=>{
+download.addEventListener('click',async()=>{
  closePreview();
- const box=E('div','save-preview'), status=E('span','','正在生成图片…'), close=E('button','','关闭');
+ const box=E('div','save-preview'),status=E('span','','正在生成 PNG…'),close=E('button','','关闭');
  status.setAttribute('role','status');close.type='button';
  close.onclick=()=>{closePreview();download.focus()};
  box.append(close,status);toolbar.after(box);
- box.scrollIntoView({block:'nearest'});
- const fallback=()=>{status.textContent='无法生成图片，请直接截取下方卡片。'};
  try{
-  const card=prepareCard(),reader=new FileReader();
-  reader.onerror=fallback;
-  reader.onload=()=>{
-   if(!box.isConnected)return;
-   const img=new Image();
-   img.onerror=fallback;
-   img.onload=()=>{
-    if(!box.isConnected)return;
-    try{
-     const canvas=document.createElement('canvas');
-     canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
-     canvas.getContext('2d').drawImage(img,0,0);
-     const png=canvas.toDataURL('image/png');
-     if(!png.startsWith('data:image/png'))throw Error();
-     const link=E('a','','保存 PNG'),preview=new Image();
-     link.download=card.name.replace(/\.svg$/,'.png');link.href=png;
-     preview.alt='分享卡预览';preview.src=png;
-     status.textContent='没看到下载？长按图片保存，或点';
-     box.append(link,preview);
-    }catch{fallback()}
-   };
-   img.src=reader.result;
-  };
-  reader.readAsDataURL(card.blob);
-  // Keep the direct download inside the user gesture. Embedded viewers may ignore it.
-  try{
-   const url=URL.createObjectURL(card.blob),a=E('a');
-   a.href=url;a.download=card.name;document.body.append(a);
-   try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
-  }catch{/* The inline PNG remains available. */}
- }catch{fallback()}
+  const png=await snapshotCard(sharePanels[shareIndex]);
+  if(!box.isConnected)return;
+  const link=E('a','','保存 PNG'),preview=new Image();
+  link.download='Moonix-'+shareItems[shareIndex].label+'.png';link.href=png;
+  preview.alt='分享卡预览';preview.src=png;
+  status.textContent='没看到下载？长按图片保存，或点';
+  box.append(link,preview);
+  link.click();
+ }catch{status.textContent='无法自动保存，请截取下方卡片。'}
 });
 
 if(d.closing){const s=chapter('closing','最后一页','最后，给你留了一小页。','amber'),letter=E('div','letter'),main=E('div');if(d.closing.quote){main.append(E('time','meta',d.closing.quote.date));const q=E('blockquote','',d.closing.quote.text);info(q,d.closing.quote);main.append(q)}paragraph(main,d.closing.response,'',d.closing);const response=append(E('div','letter-response'),P(d.closing.messageIntro||'你留下的，不只是一段声音。'),P(d.closing.message,'letter-message'));append(letter,main,response);if(d.closing.everyday){const x=d.closing.everyday,ps=append(E('div','postscript'),P('会议之外，也有生活。','meta'));const q=E('blockquote','',x.text);info(q,x);append(ps,q,E('time','meta',x.date));letter.append(ps)}s.append(letter)}
