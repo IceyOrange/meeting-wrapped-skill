@@ -3,6 +3,10 @@
 from html import escape
 import argparse,base64,io,json,math,re,sys
 from pathlib import Path
+if __package__:
+    from .persona_review import calibrated
+else:
+    from persona_review import calibrated
 ROOT=Path(__file__).resolve().parent.parent
 
 def validate(value,schema,document,path='$'):
@@ -202,6 +206,7 @@ def build(data,full_fonts=False,logo=None,system_fonts=False):
         logo_data='data:'+mime+';base64,'+base64.b64encode(logo.read_bytes()).decode('ascii')
     schema=json.loads((ROOT/'references/report-data.schema.json').read_text(encoding='utf-8'))
     validate(data,schema,schema);check_references(data);check_content_contract(data)
+    data=dict(data,persona=calibrated(data["persona"]))
     summary=topic_summary(data)
     data={k:v for k,v in data.items() if k!='topicRecords'}
     if summary:

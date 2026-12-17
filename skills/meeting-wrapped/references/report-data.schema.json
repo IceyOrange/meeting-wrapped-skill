@@ -215,6 +215,59 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "choice": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "side": {
+                          "type": "string",
+                          "enum": [
+                            "E",
+                            "I",
+                            "S",
+                            "N",
+                            "T",
+                            "F",
+                            "J",
+                            "P"
+                          ]
+                        },
+                        "scene": {
+                          "enum": [
+                            "讨论",
+                            "汇报",
+                            "访谈",
+                            "复盘",
+                            "一对一",
+                            "独处",
+                            "其他"
+                          ]
+                        },
+                        "date": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "role": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "roleBound": {
+                          "type": "boolean"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "side",
+                        "scene",
+                        "date",
+                        "role",
+                        "roleBound",
+                        "reason"
+                      ]
                     }
                   },
                   "required": [
@@ -250,6 +303,38 @@
           "type": "string",
           "minLength": 10,
           "maxLength": 120
+        },
+        "facets": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "sourceIds": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "label",
+              "text",
+              "sourceIds"
+            ]
+          }
         }
       },
       "required": [

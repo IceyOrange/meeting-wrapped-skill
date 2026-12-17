@@ -5,10 +5,18 @@ from playwright.sync_api import sync_playwright
 
 def main():
  data=json.loads((ROOT/'examples/demo.json').read_text(encoding='utf-8'));schema=json.loads((ROOT/'references/report-data.schema.json').read_text(encoding='utf-8'));base=build(data);cases=[]
+ library={}
+ for line in (ROOT/'references/persona-copy.md').read_text().splitlines()[2:]:
+  cols=[v.strip() for v in line.strip('|').split('|')]
+  if re.fullmatch('[EI][SN][TF][JP]',cols[0]):library[cols[0]]=cols[1:]
+ assert len(library)==16
  for letters in itertools.product('IE','SN','TF','JP'):
   x=copy.deepcopy(data);x['persona']['code']=''.join(letters)
   for axis,letter in zip(x['persona']['axes'],letters):axis['letter']=letter
-  cases.append(('type-'+''.join(letters),x))
+  for i in (0,2):
+   name,tagline=library[x['persona']['code']][i:i+2]
+   x['persona'].update(name=name,tagline=tagline,facets=[dict(label='讨论时',text='先把问题说清楚。',sourceIds=['demo-1']),dict(label='验证时',text='用一个任务试试原型。',sourceIds=['demo-2'])])
+   cases.append(('type-'+''.join(letters)+str(i),copy.deepcopy(x)))
  for key in ['milestones','rhythm','echoes','closing','share']:
   x=copy.deepcopy(data);x.pop(key)
   cases.append(('without-'+key,x))
@@ -34,6 +42,11 @@ def main():
    for width in [375,1440]:
     q=b.new_page(viewport={'width':width,'height':900});errors=[];q.on('pageerror',lambda e:errors.append(str(e)));q.set_content(html);assert not errors,(name,errors)
     assert q.locator('#personality').is_visible(),name
+    if name.startswith('type-'):
+     q.locator('.persona-facets summary').click()
+     assert q.locator('.persona-facets .info').count()==2
+     assert q.locator('.share-caption').first.inner_text()==case['persona']['name']
+     assert q.locator('.share-quote').first.inner_text()==case['persona']['tagline']
     if name.startswith('timing-'):assert q.locator('#rhythm-type h3').inner_text()==name[len('timing-'):]
     if name.startswith('duration-'):
      seconds=int(name.split('-')[1]);q.locator('.longest-recording summary').click();text=q.locator('.longest-reaction').inner_text();assert ('忘记' in text or '忘了' in text)==(seconds>14400),(seconds,text)

@@ -24,6 +24,18 @@ for(const [i,label] of ['低','中','高'].entries()){
 }
 info(legend,{note:'字母填得越满，判断越有把握。三档表示依据的充分程度。'});
 side.append(legend,tabs,...panels);persona.append(side);const select=bindTabs(tabs,buttons,panels,index=>{const c=palettes[d.persona.axes[index].key];persona.style.setProperty('--axis-wash',c[0]);persona.style.setProperty('--axis-ink',c[1])});const n=d.persona.axes.findIndex(x=>x.key==='SN');if(n>=0)select(n)}pc.append(persona);
+const facets=A(d.persona.facets);
+if(facets.length>=2){
+ const box=E('details','persona-facets');
+ box.append(E('summary','','换个场景看你'));
+ for(const f of facets){
+  const row=E('div');
+  row.append(E('strong','',f.label));
+  paragraph(row,f.text,'persona-summary',{sourceIds:f.sourceIds});
+  box.append(row);
+ }
+ pc.append(box);
+}
 if(A(d.milestones).length){const s=chapter('milestones','工作里程碑','工作怎样一步步向前。'),line=E('div','timeline');d.milestones.forEach(m=>{const a=E('article','milestone'),meta=append(E('div','milestone-meta'),E('time','meta',m.date),E('span','status',m.status));append(a,meta,E('h3','',m.title));paragraph(a,m.description,'',m);line.append(a)});s.append(line)}
 const stats=chapter('stats','核心数据',''),grid=E('div','stats');
 function pair(title,value,unit,detail,items=[],note=''){

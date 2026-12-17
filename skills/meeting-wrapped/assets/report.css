@@ -155,3 +155,7 @@ h1,h2,h3,h4,blockquote,.persona-line,.letter-response .letter-message,p{text-wra
 .save-preview img{display:block;clear:both;width:100%;max-width:420px;margin:12px auto 0;-webkit-touch-callout:default}
 .save-preview .save-actions{display:flex;flex-wrap:wrap;gap:12px;clear:both}
 .save-actions button,.save-actions a{float:none;padding:6px 0;text-decoration:underline;font:inherit}
+.persona-facets{margin-top:16px;padding:12px 18px;border-radius:18px;background:#f1eef8;color:#403553}
+.persona-facets summary{cursor:pointer;line-height:2;font-weight:600}
+.persona-facets>div{display:flex;gap:6px 18px;flex-wrap:wrap;margin:12px 0}
+.persona-facets .persona-summary{margin:0;flex:1 1 15em;overflow-wrap:anywhere}

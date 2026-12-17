@@ -75,3 +75,7 @@ python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
 每次点击配色随机切换月相，盈亏过渡 620ms，减少动态效果时直接切换。换句保留月相，导出同步。月相仅作装饰。
 
 允许展示 HTML 但禁用脚本的查看器可读到内嵌摘要。完整交互需支持 JavaScript。分享卡各自保留当前选句，切换配色共用月相。下载按钮在悬停、聚焦或触按时在本地准备一份文件，点击时再次核对内容。参考 [Predict behavior](https://rauchg.com/2014/7-principles-of-rich-web-applications#predict-behavior)。
+
+### MeetingBTI 场景复核
+
+新报告先按[本人证据与场景复核](skills/meeting-wrapped/references/speaker-and-personality.md)给每条个人表达标注 choice。构建器对照本人归属、会议场景和日期复核四维，自动调整填色。没有 choice 的旧报告保持原样。再从[16 型的 32 套文案](skills/meeting-wrapped/references/persona-copy.md)中选写贴合本人经历的一套。两种以上场景可用时可展开「换个场景看你」。这是会议行为解读，尚未通过独立人格测评验证。
