@@ -131,3 +131,21 @@ h1,h2,h3,h4,blockquote,.persona-line,.letter-response .letter-message,p{text-wra
  .share-top{row-gap:10px}
  .share-customize select{font-size:16px}
 }
+
+/* Chapter spacing and active indicators carry the hierarchy. */
+.masthead,section,.axis-tabs,.tabs,.stats,#stats .stat,#stats .stat+.stat,
+.letter-response,.postscript,.source-list article{border-block:0}
+#report-content>section{padding-block:clamp(28px,4vw,48px)}
+#report-content .section-head{margin-bottom:20px}
+#stats .stats{background:var(--soft);border-radius:var(--radius)}
+#stats .stat{border:0}
+@media(max-width:600px){#stats .stats{padding:6px 14px}#stats .stat{padding:12px 0}}
+.share{display:grid;grid-template-columns:minmax(0,1fr) 37%;align-items:center}
+.share-top,.share-quote,.share-metrics{grid-column:1/-1}
+.share-edition{grid-area:2/1;align-self:end}
+.card-heading{grid-area:3/1;align-self:start;flex-wrap:wrap;gap:4px 12px;min-width:0}
+.share .motif{grid-area:2/2/4/3;margin-top:16px;pointer-events:none}
+.share .motif svg{display:block;width:100%}
+.share .share-quote{grid-row:4}
+.share .share-metrics{grid-row:5}
+@media(max-width:600px){.card-heading .share-code{font-size:clamp(40px,12vw,60px)}}
