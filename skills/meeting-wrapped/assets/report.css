@@ -140,12 +140,12 @@ h1,h2,h3,h4,blockquote,.persona-line,.letter-response .letter-message,p{text-wra
 #stats .stats{background:var(--soft);border-radius:var(--radius)}
 #stats .stat{border:0}
 @media(max-width:600px){#stats .stats{padding:6px 14px}#stats .stat{padding:12px 0}}
-.share{display:grid;grid-template-columns:minmax(0,1fr) 37%;align-items:center}
+.share{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 39%;align-items:center}
 .share-top,.share-quote,.share-metrics{grid-column:1/-1}
 .share-edition{grid-area:2/1;align-self:end}
 .card-heading{grid-area:3/1;align-self:start;flex-wrap:wrap;gap:4px 12px;min-width:0}
-.share .motif{grid-area:2/2/4/3;margin-top:16px;pointer-events:none}
-.share .motif svg{display:block;width:100%}
-.share .share-quote{grid-row:4}
+.share .motif{position:absolute;inset:0 0 0 62%;margin:0;z-index:-1;pointer-events:none}
+.share .motif svg{display:block;height:100%;width:auto;max-width:none}
+.share .share-quote{grid-area:4/1}
 .share .share-metrics{grid-row:5}
 @media(max-width:600px){.card-heading .share-code{font-size:clamp(40px,12vw,60px)}}

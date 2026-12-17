@@ -81,17 +81,17 @@ function shareFooter(){
  info(date,{note:[d.share?.caption||d.overview.caption,d.share?.note||d.overview.note].filter(Boolean).join('\n')});
  return date
 }
-// Signed phase selects the lit side. Magnitude controls the illuminated fraction.
+// Keep the illuminated limb inside the crop.
 let phase=.32,frame;
 function motif(key,color,p=phase){
  const curve=(1-2*Math.abs(p))*32;
- return '<g data-phase="'+p+'" transform="translate(82 28) scale('+Math.sign(p)+' 1)" fill="'+color+'"><circle r="24" opacity=".15"/><path d="M0 -24A24 24 0 0 1 0 24C'+curve+' 24 '+curve+' -24 0 -24Z"/></g><path d="M51 6q0 4 4 4q-4 0-4 4q0-4-4-4q4 0 4-4M45 31v4m-2-2h4" fill="'+color+'" stroke="'+color+'"/>';
+ return '<defs><linearGradient id="limb-'+key+'" x2="0" y2="1"><stop offset=".1" stop-color="'+color+'" stop-opacity=".08"/><stop offset=".28" stop-color="'+color+'"/><stop offset=".61" stop-color="'+color+'"/><stop offset=".9" stop-color="'+color+'" stop-opacity=".04"/></linearGradient></defs><g data-phase="'+p+'" transform="translate(82 28) scale(-1 1)" fill="url(#limb-'+key+')"><circle r="24" opacity=".15"/><path d="M0 -24A24 24 0 0 1 0 24C'+curve+' 24 '+curve+' -24 0 -24Z"/></g>';
 }
 function paintMoon(p){
- for(const panel of sharePanels) panel.querySelector('.motif').innerHTML='<svg aria-hidden="true" viewBox="40 0 70 56">'+motif(styleKey,styles[styleKey].accent,p)+'</svg>'
+ for(const [index,panel] of sharePanels.entries()) panel.querySelector('.motif').innerHTML='<svg aria-hidden="true" viewBox="58 2 48 52">'+motif(styleKey+index,styles[styleKey].accent,p)+'</svg>'
 }
 function changeMoon(key){
- const choices=[.18,.32,.5,.72,.9,1,-.76,-.5,-.22].filter(v=>Math.abs(v-phase)>.16);
+ const choices=[.18,.32,.5,.72,.9,1].filter(v=>Math.abs(v-phase)>.16);
  const start=phase;phase=choices[Math.floor(Math.random()*choices.length)];
  styleKey=key;updateShare();
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -132,8 +132,8 @@ let prepared;
 function prepareCard(){
  const key=JSON.stringify([shareIndex,styleKey,phase,selectedQuote]);
  if(prepared?.key===key)return prepared;
- const x={...shareItems[shareIndex],title:selectedQuote||shareItems[shareIndex].title},palette=styles[styleKey],font=document.getElementById('wrapped-fonts').textContent,logo=document.querySelector('.brand-logo'),year=d.meta.cutoff.match(/\d{4}/)?.[0]||'',code=x.code||x.headline||d.persona.name;const chars=(v,n)=>Array.from(String(v)).reduce((a,c,i)=>{if(i%n===0)a.push('');a[a.length-1]+=c;return a},[]),quote=chars(x.title,styleKey==='paper'?12:14),head=chars(code,9),cap=chars(x.caption,15),base=x.code?540+(cap.length-1)*46:Math.max(530,315+head.length*76+(x.headline?cap.length*52:0)),height=base+quote.length*83+310;let content='';const text=(xx,y,size,value,color=palette.ink,family='Wrapped Sans',anchor='start')=>'<text x="'+xx+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-family="'+family+'" fill="'+color+'">'+xml(value)+'</text>';const rect=(xx,y,w,h,color,rx=0)=>'<rect x="'+xx+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+color+'"/>';const brand=(yy,invert)=>logo?'<image href="'+logo.src+'" x="70" y="'+yy+'" width="150" height="42" style="filter:'+(invert?'invert(1)':'none')+'" preserveAspectRatio="xMinYMid meet"/>':'';
-{content+=rect(0,0,1080,height,palette.bg,32)+brand(55,styleKey==='forest')+text(270,85,Math.min(22,495/Math.max(1,Array.from(d.meta.displayName||'').length)),d.meta.displayName||'',palette.muted)+text(1010,85,21,'数据来源于 Moonix',palette.muted,'Wrapped Sans','end')+text(75,177,30,year+' · '+x.label,palette.muted)+'<g transform="translate(376 136) scale(6)">'+motif(styleKey,palette.accent)+'</g>';
+ const x={...shareItems[shareIndex],title:selectedQuote||shareItems[shareIndex].title},palette=styles[styleKey],font=document.getElementById('wrapped-fonts').textContent,logo=document.querySelector('.brand-logo'),year=d.meta.cutoff.match(/\d{4}/)?.[0]||'',code=x.code||x.headline||d.persona.name;const chars=(v,n)=>Array.from(String(v)).reduce((a,c,i)=>{if(i%n===0)a.push('');a[a.length-1]+=c;return a},[]),quote=chars(x.title,10),head=chars(code,9),cap=chars(x.caption,15),base=x.code?540+(cap.length-1)*46:Math.max(530,315+head.length*76+(x.headline?cap.length*52:0)),height=base+quote.length*83+310;let content='';const text=(xx,y,size,value,color=palette.ink,family='Wrapped Sans',anchor='start')=>'<text x="'+xx+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-family="'+family+'" fill="'+color+'">'+xml(value)+'</text>';const rect=(xx,y,w,h,color,rx=0)=>'<rect x="'+xx+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+color+'"/>';const brand=(yy,invert)=>logo?'<image href="'+logo.src+'" x="70" y="'+yy+'" width="150" height="42" style="filter:'+(invert?'invert(1)':'none')+'" preserveAspectRatio="xMinYMid meet"/>':'';
+{content+=rect(0,0,1080,height,palette.bg,32)+brand(55,styleKey==='forest')+text(270,85,Math.min(22,495/Math.max(1,Array.from(d.meta.displayName||'').length)),d.meta.displayName||'',palette.muted)+text(1010,85,21,'数据来源于 Moonix',palette.muted,'Wrapped Sans','end')+text(75,177,30,year+' · '+x.label,palette.muted)+'<g transform="translate(670 '+height/2+') scale('+height/52+') translate(-58 -28)">'+motif(styleKey,palette.accent)+'</g>';
 if(x.code){content+=text(70,376,155,code,palette.accent);cap.forEach((v,i)=>content+=text(75,443+i*46,35,v))}
 else{head.forEach((v,i)=>content+=text(75,280+i*76,62,v,palette.accent));if(x.headline)cap.forEach((v,i)=>content+=text(75,270+head.length*76+i*52,35,v,palette.muted))}
 quote.forEach((line,i)=>content+=text(75,base+i*83,58,line,palette.ink,'Wrapped Serif'));
