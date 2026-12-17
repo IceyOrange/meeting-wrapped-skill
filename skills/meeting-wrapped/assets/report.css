@@ -153,3 +153,5 @@ h1,h2,h3,h4,blockquote,.persona-line,.letter-response .letter-message,p{text-wra
 .save-preview button{float:right;background:none;border:none;color:inherit;cursor:pointer}
 .save-preview a{color:inherit;text-decoration:underline;padding:6px}
 .save-preview img{display:block;clear:both;width:100%;max-width:420px;margin:12px auto 0;-webkit-touch-callout:default}
+.save-preview .save-actions{display:flex;flex-wrap:wrap;gap:12px;clear:both}
+.save-actions button,.save-actions a{float:none;padding:6px 0;text-decoration:underline;font:inherit}

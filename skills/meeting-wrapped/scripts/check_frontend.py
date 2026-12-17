@@ -72,7 +72,7 @@ def main():
             with q.expect_download() as png:
                 q.locator('.save-preview a').click()
             assert png.value.path().read_bytes()[:8]==bytes.fromhex('89504e470d0a1a0a')
-            q.locator('.save-preview button').click()
+            q.locator('.save-preview > button').click()
             assert not preview.count()
             for style in ['paper','purple','forest']:
                 moon=q.locator('#share-panel-0 [data-phase]')

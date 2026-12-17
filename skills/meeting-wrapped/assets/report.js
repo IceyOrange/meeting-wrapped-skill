@@ -156,23 +156,53 @@ async function snapshotCard(panel){
  if(!png.startsWith('data:image/png'))throw Error();
  return png;
 }
-function closePreview(){shareSection.querySelector('.save-preview')?.remove()}
+function closePreview(){
+ const box=shareSection.querySelector('.save-preview');
+ if(box?.dataset.url)setTimeout(()=>URL.revokeObjectURL(box.dataset.url),60000);
+ box?.remove();
+}
 download.addEventListener('click',async()=>{
  closePreview();
  const box=E('div','save-preview'),status=E('span','','正在生成 PNG…'),close=E('button','','关闭');
  status.setAttribute('role','status');close.type='button';
  close.onclick=()=>{closePreview();download.focus()};
  box.append(close,status);toolbar.after(box);
+ const hint='请右键或长按图片保存。若没有保存选项，用系统浏览器打开 HTML。';
+ let timer;
  try{
-  const png=await snapshotCard(sharePanels[shareIndex]);
+  const png=await Promise.race([snapshotCard(sharePanels[shareIndex]),new Promise((_,reject)=>{
+   timer=setTimeout(()=>reject(Error('timeout')),8000);
+  })]);
   if(!box.isConnected)return;
   const link=E('a','','保存 PNG'),preview=new Image();
-  link.download='Moonix-'+shareItems[shareIndex].label+'.png';link.href=png;
+  link.download='Moonix-'+shareItems[shareIndex].label+'.png';
+  const bytes=Uint8Array.from(atob(png.split(',')[1]),c=>c.charCodeAt(0));
+  const blob=new Blob([bytes],{type:'image/png'});
+  try{link.href=box.dataset.url=URL.createObjectURL(blob)}catch{link.href=png}
   preview.alt='分享卡预览';preview.src=png;
-  status.textContent='没看到下载？长按图片保存，或点';
-  box.append(link,preview);
-  link.click();
- }catch{status.textContent='无法自动保存，请截取下方卡片。'}
+  status.textContent='没看到下载？可右键或长按图片保存。';
+  const actions=E('div','save-actions');
+  actions.append(link);
+  box.append(actions,preview);
+  function option(label,run){
+   const button=E('button','',label);button.type='button';
+   button.onclick=async()=>{
+    try{await run()}catch(e){status.textContent=e.name==='AbortError'?'已取消保存。':hint}
+   };
+   actions.append(button);
+  }
+  if(window.showSaveFilePicker)option('另存为',async()=>{
+   const file=await window.showSaveFilePicker({suggestedName:link.download,types:[{description:'PNG',accept:{'image/png':['.png']}}]});
+   const stream=await file.createWritable();
+   await stream.write(blob);await stream.close();status.textContent='图片已保存。';
+  });
+  if(window.ClipboardItem&&navigator.clipboard?.write)option('复制图片',async()=>{
+   await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+   status.textContent='图片已复制，可以直接粘贴。';
+  });
+  try{link.click()}catch{status.textContent=hint}
+ }catch{status.textContent='当前窗口无法生成图片。请用系统浏览器打开 HTML，或截取下方卡片。'}
+ finally{clearTimeout(timer)}
 });
 
 if(d.closing){const s=chapter('closing','最后一页','最后，给你留了一小页。','amber'),letter=E('div','letter'),main=E('div');if(d.closing.quote){main.append(E('time','meta',d.closing.quote.date));const q=E('blockquote','',d.closing.quote.text);info(q,d.closing.quote);main.append(q)}paragraph(main,d.closing.response,'',d.closing);const response=append(E('div','letter-response'),P(d.closing.messageIntro||'你留下的，不只是一段声音。'),P(d.closing.message,'letter-message'));append(letter,main,response);if(d.closing.everyday){const x=d.closing.everyday,ps=append(E('div','postscript'),P('会议之外，也有生活。','meta'));const q=E('blockquote','',x.text);info(q,x);append(ps,q,E('time','meta',x.date));letter.append(ps)}s.append(letter)}
