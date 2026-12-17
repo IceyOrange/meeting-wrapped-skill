@@ -62,3 +62,28 @@
 .share-toolbar{max-width:760px;margin-inline:auto}
 .share-status{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .share .info{color:var(--share-muted,#d0dac6)}
+/* Compact card typography */
+h1,h2,h3,h4,blockquote,.persona-line,.letter-response .letter-message,p{text-wrap:wrap;line-break:auto}
+.hero h1,.hero-description,.deck,.hero-number .hero-caption{max-width:100%}
+.confidence{display:flex;align-items:center;gap:5px;margin-top:14px;font-size:12px}
+.confidence span{width:9px;height:13px;border:1px solid;border-radius:2px;background:linear-gradient(to top,currentColor var(--level),transparent var(--level))}
+.share:before{display:none}
+.share-edition,.card-heading{display:flex;align-items:center;gap:14px}
+.share-edition{justify-content:space-between;margin:19px 0 8px}
+.motif svg{display:block;width:60px}
+.card-heading .share-code,.card-heading .share-caption{margin:0;line-height:1.25;overflow-wrap:anywhere}
+.card-heading .share-caption{font-size:clamp(14px,2vw,21px);line-height:1.6}
+#share-panel-1 .card-heading{display:block}
+#share-panel-1 .share-code{font-size:clamp(23px,4vw,36px);line-height:1.45}
+#share-panel-1 .share-caption{font-size:14px;margin-top:7px}
+.share .share-quote{min-height:0;max-width:none;margin-top:20px;font-size:clamp(19px,3vw,32px);line-height:1.55;text-wrap:balance}
+.share-metrics{display:grid;grid-template-columns:auto auto 1fr;align-items:end;gap:10px;margin:26px 0 0}
+.share-metrics>div{min-width:0;overflow-wrap:anywhere;margin-right:clamp(0px,3vw,42px)}
+.share-metrics .share-foot{display:block;text-align:right;margin:0;line-height:1.85}
+.share-metrics .value{font-size:clamp(20px,4vw,32px)}
+@media(max-width:600px){
+.share{padding:21px 17px}.share-top{gap:7px}.share-logo{width:68px}
+.card-heading .share-code{font-size:clamp(44px,13vw,62px)}
+.share-metrics{gap:14px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) auto}.share-metrics>div{margin:0}.share-metrics .meta,.share-metrics .share-foot{font-size:10px}
+.share .share-quote{font-size:clamp(17px,4.7vw,22px)}
+}
