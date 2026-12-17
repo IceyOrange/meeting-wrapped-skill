@@ -32,7 +32,7 @@ with sync_playwright() as p:
         page.locator('.share-next').click()
         chosen=page.locator('#share-panel-0 .share-quote').inner_text()
         page.locator('#share-tab-1').click()
-        assert page.locator('#share-panel-1 .share-quote').inner_text()==data['share']['workTitle']
+        assert page.locator('#share-panel-1 .share-quote').inner_text()==data['myQuotes'][0]['text']
         page.locator('#share-tab-0').click()
         assert page.locator('#share-panel-0 .share-quote').inner_text()==chosen
         with page.expect_download() as result:

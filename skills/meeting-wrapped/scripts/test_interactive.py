@@ -60,3 +60,14 @@ class InteractiveTests(unittest.TestCase):
         self.assertEqual(report['progress'][-1]['steps'][0]['task'],self.data['milestones'][1]['task'])
         self.data['themes']=[]
         self.assertEqual(len(group_progress(self.data)['progress'][0]['steps']),2)
+
+    def test_calendar_counts(self):
+        self.data['rhythm']['dailyStarts'][0]['count']+=1
+        with self.assertRaisesRegex(ValueError,'dailyStarts'):
+            self.render()
+
+    def test_calendar_duplicate(self):
+        days=self.data['rhythm']['dailyStarts']
+        days.append(days[0])
+        with self.assertRaisesRegex(ValueError,'Duplicate dailyStarts'):
+            self.render()

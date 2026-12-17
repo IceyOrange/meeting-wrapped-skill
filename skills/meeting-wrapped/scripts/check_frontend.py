@@ -18,7 +18,7 @@ def main():
             mobile=w<1024;q=b.new_page(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile);errors=[];requests=[];q.on('pageerror',lambda e:errors.append(str(e)));q.on('request',lambda r:requests.append(r.url));q.set_content(html);q.evaluate('document.fonts.ready');q.add_style_tag(content='html{scroll-behavior:auto!important}')
             assert not errors,errors
             assert not any(url.startswith(('http:','https:')) for url in requests),requests
-            assert q.locator('#report-content>section').count()==7
+            assert q.locator('#report-content>section').count()==6
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
             assert q.locator('.stat .value,.extreme .value').evaluate_all('(es)=>es.every(e=>e.scrollWidth<=e.clientWidth+1)'),w
             assert q.locator('.share-code').first.inner_text()==data['persona']['code']
@@ -47,7 +47,7 @@ def main():
             assert q.locator('.share-logo').first.evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgba(0, 0, 0, 0)'
             colors=[]
             for key in ['EI','SN','TF','JP']:
-                action=q.locator('#axis-tab-'+key);action.tap() if mobile else action.click();colors.append(q.locator('.persona').evaluate('(e)=>getComputedStyle(e).backgroundColor'))
+                action=q.locator('#axis-tab-'+key);action.tap() if mobile else action.click();colors.append(q.locator('#personality').evaluate('(e)=>getComputedStyle(e).backgroundColor'))
             assert len(set(colors))==4
             action=q.locator('#axis-tab-SN');action.tap() if mobile else action.click()
             source=q.locator('#axis-SN .info')

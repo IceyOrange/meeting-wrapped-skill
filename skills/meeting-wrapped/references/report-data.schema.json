@@ -327,6 +327,13 @@
                   "type": "string",
                   "minLength": 1
                 }
+              },
+              "context": {
+                "enum": [
+                  "life",
+                  "work",
+                  "other"
+                ]
               }
             },
             "required": [
@@ -557,6 +564,27 @@
             "date",
             "sourceIds"
           ]
+        },
+        "dailyStarts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "date",
+              "count"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "date": {
+                "type": "string",
+                "pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
         }
       },
       "required": [

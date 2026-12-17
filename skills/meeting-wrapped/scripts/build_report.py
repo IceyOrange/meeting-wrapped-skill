@@ -100,6 +100,20 @@ def check_content_contract(data):
         if [(x['label'],x['startMinute'],x['endMinute']) for x in r.get('daypartRanges',[])]!=expected:raise ValueError('Time bucket overlaps or nonstandard ranges: use the four canonical dayparts')
     for x in r.get('months',[]):
         if not re.fullmatch(r'(?:[1-9]|1[0-2]) 月',x['label']) or x['value']<=0:raise ValueError('Months must use 1–12 月 labels and include only months with data')
+    if r.get('dailyStarts'):
+        from datetime import date
+        from collections import Counter
+        days, by_month, by_week = set(), Counter(), Counter()
+        for item in r['dailyStarts']:
+            day=date.fromisoformat(item['date'])
+            if day in days:raise ValueError('Duplicate dailyStarts date')
+            days.add(day)
+            by_month[day.month]+=item['count']
+            by_week[day.weekday()]+=item['count']
+        if r.get('monthBasis')!='startCount' or by_month!={int(x['label'].split()[0]):x['value'] for x in r.get('months',[])}:
+            raise ValueError('dailyStarts must match monthly starts')
+        if r.get('weekBasis')=='startCount' and r.get('week') and any(by_week[i]!=x['value'] for i,x in enumerate(r['week'])):
+            raise ValueError('dailyStarts must match weekday starts')
     if r.get('startExtremes'):
         x=r['startExtremes']
         if x['earliest']>x['latest']:raise ValueError('Daily earliest/latest must be chronological local clock values; use hourlyStarts to describe midnight patterns')
@@ -228,18 +242,23 @@ def reading_summary(data):
     """Remain readable if a viewer strips or blocks script execution."""
     overview,persona=data['overview'],data['persona']
     lines=['虚构演示数据'] if data['meta'].get('demo') else []
-    lines.extend([overview['headline'],overview['description'],
+    lines.extend([overview['headline'],overview['description'],'01 我的会议人格',
                   (persona.get('code','')+' '+persona['name']).strip(),persona['tagline']])
     if persona.get('fallbackReason'):
         lines.extend([persona['summary'],'未显示完整 MeetingBTI。'+persona['fallbackReason']])
+    lines.append('02 我的节奏')
     lines.extend(m['label']+'  '+str(m['value'])+m.get('unit','') for m in data['metrics'])
     if data.get('topicSummary'):
         lines.append('聊过的话题  '+str(data['topicSummary']['count'])+' 种')
+    lines.append('03 我的主旋律')
     for topic in data.get('progress',[]):
         lines.append(topic['title'])
         for v in topic['steps']:
             lines.append(' · '.join(filter(None,[v['label'],v['text'],v.get('task')])))
-    lines.extend([data['inspiration']['title'],'用浏览器打开，可查看完整回顾和分享卡片。'])
+    lines.extend(['04 我的非主流',data['inspiration']['title'],'05 分享给我的好朋友'])
+    lines.extend(q['text'] for q in data.get('myQuotes',[])[:1])
+    lines.extend(['用浏览器打开，可查看完整回顾和分享卡片。','06 to be continue',
+                  data.get('closing',{}).get('message','愿你一直保有好奇心。')])
     return '<article class="reading-summary">'+''.join('<p>'+escape(line)+'</p>' for line in lines)+'</article>'
 
 def build(data,full_fonts=False,logo=None,system_fonts=False):

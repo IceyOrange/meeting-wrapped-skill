@@ -2,7 +2,7 @@
   "meta": {
     "displayName": "示例用户",
     "title": "Meeting Wrapped · 虚构演示",
-    "range": "2026.07.01—2026.08.15",
+    "range": "2026.05.01—2026.08.15",
     "cutoff": "2026.08.15",
     "timezone": "Asia/Shanghai",
     "demo": true
@@ -18,16 +18,16 @@
     "durationBasis": "savedAudio",
     "importedAudio": {
       "hours": "1.2",
-      "note": "虚构导入音频为外部内容，单列，不计入录音累计时长。",
+      "note": "虚构导入音频已计入。",
       "seconds": 4320
     },
     "recordingSeconds": 16200
   },
   "persona": {
     "code": "ENTP",
-    "name": "假设翻面手",
-    "tagline": "你把问题倒过来问，桌上多了一条新路。",
-    "summary": "大家在想怎么给反馈分类，你先问，以后要用它找什么？",
+    "name": "爱从终点倒推的提问者",
+    "tagline": "大家在想怎么分，你先问以后怎么找。",
+    "summary": "从整理反馈到验证原型，你把一次分类讨论变成了一场找东西的比赛。",
     "note": "演示画像不对应真实用户。填色是定性支持程度，不是心理分数。",
     "axes": [
       {
@@ -153,20 +153,31 @@
         "text": "你从以后要找什么，倒推今天怎么分。",
         "sourceIds": [
           "demo-1"
-        ]
+        ],
+        "context": "work"
       },
       {
         "label": "拍板前",
         "text": "你给两版原型都留了一次上场机会。",
         "sourceIds": [
           "demo-2"
-        ]
+        ],
+        "context": "work"
       },
       {
         "label": "找证据时",
         "text": "你把同一个任务交给两版原型，让用时说话。",
         "sourceIds": [
           "demo-2"
+        ],
+        "context": "work"
+      },
+      {
+        "context": "life",
+        "label": "冲咖啡时",
+        "text": "今天这杯已经刚刚好，你还是想试试少磨两秒。",
+        "sourceIds": [
+          "demo-4"
         ]
       }
     ]
@@ -204,7 +215,7 @@
     },
     {
       "label": "录音条数",
-      "value": "6",
+      "value": "36",
       "caption": "演示记录，不等于真实会议场次。"
     },
     {
@@ -221,13 +232,23 @@
   "rhythm": {
     "months": [
       {
+        "label": "5 月",
+        "value": 7,
+        "unit": "条"
+      },
+      {
+        "label": "6 月",
+        "value": 11,
+        "unit": "条"
+      },
+      {
         "label": "7 月",
-        "value": 3,
+        "value": 12,
         "unit": "条"
       },
       {
         "label": "8 月",
-        "value": 3,
+        "value": 6,
         "unit": "条"
       }
     ],
@@ -239,44 +260,44 @@
       },
       {
         "label": "早间",
-        "value": 2,
+        "value": 12,
         "unit": "条"
       },
       {
         "label": "午后",
-        "value": 3,
+        "value": 18,
         "unit": "条"
       },
       {
         "label": "晚间",
-        "value": 1,
+        "value": 6,
         "unit": "条"
       }
     ],
     "week": [
       {
         "label": "周一",
-        "value": 1,
+        "value": 10,
         "unit": "条"
       },
       {
         "label": "周二",
-        "value": 2,
+        "value": 7,
         "unit": "条"
       },
       {
         "label": "周三",
-        "value": 1,
+        "value": 11,
         "unit": "条"
       },
       {
         "label": "周四",
-        "value": 1,
+        "value": 3,
         "unit": "条"
       },
       {
         "label": "周五",
-        "value": 0,
+        "value": 5,
         "unit": "条"
       },
       {
@@ -286,15 +307,15 @@
       },
       {
         "label": "周日",
-        "value": 1,
+        "value": 0,
         "unit": "条"
       }
     ],
     "note": "虚构节奏。月份按实际覆盖范围展示，不作为完整月份比较。",
     "population": "recordings",
-    "recordCount": 6,
-    "timeSampleCount": 6,
-    "durationSampleCount": 6,
+    "recordCount": 36,
+    "timeSampleCount": 36,
+    "durationSampleCount": 36,
     "monthBasis": "startCount",
     "daypartBasis": "startCount",
     "weekBasis": "startCount",
@@ -335,7 +356,7 @@
       "sourceIds": [
         "demo-1"
       ],
-      "note": "虚构演示中有时长的6条录音内比较，不包括导入音频。"
+      "note": "虚构演示，比较有时长的音频。"
     },
     "hourlyStarts": [
       0,
@@ -347,21 +368,103 @@
       0,
       0,
       0,
-      2,
+      12,
       0,
       0,
       0,
-      1,
-      1,
-      1,
+      6,
+      6,
+      6,
       0,
       0,
-      1,
+      6,
       0,
       0,
       0,
       0,
       0
+    ],
+    "dailyStarts": [
+      {
+        "date": "2026-05-04",
+        "count": 1
+      },
+      {
+        "date": "2026-05-08",
+        "count": 2
+      },
+      {
+        "date": "2026-05-13",
+        "count": 1
+      },
+      {
+        "date": "2026-05-22",
+        "count": 2
+      },
+      {
+        "date": "2026-05-27",
+        "count": 1
+      },
+      {
+        "date": "2026-06-01",
+        "count": 2
+      },
+      {
+        "date": "2026-06-04",
+        "count": 1
+      },
+      {
+        "date": "2026-06-09",
+        "count": 4
+      },
+      {
+        "date": "2026-06-18",
+        "count": 1
+      },
+      {
+        "date": "2026-06-22",
+        "count": 2
+      },
+      {
+        "date": "2026-06-29",
+        "count": 1
+      },
+      {
+        "date": "2026-07-02",
+        "count": 1
+      },
+      {
+        "date": "2026-07-08",
+        "count": 4
+      },
+      {
+        "date": "2026-07-15",
+        "count": 2
+      },
+      {
+        "date": "2026-07-20",
+        "count": 3
+      },
+      {
+        "date": "2026-07-28",
+        "count": 2
+      },
+      {
+        "date": "2026-08-03",
+        "count": 1
+      },
+      {
+        "date": "2026-08-05",
+        "count": 3
+      },
+      {
+        "date": "2026-08-11",
+        "count": 1
+      },
+      {
+        "date": "2026-08-14",
+        "count": 1
+      }
     ]
   },
   "themes": [
@@ -467,13 +570,13 @@
     }
   ],
   "inspiration": {
-    "title": "正式会议之外，留一点自由生长。",
-    "description": "这里单独放少量虚构的产品随想，不放大它们在会议中的占比。",
+    "title": "散步时冒出来的问号",
+    "description": "路上想到的问题，回家以后还能接着想吗？",
     "items": [
       {
         "date": "07.12 · 个人随记",
-        "title": "如果记录能按问题聚在一起？",
-        "description": "这是用于演示灵感卡片的虚构构想。",
+        "title": "把同一个问题放在一起",
+        "description": "要是散步时记下的问题，回家能自己排到一起呢？",
         "sourceIds": [
           "demo-4"
         ]
@@ -483,26 +586,17 @@
   "share": {
     "workTitle": "从一个好问题，走到下一步行动。",
     "workCaption": "按主题整理反馈 · 用具体任务验证原型",
-    "note": "虚构演示：6 条录音与导入音频合计5.7小时，文本不计时长。",
+    "note": "虚构演示，录音与导入音频合计 5.7 小时。",
     "caption": "累计保存的声音，留下值得回看的足迹。"
   },
   "closing": {
-    "quote": {
-      "date": "07.08 · 虚构产品讨论",
-      "text": "“我们一人举个例子，边聊边把问题拼起来吧。”",
-      "sourceIds": [
-        "demo-1"
-      ]
-    },
-    "response": "这些虚构片段，只为展示回顾怎样回应一个人的表达。",
-    "message": "还有你希望事情变得更好的方式。",
-    "everyday": {
-      "date": "07.12 · 虚构文本记录",
-      "text": "“今天的咖啡，刚刚好。”",
-      "sourceIds": [
-        "demo-4"
-      ]
-    }
+    "response": "你曾把“怎么分”倒过来问成“怎么找”。下次遇到绕不开的问题，也试着从想抵达的地方往回看。",
+    "messageIntro": "也留一点时间给散步时的突发奇想。",
+    "message": "愿你一路有好问题，也有慢慢试的自由。",
+    "sourceIds": [
+      "demo-1",
+      "demo-4"
+    ]
   },
   "sources": [
     {
@@ -527,7 +621,7 @@
       "id": "demo-4",
       "date": "2026.07.12",
       "title": "虚构：个人随记与生活文本",
-      "excerpt": "用于展示产品随想和一句生活记录，不对应真实用户。"
+      "excerpt": "虚构随记。今天这杯咖啡刚刚好。下次少磨两秒试试。要是散步时记下的问题，回家能自己排到一起呢？"
     }
   ],
   "topicRecords": [
