@@ -14,7 +14,7 @@
 
 ## 让不同 Agent 使用同一套前端
 
-默认视觉与呈现契约 **1.4.0**。统计短说明与详细算法已分字段：正文有长度限制，详细 note 仅在 i 内展示；时间图必须声明次数/时长、样本数与分组边界。1.0 数据请按 [迁移说明](skills/meeting-wrapped/references/statistics-contract.md) 更新。Agent 应先读 [前端视觉契约](skills/meeting-wrapped/references/frontend-spec.md)，按 schema 填写真实数据，然后复用随包 HTML/CSS/JS；不从风格描述重新设计页面。
+默认视觉与呈现契约 **1.5.0**。统计短说明与详细算法已分字段：正文有长度限制，详细 note 仅在 i 内展示；时间图必须声明次数/时长、样本数与分组边界。1.0 数据请按 [迁移说明](skills/meeting-wrapped/references/statistics-contract.md) 更新。Agent 应先读 [前端视觉契约](skills/meeting-wrapped/references/frontend-spec.md)，按 schema 填写真实数据，然后复用随包 HTML/CSS/JS；不从风格描述重新设计页面。
 
 ```bash
 python skills/meeting-wrapped/scripts/test_build.py
@@ -91,3 +91,7 @@ python skills/meeting-wrapped/scripts/export_reading.py report.html /private/out
 默认嵌入裁剪字体需要fonttools。缺少时构建明确失败，不再嵌入整套字体造成几十MB HTML；可以安装fonttools或使用`--system-fonts`（纯Python标准库、使用设备字体，字形可能随系统变化）。HTML超过4MiB会被拒绝，应精简引用摘录或调整字体，而非偷偷截断事实。
 
 `export_reading.py ... --quote-index N`可按页面既有金句选项导出PNG，0表示各卡原句。PNG不会保留不可点击的i图标。
+
+## 1.5当前默认
+
+只生成网页。时间节奏新增按节奏型、时段最早/最晚圆标和最长录音展开入口；长录音只是可能忘记结束，不自动删除。分享配置在卡片下方，Logo透明、深底反白。export_reading.py保留为历史可选工具，默认任务不再运行或交付PDF。

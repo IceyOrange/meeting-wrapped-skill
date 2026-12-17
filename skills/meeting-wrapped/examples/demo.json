@@ -264,6 +264,49 @@
         "startMinute": 1080,
         "endMinute": 1440
       }
+    ],
+    "startExtremes": {
+      "earliest": "09:00",
+      "latest": "18:30",
+      "sourceIds": [
+        "demo-1",
+        "demo-2"
+      ]
+    },
+    "longestRecording": {
+      "seconds": 6000,
+      "title": "虚构：产品反馈整理讨论",
+      "date": "2026.07.08",
+      "sourceIds": [
+        "demo-1"
+      ],
+      "note": "虚构演示中有时长的6条录音内比较，不包括导入音频。"
+    },
+    "hourlyStarts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
     ]
   },
   "extremes": [

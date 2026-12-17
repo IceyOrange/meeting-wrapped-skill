@@ -26,9 +26,14 @@ def main():
             assert q.locator('#rhythm .rhythm-plot:visible').count()==1
             assert '按录音开始次数' in q.locator('#rhythm .chart-meta').nth(1).inner_text()
             assert q.locator('#rhythm-week .bar-row').count()==7
-            for key in ['week','dayparts','months']:
+            for key in ['week','dayparts','type','months']:
                 q.locator('#rhythm-tab-'+key).click();assert q.locator('#rhythm .rhythm-plot:visible').count()==1
             assert not q.locator('#memory-quiz,#next-meeting,#speaking').count()
+            assert q.locator('#rhythm-dayparts .time-mark').count()==2
+            assert q.locator('#rhythm-dayparts .info').count()==5
+            q.locator('.longest-recording summary').click();assert q.locator('.longest-answer').is_visible()
+            assert q.locator('.share-customize').evaluate('(e)=>!!e.previousElementSibling?.classList.contains("feedback")')
+            assert q.locator('.share-logo').first.evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgba(0, 0, 0, 0)'
             colors=[]
             for key in ['EI','SN','TF','JP']:
                 action=q.locator('#axis-tab-'+key);action.tap() if mobile else action.click();colors.append(q.locator('.persona').evaluate('(e)=>getComputedStyle(e).backgroundColor'))
@@ -59,7 +64,7 @@ def main():
                 for dy in [10,20,30,40]:client.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':y-dy}]})
                 client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});q.wait_for_timeout(150);assert q.evaluate('scrollY')>before
             if args.update_reference and w in [375,1440]:
-                q.evaluate('scrollTo(0,0)');q.locator('#axis-tab-SN').evaluate('(e)=>e.click()');q.locator('#share-tab-0').evaluate('(e)=>e.click()');q.evaluate('document.activeElement?.blur()');q.locator('.feedback').evaluate_all('(es)=>es.forEach(e=>e.textContent="")');q.screenshot(path=str(ROOT/'examples'/('reference-mobile.png' if w==375 else 'reference-desktop.png')),full_page=True)
+                q.locator('select[aria-label="选择已展示的金句"]').evaluate('(e)=>{e.selectedIndex=0;e.dispatchEvent(new Event("change",{bubbles:true}))}');q.evaluate('scrollTo(0,0)');q.locator('#axis-tab-SN').evaluate('(e)=>e.click()');q.locator('#share-tab-0').evaluate('(e)=>e.click()');q.evaluate('document.activeElement?.blur()');q.locator('.feedback').evaluate_all('(es)=>es.forEach(e=>e.textContent="")');q.screenshot(path=str(ROOT/'examples'/('reference-mobile.png' if w==375 else 'reference-desktop.png')),full_page=True)
             q.close()
         b.close()
     print('Passed: seven sizes, portrait/landscape, no remote requests, touch notes, tabs, active navigation and SVG with source scope. Chromium simulation; not physical-device/Safari coverage.')

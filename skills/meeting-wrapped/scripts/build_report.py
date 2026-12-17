@@ -92,6 +92,12 @@ def check_content_contract(data):
         if [(x['label'],x['startMinute'],x['endMinute']) for x in r.get('daypartRanges',[])]!=expected:raise ValueError('Time bucket overlaps or nonstandard ranges: use the four canonical dayparts')
     for x in r.get('months',[]):
         if not re.fullmatch(r'(?:[1-9]|1[0-2]) 月',x['label']) or x['value']<=0:raise ValueError('Months must use 1–12 月 labels and include only months with data')
+    if r.get('startExtremes'):
+        x=r['startExtremes']
+        if x['earliest']>x['latest']:raise ValueError('Daily earliest/latest must be chronological local clock values; use hourlyStarts to describe midnight patterns')
+    if 'hourlyStarts' in r and sum(r['hourlyStarts'])!=r['timeSampleCount']:raise ValueError('hourlyStarts must sum to timeSampleCount')
+    if r.get('longestRecording') and 'recordingSeconds' in data['overview'] and r['longestRecording']['seconds']>data['overview']['recordingSeconds']:raise ValueError('Longest recording cannot exceed total recording seconds')
+    if r.get('longestRecording') and r['population']=='recordings' and r['durationSampleCount']==r['recordCount'] and r['recordCount'] and data['overview'].get('recordingSeconds',0)>r['longestRecording']['seconds']*r['recordCount']:raise ValueError('Longest recording cannot be shorter than the known average')
     duration_totals=[]
     for key,basis_key in [('months','monthBasis'),('dayparts','daypartBasis'),('week','weekBasis')]:
         items=r.get(key,[])
