@@ -35,6 +35,15 @@ class ContractTests(unittest.TestCase):
     def test_mbti_cannot_silently_disappear(self):
         bad=copy.deepcopy(self.demo);bad['persona'].pop('axes');bad['persona'].pop('code')
         with self.assertRaisesRegex(ValueError,'MeetingBTI is missing'):check_references(bad)
+    def test_team_context_cannot_replace_personal_evidence(self):
+        bad=copy.deepcopy(self.demo);bad['persona']['axes'][0]['evidence'][0]['kind']='teamContext'
+        with self.assertRaisesRegex(ValueError,'personal expression'):check_references(bad)
+    def test_style_similarity_needs_identity_anchor(self):
+        bad=copy.deepcopy(self.demo);bad['persona']['axes'][0]['evidence'][0]['kind']='crossConversation'
+        with self.assertRaisesRegex(ValueError,'identity anchor'):check_references(bad)
+    def test_quiz_has_one_valid_answer(self):
+        bad=copy.deepcopy(self.demo);bad['quiz'][0]['correctIndex']=99
+        with self.assertRaisesRegex(ValueError,'answer index'):check_content_contract(bad)
     def test_broken_source_cannot_ship(self):
         bad=copy.deepcopy(self.demo);bad['themes'][0]['sourceIds']=['not-in-records']
         with self.assertRaisesRegex(ValueError,'Unknown citation'):check_references(bad)

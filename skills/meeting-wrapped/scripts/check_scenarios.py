@@ -9,13 +9,13 @@ def main():
   x=copy.deepcopy(data);x['persona']['code']=''.join(letters)
   for axis,letter in zip(x['persona']['axes'],letters):axis['letter']=letter
   cases.append(('type-'+''.join(letters),x))
- for key in ['milestones','rhythm','extremes','speaking','echoes','questions','closing','share']:
+ for key in ['milestones','rhythm','extremes','speaking','echoes','questions','quiz','closing','share']:
   x=copy.deepcopy(data);x.pop(key)
   if key=='extremes':x.pop('extremesScope')
   cases.append(('without-'+key,x))
  x=copy.deepcopy(data);x['persona'].pop('axes');x['persona'].pop('code');x['persona']['fallbackReason']='仅有外部材料，缺少可确认的本人发言或个人文字，尚不能完成四维分析。';cases.append(('explicit-fallback',x))
  x=copy.deepcopy(x)
- for key in ['milestones','rhythm','extremes','extremesScope','speaking','echoes','questions','closing','share']:x.pop(key,None)
+ for key in ['milestones','rhythm','extremes','extremesScope','speaking','echoes','questions','quiz','closing','share']:x.pop(key,None)
  x['themes']=[];x['sources']=[];x['inspiration']['items']=[];x['overview'].pop('hours');x['overview'].pop('days');x['persona'].pop('sourceIds',None)
  cases.append(('minimal',x))
  with sync_playwright() as p:

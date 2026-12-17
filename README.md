@@ -14,7 +14,7 @@
 
 ## 让不同 Agent 使用同一套前端
 
-默认视觉与呈现契约 **1.2.1**。统计短说明与详细算法已分字段：正文有长度限制，详细 note 仅在 i 内展示；时间图必须声明次数/时长、样本数与分组边界。1.0 数据请按 [迁移说明](skills/meeting-wrapped/references/statistics-contract.md) 更新。Agent 应先读 [前端视觉契约](skills/meeting-wrapped/references/frontend-spec.md)，按 schema 填写真实数据，然后复用随包 HTML/CSS/JS；不从风格描述重新设计页面。
+默认视觉与呈现契约 **1.3.0**。统计短说明与详细算法已分字段：正文有长度限制，详细 note 仅在 i 内展示；时间图必须声明次数/时长、样本数与分组边界。1.0 数据请按 [迁移说明](skills/meeting-wrapped/references/statistics-contract.md) 更新。Agent 应先读 [前端视觉契约](skills/meeting-wrapped/references/frontend-spec.md)，按 schema 填写真实数据，然后复用随包 HTML/CSS/JS；不从风格描述重新设计页面。
 
 ```bash
 python skills/meeting-wrapped/scripts/test_build.py
@@ -66,3 +66,9 @@ python skills/meeting-wrapped/scripts/check_frontend.py
 ```
 
 后两项需已安装 Playwright/Chromium。回归覆盖全部16类型、各可选模块缺失、明确降级、最少数据与手机/桌面；不会把通过结构测试当成人格推断真实有效的证明。Speaker 工具接受归一化输入，实际字段仍由 Agent 按服务 schema 转换，不会自动修改原始记录。
+
+## 本人表达优先与可选问答（1.3）
+
+Agent 需先建立有出处的本人表达库，再逐维分析；无标记时主动尝试有锚点的跨对话归属，不能把风格相似当确定身份。详见 [本人表达与趣味交互](skills/meeting-wrapped/references/personal-voice-and-delight.md)。每个维度必须带个人表达 evidence；更新旧输入时需补充证据。
+
+新增可选会议记忆问答，提供对错反馈、来源说明与重答；demo题全部虚构。其余可选玩法包括原话揭晓、主题漫游和生活彩蛋，不默认全部加入。地方表达仅作为少量有真实话题触发的作者文案，不冒充用户原话。

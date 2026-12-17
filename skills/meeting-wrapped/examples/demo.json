@@ -40,6 +40,16 @@
         "sourceIds": [
           "demo-1",
           "demo-2"
+        ],
+        "evidence": [
+          {
+            "kind": "selfExpression",
+            "sourceIds": [
+              "demo-1"
+            ],
+            "excerpt": "先把问题说清楚，再决定做什么。",
+            "attributionReason": "虚构示例中明确属于示例用户的发言；不对应真实人物。"
+          }
         ]
       },
       {
@@ -52,6 +62,16 @@
         "sourceIds": [
           "demo-1",
           "demo-2"
+        ],
+        "evidence": [
+          {
+            "kind": "selfExpression",
+            "sourceIds": [
+              "demo-1"
+            ],
+            "excerpt": "先把问题说清楚，再决定做什么。",
+            "attributionReason": "虚构示例中明确属于示例用户的发言；不对应真实人物。"
+          }
         ]
       },
       {
@@ -64,6 +84,16 @@
         "sourceIds": [
           "demo-1",
           "demo-2"
+        ],
+        "evidence": [
+          {
+            "kind": "selfExpression",
+            "sourceIds": [
+              "demo-1"
+            ],
+            "excerpt": "先把问题说清楚，再决定做什么。",
+            "attributionReason": "虚构示例中明确属于示例用户的发言；不对应真实人物。"
+          }
         ]
       },
       {
@@ -76,6 +106,16 @@
         "sourceIds": [
           "demo-1",
           "demo-2"
+        ],
+        "evidence": [
+          {
+            "kind": "selfExpression",
+            "sourceIds": [
+              "demo-1"
+            ],
+            "excerpt": "先把问题说清楚，再决定做什么。",
+            "attributionReason": "虚构示例中明确属于示例用户的发言；不对应真实人物。"
+          }
         ]
       }
     ]
@@ -409,5 +449,20 @@
     "population": "meetings",
     "sampleCount": 3,
     "note": "仅比较虚构示例中的3场会议，保留长记录。"
-  }
+  },
+  "quiz": [
+    {
+      "question": "示例讨论里，先做哪一步？",
+      "options": [
+        "直接决定做什么",
+        "先把问题说清楚",
+        "先把所有方案做完"
+      ],
+      "correctIndex": 1,
+      "explanation": "示例原话是：先把问题说清楚，再决定做什么。",
+      "sourceIds": [
+        "demo-1"
+      ]
+    }
+  ]
 }

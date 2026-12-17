@@ -22,6 +22,7 @@ def validate(value,schema,document,path='$'):
             else:validate(item,schema['properties'][key],document,path+'.'+key)
     elif isinstance(value,list):
         if len(value)<schema.get('minItems',0):raise ValueError(path+': too few items')
+        if len(value)>schema.get('maxItems',math.inf):raise ValueError(path+': too many items')
         for i,item in enumerate(value):validate(item,schema.get('items',{}),document,path+'['+str(i)+']')
     elif isinstance(value,str):
         if len(value)>schema.get('maxLength',math.inf):raise ValueError(path+': visible text exceeds '+str(schema['maxLength'])+' characters; move calculations and methodology into note, retain only key scope in caption')
@@ -48,6 +49,10 @@ def check_references(data):
     if axes:
         if [x['key'] for x in axes]!=['EI','SN','TF','JP']:raise ValueError('Use four axes in EI/SN/TF/JP order, or omit axes for a single label')
         for axis in axes:
+            evidence=axis.get('evidence',[])
+            if not any(e.get('kind') in ['speakerMapped','selfAuthored','selfExpression','crossConversation'] for e in evidence):raise ValueError('Each MBTI axis requires personal expression evidence, not team context alone')
+            for e in evidence:
+                if e.get('kind')=='crossConversation' and (not e.get('anchorSourceIds') or any(i not in ids for i in e['anchorSourceIds'])):raise ValueError('Cross-conversation evidence requires known identity anchor sources')
             if axis['letter'] not in axis['key']:raise ValueError('Axis letter does not match its dimension')
         if data['persona'].get('code')!=''.join(x['letter'] for x in axes):raise ValueError('Type code differs from the four displayed letters')
 
@@ -63,6 +68,8 @@ def check_content_contract(data):
         elif isinstance(item,list):
             for i,value in enumerate(item):walk(value,path+'['+str(i)+']')
     walk(data)
+    for q in data.get('quiz',[]):
+        if q['correctIndex']>=len(q['options']) or len(set(q['options']))!=len(q['options']):raise ValueError('Quiz needs distinct options and a valid answer index')
     overview=data['overview']
     if overview.get('importedAudio') and 'seconds' not in overview['importedAudio']:raise ValueError('importedAudio.seconds is required for the combined total')
     if 'hours' in overview:
