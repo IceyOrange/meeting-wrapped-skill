@@ -442,5 +442,31 @@
       "title": "虚构：个人随记与生活文本",
       "excerpt": "用于展示产品随想和一句生活记录，不对应真实用户。"
     }
+  ],
+  "topicRecords": [
+    {
+      "sourceId": "demo-1",
+      "seconds": 6000,
+      "topics": [
+        "需求与反馈",
+        "功能规划"
+      ]
+    },
+    {
+      "sourceId": "demo-2",
+      "seconds": 3600,
+      "topics": [
+        "体验设计",
+        "原型验证"
+      ]
+    },
+    {
+      "sourceId": "demo-3",
+      "seconds": 3000,
+      "topics": [
+        "品牌与内容",
+        "需求与反馈"
+      ]
+    }
   ]
 }

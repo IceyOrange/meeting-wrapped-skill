@@ -132,6 +132,28 @@ def font_face(text,full=False):
         faces.append("@font-face{font-family:'Wrapped "+name.title()+"';src:url(data:font/woff;base64,"+encoded+") format('woff');font-weight:400;font-style:normal;font-display:swap}")
     return '\n'.join(faces)
 
+def topic_summary(data):
+    rows=data.get('topicRecords',[])
+    if not rows:
+        return None
+    ids=[r['sourceId'] for r in rows]
+    if len(set(ids))!=len(ids) or not set(ids).issubset({s['id'] for s in data['sources']}):
+        raise ValueError('Each topic record requires a distinct known audio source')
+    timed=[r for r in rows if r.get('seconds',0)>0]
+    seconds=sum(r['seconds'] for r in timed)
+    overview=data['overview']
+    if 'recordingSeconds' in overview and seconds>overview['recordingSeconds']+overview.get('importedAudio',{}).get('seconds',0)+.01:
+        raise ValueError('Topic durations exceed total audio')
+    counts={}
+    for row in rows:
+        for name in dict.fromkeys(row['topics']):
+            counts[name]=counts.get(name,0)+1
+    occurrences=sum(len(set(r['topics'])) for r in timed)
+    rate=occurrences*3600/seconds if seconds else None
+    return dict(count=len(counts),records=len(rows),timed=len(timed),occurrences=occurrences,
+                rate=('<0.1' if rate<.05 else f'{rate:.1f}') if rate else None,
+                breakdown='、'.join(f'{k}（{v} 条）' for k,v in sorted(counts.items(),key=lambda kv:-kv[1])))
+
 def build(data,full_fonts=False,logo=None,system_fonts=False):
     logo_data=''
     if logo is None and (ROOT/'assets/brand/moonix.svg').exists():logo=ROOT/'assets/brand/moonix.svg'
@@ -141,6 +163,10 @@ def build(data,full_fonts=False,logo=None,system_fonts=False):
         logo_data='data:'+mime+';base64,'+base64.b64encode(logo.read_bytes()).decode('ascii')
     schema=json.loads((ROOT/'references/report-data.schema.json').read_text(encoding='utf-8'))
     validate(data,schema,schema);check_references(data);check_content_contract(data)
+    summary=topic_summary(data)
+    data={k:v for k,v in data.items() if k!='topicRecords'}
+    if summary:
+        data['topicSummary']=summary
     css=(ROOT/'assets/report.css').read_text(encoding='utf-8');js=(ROOT/'assets/report.js').read_text(encoding='utf-8');template=(ROOT/'assets/report.template.html').read_text(encoding='utf-8')
     payload=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('&','\\u0026').replace('<','\\u003c').replace('>','\\u003e').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
     fonts='' if system_fonts else font_face(json.dumps(data,ensure_ascii=False)+js+template+'0123456789',full_fonts)

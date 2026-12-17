@@ -691,6 +691,60 @@
       "items": {
         "$ref": "#/$defs/source"
       }
+    },
+    "topicRecords": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "topics"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "topics": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": [
+                "目标与战略",
+                "市场与竞争",
+                "商业模式",
+                "需求与反馈",
+                "用户研究",
+                "客户服务",
+                "功能规划",
+                "体验设计",
+                "原型验证",
+                "架构与开发",
+                "数据分析",
+                "质量与安全",
+                "品牌与内容",
+                "渠道推广",
+                "销售与合作",
+                "排期与资源",
+                "进度与风险",
+                "验收与复盘",
+                "职责与协作",
+                "招聘与培养",
+                "制度与文化",
+                "预算与财务",
+                "采购与供应",
+                "法务与合规"
+              ]
+            }
+          }
+        }
+      }
     }
   },
   "required": [

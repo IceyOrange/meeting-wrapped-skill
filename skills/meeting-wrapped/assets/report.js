@@ -25,7 +25,27 @@ for(const [i,label] of ['低','中','高'].entries()){
 info(legend,{note:'字母填得越满，判断越有把握。三档表示依据的充分程度。'});
 side.append(legend,tabs,...panels);persona.append(side);const select=bindTabs(tabs,buttons,panels,index=>{const c=palettes[d.persona.axes[index].key];persona.style.setProperty('--axis-wash',c[0]);persona.style.setProperty('--axis-ink',c[1])});const n=d.persona.axes.findIndex(x=>x.key==='SN');if(n>=0)select(n)}pc.append(persona);
 if(A(d.milestones).length){const s=chapter('milestones','工作里程碑','工作怎样一步步向前。'),line=E('div','timeline');d.milestones.forEach(m=>{const a=E('article','milestone'),meta=append(E('div','milestone-meta'),E('time','meta',m.date),E('span','status',m.status));append(a,meta,E('h3','',m.title));paragraph(a,m.description,'',m);line.append(a)});s.append(line)}
-const stats=chapter('stats','核心数据','每一次留下，都算数。'),grid=E('div','stats');d.metrics.forEach(m=>metric(grid,m));stats.append(grid);
+const stats=chapter('stats','核心数据',''),grid=E('div','stats');
+function pair(title,value,unit,detail,items=[],note=''){
+ const card=E('article','stat'),label=E('span','meta',title);
+ info(label,{sourceIds:items.flatMap(x=>A(x.sourceIds)),note:[note,...items.flatMap(x=>[x.caption,x.note])].filter(Boolean).join('\n')});
+ const number=E('strong','value',value);
+ if(unit)number.append(E('span','unit',unit));
+ append(card,label,number,P(detail,'paired-detail'));grid.append(card)
+}
+const findMetric=pattern=>d.metrics.find(m=>pattern.test(m.label));
+const duration=findMetric(/时长/),audio=findMetric(/录音条数|音频条数|录音数/),
+ tasks=findMetric(/待办|行动项/),done=findMetric(/完成/),topics=d.topicSummary;
+const hours=d.overview.hours??duration?.value;
+if(hours!=null||audio)pair('录音',hours??audio.value,hours!=null?'小时':'条',hours!=null&&audio?'共 '+audio.value+' 条录音':'',[duration,audio].filter(Boolean));
+if(tasks)pair('待办',tasks.value,'项',done?'已标记完成 '+done.value+' 项':'',[tasks,done].filter(Boolean));
+if(topics){
+ const t=topics;
+ pair('聊过的话题',t.count,'种',t.rate?'平均每小时聊 '+t.rate+' 个':'来自 '+t.records+' 条录音',[],
+ '在 '+t.records+' 条可分类的录音中，'+t.breakdown+'。'+(t.rate?'\n按其中 '+t.timed+' 条有时长的录音计算。同一话题每条只算一次，共 '+t.occurrences+' 次。数值越低，话题通常越集中。':''))
+}
+for(const m of d.metrics)if(![duration,audio,tasks,tasks&&done].includes(m))metric(grid,m);
+stats.append(grid);
 function bars(host,items){const max=Math.max(0,...items.map(x=>x.value));items.forEach(m=>{const row=E('div','bar-row'),track=E('div','bar-track'),fill=E('div','bar-fill');fill.style.width=(max?m.value/max*100:0)+'%';track.append(fill);track.setAttribute('aria-hidden','true');const data=E('div','bar-data',m.value+(m.unit?' '+m.unit:''));if(m.caption)data.append(E('small','',m.caption));append(row,E('span','',m.label),track,data);host.append(row)})}
 if(d.rhythm){const r=d.rhythm,section=chapter('rhythm','时间节奏','换个角度，看声音留下的节奏。','blue'),tabs=E('div','tabs rhythm-tabs'),view=E('div','rhythm-view');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','选择时间粒度');const keys=[['months','按月','monthBasis'],['week','按星期','weekBasis'],['dayparts','按时段','daypartBasis']],available=keys.filter(([k])=>A(r[k]).length);const panels=[],buttons=[];
 const timeMinutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3)),rangeText=b=>String(Math.floor(b.startMinute/60)).padStart(2,'0')+':00—'+String(Math.floor(b.endMinute/60)).padStart(2,'0')+':00';

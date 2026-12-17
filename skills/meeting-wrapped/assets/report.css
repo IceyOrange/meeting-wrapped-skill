@@ -99,3 +99,18 @@ h1,h2,h3,h4,blockquote,.persona-line,.letter-response .letter-message,p{text-wra
 .time-mark{width:auto;height:auto;min-width:0;min-height:0;padding:6px 3px;font:inherit;font-size:11px;border:0;border-radius:0;color:#446783;background:none;text-decoration:underline dotted;text-underline-offset:4px}
 .daypart-head{min-height:28px;margin-bottom:3px}
 .daypart-row{margin-bottom:15px}
+
+#stats .stats{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+#stats .stat{padding:22px clamp(14px,2.5vw,36px);--tone:#35552e}
+#stats .stat:nth-child(2){--tone:#396481}
+#stats .stat:nth-child(3){--tone:#714e7e}
+#stats .stat .value{color:var(--tone);font-weight:400;margin:8px 0;overflow-wrap:anywhere}
+#stats .stat .meta{font-size:14px;color:var(--tone)}
+#stats .paired-detail{font-size:14px;color:var(--muted);line-height:1.6}
+@media(max-width:600px){
+ #stats .stats{grid-template-columns:1fr}
+ #stats .stat{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 10px;padding:15px 4px;border:0}
+ #stats .stat+.stat{border-top:1px solid var(--rule)}
+ #stats .stat .value{grid-area:1/2/3/3;margin:0;min-height:0;font-size:27px;max-width:39vw;justify-content:end}
+ #stats .paired-detail{font-size:13px}
+}
