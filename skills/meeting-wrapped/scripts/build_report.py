@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build a deterministic offline report using Python 3.9+; never fetch fonts or data."""
+from html import escape
 import argparse,base64,io,json,math,re,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
@@ -81,6 +82,12 @@ def check_content_contract(data):
             if (lower and not -1e-6<=actual-number<step+1e-6) or (not lower and abs(number-actual)>step/2+1e-6):raise ValueError('overview.'+key+': display differs from recordingSeconds; use combined recording and imported seconds, not rounded hours')
     for metric in data['metrics']+data.get('speaking',{}).get('metrics',[]):
         if ('%' in str(metric['value']) or metric.get('unit')=='%') and not metric.get('note'):raise ValueError('Percentage metrics require note with numerator, denominator and aggregation method')
+    counts={m['label']:m['value'] for m in data['metrics']}
+    for key in ('录音条数','我的待办','标记完成'):
+        if key in counts and not re.fullmatch('[0-9]+',str(counts[key])):
+            raise ValueError(key+' requires an unsigned count')
+    if '我的待办' in counts and int(counts.get('标记完成',0))>int(counts['我的待办']):
+        raise ValueError('Completed tasks exceed personal tasks')
     if 'rhythm' not in data:return
     r=data['rhythm']
     if not 0<=r['durationSampleCount']<=r['timeSampleCount']<=r['recordCount']:raise ValueError('rhythm sample counts are inconsistent')
@@ -93,8 +100,26 @@ def check_content_contract(data):
         x=r['startExtremes']
         if x['earliest']>x['latest']:raise ValueError('Daily earliest/latest must be chronological local clock values; use hourlyStarts to describe midnight patterns')
     if 'hourlyStarts' in r and sum(r['hourlyStarts'])!=r['timeSampleCount']:raise ValueError('hourlyStarts must sum to timeSampleCount')
-    if r.get('longestRecording') and 'recordingSeconds' in data['overview'] and r['longestRecording']['seconds']>data['overview']['recordingSeconds']:raise ValueError('Longest recording cannot exceed total recording seconds')
-    if r.get('longestRecording') and r['population']=='recordings' and r['durationSampleCount']==r['recordCount'] and r['recordCount'] and data['overview'].get('recordingSeconds',0)>r['longestRecording']['seconds']*r['recordCount']:raise ValueError('Longest recording cannot be shorter than the known average')
+    months=[int(m['label'].split()[0]) for m in r.get('months',[])]
+    if months!=sorted(set(months)):
+        raise ValueError('Months must be distinct and in calendar order')
+    hourly=r.get('hourlyStarts')
+    if hourly:
+        bins=[sum(hourly[i:i+6]) for i in range(0,24,6)]
+        if r.get('dayparts') and bins!=[m['value'] for m in r['dayparts']]:
+            raise ValueError('hourlyStarts conflicts with dayparts')
+        active=[h for h,n in enumerate(hourly) if n]
+        if r.get('startExtremes'):
+            limits=[int(r['startExtremes'][k][:2]) for k in ('earliest','latest')]
+            if not active or limits!=[active[0],active[-1]]:
+                raise ValueError('hourlyStarts conflicts with startExtremes')
+    if r.get('longestRecording') and 'recordingSeconds' in overview:
+        total=overview['recordingSeconds']+overview.get('importedAudio',{}).get('seconds',0)
+        longest=r['longestRecording']['seconds']
+        if longest>max(overview['recordingSeconds'],overview.get('importedAudio',{}).get('seconds',0)):
+            raise ValueError('Longest recording exceeds both recorded and imported audio totals')
+        if r['population']=='recordings' and r['durationSampleCount']==r['recordCount'] and r['recordCount'] and total>longest*r['recordCount']:
+            raise ValueError('Longest recording cannot be shorter than the known average')
     duration_totals=[]
     for key,basis_key in [('months','monthBasis'),('dayparts','daypartBasis'),('week','weekBasis')]:
         items=r.get(key,[])
@@ -154,6 +179,20 @@ def topic_summary(data):
                 rate=('<0.1' if rate<.05 else f'{rate:.1f}') if rate else None,
                 breakdown='、'.join(f'{k}（{v} 条）' for k,v in sorted(counts.items(),key=lambda kv:-kv[1])))
 
+def reading_summary(data):
+    """Remain readable if a viewer strips or blocks script execution."""
+    overview,persona=data['overview'],data['persona']
+    lines=['虚构演示数据'] if data['meta'].get('demo') else []
+    lines.extend([overview['headline'],overview['description'],
+                  (persona.get('code','')+' '+persona['name']).strip(),persona['tagline']])
+    lines.extend(m['label']+'  '+str(m['value'])+m.get('unit','') for m in data['metrics'])
+    if data.get('topicSummary'):
+        lines.append('聊过的话题  '+str(data['topicSummary']['count'])+' 种')
+    for key in ('milestones','themes'):
+        lines.extend(m['title'] for m in data.get(key,[]))
+    lines.extend([data['inspiration']['title'],'用浏览器打开，可查看完整回顾和分享卡片。'])
+    return '<article class="reading-summary">'+''.join('<p>'+escape(line)+'</p>' for line in lines)+'</article>'
+
 def build(data,full_fonts=False,logo=None,system_fonts=False):
     logo_data=''
     if logo is None and (ROOT/'assets/brand/moonix.svg').exists():logo=ROOT/'assets/brand/moonix.svg'
@@ -167,16 +206,19 @@ def build(data,full_fonts=False,logo=None,system_fonts=False):
     data={k:v for k,v in data.items() if k!='topicRecords'}
     if summary:
         data['topicSummary']=summary
+    data['metrics']=[dict(m,value=data['overview']['hours'],unit='小时') if m['label']=='累计音频时长' and 'hours' in data['overview'] else m for m in data['metrics']]
+    fallback=reading_summary(data)
     css=(ROOT/'assets/report.css').read_text(encoding='utf-8');js=(ROOT/'assets/report.js').read_text(encoding='utf-8');template=(ROOT/'assets/report.template.html').read_text(encoding='utf-8')
     payload=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('&','\\u0026').replace('<','\\u003c').replace('>','\\u003e').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
-    fonts='' if system_fonts else font_face(json.dumps(data,ensure_ascii=False)+js+template+'0123456789',full_fonts)
+    fonts='' if system_fonts else font_face(json.dumps(data,ensure_ascii=False)+js+template+fallback+'0123456789',full_fonts)
     # A single substitution pass prevents user text that resembles a placeholder from being reinterpreted.
-    values={'FONT_FACE':fonts,'REPORT_CSS':css,'REPORT_JS':js,'REPORT_DATA':payload}
-    html=re.sub(r'\{\{(FONT_FACE|REPORT_CSS|REPORT_JS|REPORT_DATA)\}\}',lambda m:values[m[1]],template)
+    values={'SUMMARY':fallback,'FONT_FACE':fonts,'REPORT_CSS':css,'REPORT_JS':js,'REPORT_DATA':payload}
+    html=re.sub(r'\{\{('+'|'.join(values)+r')\}\}',lambda m:values[m[1]],template)
     if logo_data:html=html.replace('<a class="brand" href="#top">moonix</a>','<a class="brand" href="#top"><img class="brand-logo" alt="Moonix" src="'+logo_data+'"></a>')
     license_text=(ROOT/'assets/fonts/OFL.txt').read_text(encoding='utf-8').replace('</','<\\/')
+    html=html.replace('</body>','<script type="text/plain" id="font-license">'+license_text+'</script></body>')
     if len(html.encode('utf-8'))>4*1024*1024:raise ValueError('HTML exceeds 4 MiB; use subset/system fonts and concise source excerpts. Do not silently truncate user facts.')
-    return html.replace('</body>','<script type="text/plain" id="font-license">'+license_text+'</script></body>')
+    return html
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('data',type=Path);ap.add_argument('output',type=Path);ap.add_argument('--system-fonts',action='store_true',help='Lightweight offline mode with platform fonts');ap.add_argument('--logo',type=Path,help='Exact logo file; embedded without redrawing');ap.add_argument('--full-fonts',action='store_true',help='Skip optional fontTools subsetting');args=ap.parse_args()

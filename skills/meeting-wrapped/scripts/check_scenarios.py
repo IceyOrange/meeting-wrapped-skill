@@ -22,7 +22,7 @@ def main():
   x['rhythm']['startExtremes'].update(earliest=early,latest=late);x['rhythm'].pop('hourlyStarts',None)
   cases.append(('timing-'+label,x))
  for seconds in [30,7200,14400,16200,18001]:
-  x=copy.deepcopy(data);x.pop('topicRecords',None);x['rhythm']['longestRecording']['seconds']=seconds;x['overview']['recordingSeconds']=seconds*x['rhythm']['recordCount'];total=x['overview']['recordingSeconds']+x['overview']['importedAudio']['seconds'];x['overview']['hours']=format(total/3600,'.1f');x['overview']['days']=format(total/86400,'.2f');cases.append(('duration-'+str(seconds),x))
+  x=copy.deepcopy(data);x.pop('topicRecords',None);x['rhythm']['longestRecording']['seconds']=seconds;x['overview']['importedAudio']['seconds']=0;x['overview']['recordingSeconds']=seconds*x['rhythm']['recordCount'];total=x['overview']['recordingSeconds']+x['overview']['importedAudio']['seconds'];x['overview']['hours']=format(total/3600,'.1f');x['overview']['days']=format(total/86400,'.2f');cases.append(('duration-'+str(seconds),x))
  with sync_playwright() as p:
   options={'headless':True,'args':['--no-sandbox']};exe=shutil.which('chromium')
   if exe:options['executable_path']=exe

@@ -114,3 +114,20 @@ h1,h2,h3,h4,blockquote,.persona-line,.letter-response .letter-message,p{text-wra
  #stats .stat .value{grid-area:1/2/3/3;margin:0;min-height:0;font-size:27px;max-width:39vw;justify-content:end}
  #stats .paired-detail{font-size:13px}
 }
+.reading-summary{padding:24px 0;display:grid;gap:14px}
+.reading-summary p:first-child{font:24px/1.5 var(--serif)}
+.persona>*,.share-top>*,.share-foot>*,.card-heading>*,.share-metrics>*,.letter>*,.egg>*,.theme,.echo-panel>*{min-width:0;overflow-wrap:anywhere}
+.persona-line,.share-quote{text-wrap:balance}
+.hero-number .value{font-size:clamp(42px,12vw,84px);overflow-wrap:anywhere}
+.share-metrics .value,.stat .value,.note-panel,.time-marks,.bar-data{overflow-wrap:anywhere}
+.share-metrics .share-foot{min-width:0}
+.egg>div:only-child,.persona>div:only-child{grid-column:1/-1}
+.note-panel{overscroll-behavior:contain}
+.share-swatch{width:44px}
+@media(max-width:600px){
+ .hero-number .value{font-size:clamp(46px,17vw,78px)}
+ .share-metrics{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1.6fr);gap:8px}
+ .card-heading .share-code{flex-shrink:0;max-width:100%}
+ .share-top{row-gap:10px}
+ .share-customize select{font-size:16px}
+}

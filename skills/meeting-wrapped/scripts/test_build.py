@@ -57,7 +57,7 @@ class ContractTests(unittest.TestCase):
     def test_hourly_totals_and_longest_duration(self):
         bad=copy.deepcopy(self.demo);bad['rhythm']['hourlyStarts'][0]+=1
         with self.assertRaisesRegex(ValueError,'hourlyStarts'):check_content_contract(bad)
-        bad=copy.deepcopy(self.demo);bad['rhythm']['longestRecording']['seconds']=bad['overview']['recordingSeconds']+1
+        bad=copy.deepcopy(self.demo);bad['rhythm']['longestRecording']['seconds']=bad['overview']['recordingSeconds']+bad['overview']['importedAudio']['seconds']+1
         with self.assertRaisesRegex(ValueError,'Longest recording'):check_content_contract(bad)
     def test_broken_source_cannot_ship(self):
         bad=copy.deepcopy(self.demo);bad['themes'][0]['sourceIds']=['not-in-records']

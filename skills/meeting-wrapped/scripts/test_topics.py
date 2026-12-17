@@ -18,3 +18,33 @@ class Topics(unittest.TestCase):
         row=dict(sourceId='a',topics=['体验设计'])
         with self.assertRaises(ValueError):
             topic_summary(dict(sources=[dict(id='a')],topicRecords=[row,row]))
+
+class ReportConsistency(unittest.TestCase):
+    def setUp(self):
+        import json
+        from build_report import ROOT
+        self.data=json.loads((ROOT/'examples/demo.json').read_text())
+
+    def test_template_and_imported_longest(self):
+        from build_report import build
+        overview=self.data['overview']
+        overview['recordingSeconds']=4320
+        overview['importedAudio']['seconds']=16200
+        self.data['rhythm']['longestRecording']['seconds']=6000
+        html=build(self.data,system_fonts=True)
+        self.assertNotIn('{{REPORT_CSS}}',html)
+        self.assertIn('class="reading-summary"',html)
+
+    def test_hour_distribution_not_only_total(self):
+        from build_report import check_content_contract
+        hourly=self.data['rhythm']['hourlyStarts']
+        hourly[9]-=1
+        hourly[13]+=1
+        with self.assertRaisesRegex(ValueError,'dayparts'):
+            check_content_contract(self.data)
+
+    def test_impossible_completion(self):
+        from build_report import check_content_contract
+        self.data['metrics'][3]['value']='9'
+        with self.assertRaisesRegex(ValueError,'Completed tasks'):
+            check_content_contract(self.data)

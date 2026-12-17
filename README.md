@@ -61,14 +61,17 @@ Python 3.9+；默认内嵌裁剪字体需要 fonttools。没有该包时可用 `
 
 ```bash
 python -m unittest discover -s skills/meeting-wrapped/scripts -p 'test_*.py'
+python skills/meeting-wrapped/scripts/check_resilience.py
 python skills/meeting-wrapped/scripts/check_scenarios.py
 python skills/meeting-wrapped/scripts/check_frontend.py
 # 明确更新默认视觉后：
 python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
 ```
 
-后两项需 Playwright 与 Chromium。覆盖全部16类型、降级、最少数据、可选章节缺失、节奏类型、时长边界、触屏、三种配色、换句与SVG导出。见 [测试范围](skills/meeting-wrapped/references/test-coverage.md)。结构测试不证明人格结论准确，Chromium模拟也不等于真机Safari测试。
+浏览器检查需 Playwright 与 Chromium。覆盖全部16类型、降级、最少数据、可选章节缺失、节奏类型、时长边界、触屏、三种配色、换句与SVG导出。见 [测试范围](skills/meeting-wrapped/references/test-coverage.md)。结构测试不证明人格结论准确，Chromium模拟也不等于真机Safari测试。
 
 真实录音、逐字稿、个人报告、截图与授权材料不得进入公开仓库。
 
 每次点击配色随机切换月相，盈亏过渡 620ms，减少动态效果时直接切换。换句保留月相，导出同步。月相仅作装饰。
+
+允许展示 HTML 但禁用脚本的查看器可读到内嵌摘要。完整交互需支持 JavaScript。分享卡各自保留当前选句，切换配色共用月相。下载按钮在悬停、聚焦或触按时在本地准备一份文件，点击时再次核对内容。参考 [Predict behavior](https://rauchg.com/2014/7-principles-of-rich-web-applications#predict-behavior)。
