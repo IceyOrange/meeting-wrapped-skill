@@ -60,6 +60,13 @@ def main():
             with q.expect_download() as dl:
                 action=q.locator('.share-toolbar>.action');action.tap() if mobile else action.click()
             dl.value.save_as(str(Path(td)/'share.svg'));svg=(Path(td)/'share.svg').read_text(encoding='utf-8');assert data['share']['caption'] in svg;assert data['share']['note'] not in svg;assert data['persona']['code'] in svg
+            preview=q.locator('.save-preview img')
+            preview.wait_for(timeout=5000)
+            with q.expect_download() as png:
+                q.locator('.save-preview a').click()
+            assert png.value.path().read_bytes()[:8]==bytes.fromhex('89504e470d0a1a0a')
+            q.locator('.save-preview button').click()
+            assert not preview.count()
             for style in ['paper','purple','forest']:
                 moon=q.locator('#share-panel-0 [data-phase]')
                 prior=moon.get_attribute('data-phase')

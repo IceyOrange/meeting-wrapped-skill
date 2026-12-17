@@ -114,7 +114,7 @@ swatches.setAttribute('role','group');swatches.setAttribute('aria-label','选择
 for(const [key,v] of Object.entries(styles)){const b=E('button','share-swatch');b.type='button';b.setAttribute('aria-label',v.label);b.title=v.label;b.dataset.style=key;b.style.setProperty('--swatch',v.bg);b.append(E('span'));b.addEventListener('click',()=>{changeMoon(key);downloadStatus.textContent='已换成'+v.label+'。'});swatches.append(b);colorButtons.push(b)}
 nextQuote.type='button';nextQuote.setAttribute('aria-label','换一句已展示的金句');nextQuote.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a7.5 7.5 0 0 0-13-3L3 9m0-5v5h5M5 15a7.5 7.5 0 0 0 13 3l3-3m0 5v-5h-5"/></svg>';nextQuote.append(E('span','','换一句'));
 quoteLabel.append(quoteSelect);custom.append(quoteLabel,nextQuote,swatches);shareSection.append(custom);
-const updateShare=()=>{savedQuotes[shareIndex]=selectedQuote;const c=styles[styleKey];colorButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===styleKey)));sharePanels.forEach((panel,i)=>{panel.dataset.style=styleKey;
+const updateShare=()=>{closePreview();savedQuotes[shareIndex]=selectedQuote;const c=styles[styleKey];colorButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===styleKey)));sharePanels.forEach((panel,i)=>{panel.dataset.style=styleKey;
 panel.style.setProperty('--logo-filter',styleKey==='forest'?'invert(1)':'none');panel.style.setProperty('--share-bg',c.bg);panel.style.setProperty('--share-ink',c.ink);panel.style.setProperty('--share-accent',c.accent);panel.style.setProperty('--share-muted',c.muted);panel.querySelector('.share-quote').textContent=savedQuotes[i]||shareItems[i].title});cancelAnimationFrame(frame);paintMoon(phase)};
 bindTabs(stabs,shareButtons,sharePanels,i=>{
  shareIndex=i;
@@ -142,11 +142,48 @@ content+=text(1005,height-85,25,'截至 '+d.meta.cutoff,palette.muted,'Wrapped S
 const svg='<svg xmlns="http://www.w3.org/2000/svg" data-layout="'+styleKey+'" width="1080" height="'+height+'"><style>'+font+'</style><metadata>'+xml(document.getElementById('font-license')?.textContent||'')+'</metadata>'+content+'</svg>';prepared={key,blob:new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),name:'Moonix-'+(x.code||x.label)+'-分享卡.svg'};
  return prepared;
 }
-for(const event of ['pointerenter','focus','pointerdown'])download.addEventListener(event,prepareCard);
+function closePreview(){shareSection.querySelector('.save-preview')?.remove()}
 download.addEventListener('click',()=>{
- const card=prepareCard(),url=URL.createObjectURL(card.blob),a=E('a');
- a.href=url;a.download=card.name;
-document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);downloadStatus.textContent='分享卡已生成。'});
+ closePreview();
+ const box=E('div','save-preview'), status=E('span','','正在生成图片…'), close=E('button','','关闭');
+ status.setAttribute('role','status');close.type='button';
+ close.onclick=()=>{closePreview();download.focus()};
+ box.append(close,status);toolbar.after(box);
+ box.scrollIntoView({block:'nearest'});
+ const fallback=()=>{status.textContent='无法生成图片，请直接截取下方卡片。'};
+ try{
+  const card=prepareCard(),reader=new FileReader();
+  reader.onerror=fallback;
+  reader.onload=()=>{
+   if(!box.isConnected)return;
+   const img=new Image();
+   img.onerror=fallback;
+   img.onload=()=>{
+    if(!box.isConnected)return;
+    try{
+     const canvas=document.createElement('canvas');
+     canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+     canvas.getContext('2d').drawImage(img,0,0);
+     const png=canvas.toDataURL('image/png');
+     if(!png.startsWith('data:image/png'))throw Error();
+     const link=E('a','','保存 PNG'),preview=new Image();
+     link.download=card.name.replace(/\.svg$/,'.png');link.href=png;
+     preview.alt='分享卡预览';preview.src=png;
+     status.textContent='没看到下载？长按图片保存，或点';
+     box.append(link,preview);
+    }catch{fallback()}
+   };
+   img.src=reader.result;
+  };
+  reader.readAsDataURL(card.blob);
+  // Keep the direct download inside the user gesture. Embedded viewers may ignore it.
+  try{
+   const url=URL.createObjectURL(card.blob),a=E('a');
+   a.href=url;a.download=card.name;document.body.append(a);
+   try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+  }catch{/* The inline PNG remains available. */}
+ }catch{fallback()}
+});
 
 if(d.closing){const s=chapter('closing','最后一页','最后，给你留了一小页。','amber'),letter=E('div','letter'),main=E('div');if(d.closing.quote){main.append(E('time','meta',d.closing.quote.date));const q=E('blockquote','',d.closing.quote.text);info(q,d.closing.quote);main.append(q)}paragraph(main,d.closing.response,'',d.closing);const response=append(E('div','letter-response'),P(d.closing.messageIntro||'你留下的，不只是一段声音。'),P(d.closing.message,'letter-message'));append(letter,main,response);if(d.closing.everyday){const x=d.closing.everyday,ps=append(E('div','postscript'),P('会议之外，也有生活。','meta'));const q=E('blockquote','',x.text);info(q,x);append(ps,q,E('time','meta',x.date));letter.append(ps)}s.append(letter)}
 if(sources.size){const list=E('details','source-list');list.append(E('summary','','记录索引 · '+sources.size+' 条'));sources.forEach(x=>append(list,append(E('article'),E('time','meta',x.date),E('h4','',x.title),P(x.excerpt))));root.append(list)}
