@@ -61,15 +61,16 @@ def check_content_contract(data):
             for i,value in enumerate(item):walk(value,path+'['+str(i)+']')
     walk(data)
     overview=data['overview']
+    if overview.get('importedAudio') and 'seconds' not in overview['importedAudio']:raise ValueError('importedAudio.seconds is required for the combined total')
     if 'hours' in overview:
-        if 'recordingSeconds' not in overview:raise ValueError('overview.recordingSeconds is required when displaying hours; exclude imported audio')
-        for key,actual in [('hours',overview['recordingSeconds']/3600),('days',overview['recordingSeconds']/86400)]:
+        if 'recordingSeconds' not in overview:raise ValueError('overview.recordingSeconds is required when displaying hours; provide recording seconds separately from imported seconds')
+        for key,actual in [('hours',(overview['recordingSeconds']+overview.get('importedAudio',{}).get('seconds',0))/3600),('days',(overview['recordingSeconds']+overview.get('importedAudio',{}).get('seconds',0))/86400)]:
             if key not in overview:continue
             shown=overview[key];match=re.fullmatch(r'([0-9]+(?:\.[0-9]+)?)(\+?)',shown)
             if not match:raise ValueError('overview.'+key+': use a numeric display string')
             number=float(match[1]);decimals=len(match[1].split('.')[1]) if '.' in match[1] else 0;step=10**(-decimals)
             lower=key=='hours' and (bool(match[2]) or '至少' in overview['durationLabel'])
-            if (lower and not -1e-6<=actual-number<step+1e-6) or (not lower and abs(number-actual)>step/2+1e-6):raise ValueError('overview.'+key+': display differs from recordingSeconds; do not add imported audio or use rounded hours to derive days')
+            if (lower and not -1e-6<=actual-number<step+1e-6) or (not lower and abs(number-actual)>step/2+1e-6):raise ValueError('overview.'+key+': display differs from recordingSeconds; use combined recording and imported seconds, not rounded hours')
     for metric in data['metrics']+data.get('speaking',{}).get('metrics',[]):
         if ('%' in str(metric['value']) or metric.get('unit')=='%') and not metric.get('note'):raise ValueError('Percentage metrics require note with numerator, denominator and aggregation method')
     if data.get('extremes') and not data.get('extremesScope'):raise ValueError('extremesScope is required: identify population and comparison sampleCount')

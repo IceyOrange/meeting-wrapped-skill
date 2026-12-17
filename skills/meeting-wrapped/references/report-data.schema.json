@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/meeting-wrapped/report-data.schema.json",
-  "title": "Meeting Wrapped report data 1.1.0",
+  "title": "Meeting Wrapped report data 1.2.0",
   "type": "object",
   "properties": {
     "meta": {
@@ -70,7 +70,7 @@
         },
         "durationBasis": {
           "enum": [
-            "recordings"
+            "savedAudio"
           ]
         },
         "importedAudio": {

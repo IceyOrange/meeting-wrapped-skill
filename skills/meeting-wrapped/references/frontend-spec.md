@@ -1,4 +1,4 @@
-# 前端视觉契约 · 1.1.0
+# 前端视觉契约 · 1.2.0
 
 这是一套可复现的默认实现。用户没有另行指定视觉方向时，直接复用 `assets/report.template.html`、`report.css`、`report.js`，只更换结构化数据。不要读完描述后另写一个大致相似的页面。保持 DOM、class、章节顺序、设计变量与断点；`assets/manifest.json` 记录版本与资源指纹，测试会检查非预期变更；不引入 Tailwind、UI 组件库、远程字体、CDN 或构建框架。
 

@@ -17,8 +17,8 @@ class ContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'max|exceeds'):validate(bad,self.schema,self.schema)
         bad=copy.deepcopy(self.demo);bad['overview']['caption']='2 小时 + 1 小时 = 3 小时'
         with self.assertRaisesRegex(ValueError,'arithmetic'):check_content_contract(bad)
-    def test_imported_audio_cannot_inflate_recording_total(self):
-        bad=copy.deepcopy(self.demo);bad['overview']['hours']='5.7'
+    def test_total_must_include_imported_audio(self):
+        bad=copy.deepcopy(self.demo);bad['overview']['hours']='4.5'
         with self.assertRaisesRegex(ValueError,'differs from recordingSeconds'):check_content_contract(bad)
     def test_chart_basis_and_denominators_are_required(self):
         bad=copy.deepcopy(self.demo);bad['rhythm'].pop('daypartBasis')

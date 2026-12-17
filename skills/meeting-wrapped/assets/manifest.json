@@ -1,9 +1,9 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "sha256": {
-    "report.css": "a0f19180f40ac8feb57020ac4ba154843f7afe24321c5a8b3651efc2c93777db",
-    "report.js": "0269408aaa18a285599b06417e1dbc2997008693cfe6ab7b5b8940b92789f5c3",
-    "report.template.html": "5cd410e32c44754fa365e41f67a441704e486b96c9e333a33d6678b05b8f6099",
+    "report.css": "1ecacbfc4b8257538caeb844d7c57b3f3ab56a1650c84d0c18c0faf849fc492b",
+    "report.js": "1edf682d60ffba7f96f7f742e4c6b0fae2e06f59d12e56ef9f08c22be8755489",
+    "report.template.html": "379a31a89b828f5349ced2b0f099a4f85bc33976d5fb7a467a08f48f695be865",
     "fonts/wrapped-serif.woff": "3e1f9c9866839e143a4288cc168fdb4ba95e72617350b1cbd5f5576fa2db96ba",
     "fonts/wrapped-sans.woff": "fe9a8b24c7bb17808c7a07c1bb601b718051e59a39a52ebd4433c2cae88a458d",
     "fonts/OFL.txt": "b81c96a0728cc2870bf52e2068d591b4466633c59485b7ee01c6c8d96dcf41a6"
