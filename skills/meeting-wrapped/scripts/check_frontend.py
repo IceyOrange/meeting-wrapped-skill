@@ -27,11 +27,19 @@ def main():
             assert q.locator('#rhythm .rhythm-plot:visible').count()==1
             assert '按录音开始次数' in q.locator('#rhythm .chart-meta').nth(1).inner_text()
             assert q.locator('#rhythm-week .bar-row').count()==7
-            for key in ['week','dayparts','type','months']:
+            for key in ['week','dayparts','months']:
                 q.locator('#rhythm-tab-'+key).click();assert q.locator('#rhythm .rhythm-plot:visible').count()==1
             assert not q.locator('#memory-quiz,#next-meeting,#speaking,#extremes').count()
             assert not q.locator('.chapter-nav a[href="#extremes"]').count()
             assert q.locator('.longest-recording summary').inner_text().startswith('你还记得你录制最长的一次是哪一次吗？')
+            assert q.locator('.rhythm-tabs button').count()==3
+            q.locator('#rhythm-tab-dayparts').click()
+            assert q.locator('#rhythm-dayparts #rhythm-type').is_visible()
+            mark=q.locator('.time-mark').first
+            mark.tap() if mobile else mark.hover()
+            assert data['rhythm']['startExtremes']['earliest'] in q.locator('.note-panel').inner_text()
+            q.keyboard.press('Escape')
+            q.locator('#rhythm-tab-months').click()
             assert q.locator('#rhythm-dayparts .time-mark').count()==2
             assert q.locator('#rhythm-dayparts .info').count()==5
             q.locator('.longest-recording summary').click();assert q.locator('.longest-answer').is_visible()
@@ -53,12 +61,18 @@ def main():
                 action=q.locator('.share-toolbar>.action');action.tap() if mobile else action.click()
             dl.value.save_as(str(Path(td)/'share.svg'));svg=(Path(td)/'share.svg').read_text(encoding='utf-8');assert data['share']['caption'] in svg;assert data['share']['note'] not in svg;assert data['persona']['code'] in svg
             for style in ['paper','purple','forest']:
+                moon=q.locator('#share-panel-0 [data-phase]')
+                prior=moon.get_attribute('data-phase')
                 q.locator('.share-swatch[data-style="'+style+'"]').click()
+                q.wait_for_function("!document.querySelector('#share-panel-0 [data-phase]').getAttribute('data-phase').includes('undefined')")
                 assert q.locator('.share-swatch[aria-pressed=true]').count()==1
                 assert q.locator('#share-panel-0').get_attribute('data-style')==style
                 with q.expect_download() as themed:q.locator('.share-toolbar>.action').click()
                 themed.value.save_as(str(Path(td)/('style-'+style+'.svg')))
                 exported=(Path(td)/('style-'+style+'.svg')).read_text(encoding='utf-8');assert 'data-layout="'+style+'"' in exported;assert data['meta']['cutoff'][:4] in exported;ET.fromstring(exported)
+                target=next(e.attrib['data-phase'] for e in ET.fromstring(exported).iter() if 'data-phase' in e.attrib)
+                assert target!=prior
+                q.wait_for_function("v=>document.querySelector('#share-panel-0 [data-phase]').getAttribute('data-phase')===v",arg=target)
             assert q.locator('.share-swatch').count()==3
             assert q.locator('#share-panel-0 .share-vector,.share-art').count()==0
             old=q.locator('#share-panel-0 .share-quote').inner_text()
