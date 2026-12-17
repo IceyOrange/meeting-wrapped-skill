@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/meeting-wrapped/report-data.schema.json",
-  "title": "Meeting Wrapped report data 1.0.0",
+  "title": "Meeting Wrapped report data 1.1.0",
   "type": "object",
   "properties": {
     "meta": {
@@ -41,7 +41,8 @@
           "type": "string"
         },
         "description": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 120
         },
         "durationLabel": {
           "type": "string"
@@ -60,13 +61,57 @@
           "items": {
             "type": "string"
           }
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[^\\r\\n]*$"
+        },
+        "durationBasis": {
+          "enum": [
+            "recordings"
+          ]
+        },
+        "importedAudio": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hours": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16,
+              "pattern": "^[^\\r\\n]*$"
+            },
+            "note": {
+              "type": "string"
+            },
+            "sourceIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "hours"
+          ]
+        },
+        "recordingSeconds": {
+          "type": "number",
+          "minimum": 0
         }
       },
       "required": [
         "headline",
         "description",
         "durationLabel",
-        "note"
+        "caption",
+        "durationBasis"
       ],
       "additionalProperties": false
     },
@@ -81,10 +126,12 @@
           "type": "string"
         },
         "tagline": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 40
         },
         "summary": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 120
         },
         "axes": {
           "type": "array",
@@ -174,7 +221,8 @@
             "type": "string"
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 160
           },
           "note": {
             "type": "string"
@@ -224,10 +272,88 @@
           }
         },
         "note": {
-          "type": "string"
+          "type": "string",
+          "maxLength": 4000
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\r\\n]*$"
+        },
+        "population": {
+          "enum": [
+            "recordings",
+            "meetings"
+          ]
+        },
+        "recordCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timeSampleCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "durationSampleCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "monthBasis": {
+          "enum": [
+            "startCount",
+            "durationHours"
+          ]
+        },
+        "daypartBasis": {
+          "enum": [
+            "startCount",
+            "durationHours"
+          ]
+        },
+        "weekBasis": {
+          "enum": [
+            "startCount",
+            "durationHours"
+          ]
+        },
+        "daypartRanges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 10,
+                "pattern": "^[^\\r\\n]*$"
+              },
+              "startMinute": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1439
+              },
+              "endMinute": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1440
+              }
+            },
+            "required": [
+              "label",
+              "startMinute",
+              "endMinute"
+            ]
+          }
         }
       },
-      "required": [],
+      "required": [
+        "population",
+        "recordCount",
+        "timeSampleCount",
+        "durationSampleCount"
+      ],
       "additionalProperties": false
     },
     "extremes": {
@@ -248,7 +374,10 @@
             "type": "string"
           },
           "caption": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[^\\r\\n]*$"
           },
           "note": {
             "type": "string"
@@ -258,12 +387,23 @@
             "items": {
               "type": "string"
             }
+          },
+          "statistic": {
+            "enum": [
+              "longestDuration",
+              "earliestStart",
+              "latestStart",
+              "speakerLabels",
+              "maxTextRate",
+              "minTranscriptCoverage"
+            ]
           }
         },
         "required": [
           "label",
           "value",
-          "caption"
+          "caption",
+          "statistic"
         ],
         "additionalProperties": false
       }
@@ -284,7 +424,8 @@
             }
           },
           "description": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 160
           },
           "meetingCount": {
             "type": "number",
@@ -311,7 +452,10 @@
       "type": "object",
       "properties": {
         "coverage": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\r\\n]*$"
         },
         "metrics": {
           "type": "array",
@@ -330,11 +474,16 @@
           "items": {
             "type": "string"
           }
+        },
+        "sampleCount": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "required": [
         "coverage",
-        "metrics"
+        "metrics",
+        "sampleCount"
       ],
       "additionalProperties": false
     },
@@ -382,7 +531,8 @@
                 "type": "string"
               },
               "description": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 160
               },
               "note": {
                 "type": "string"
@@ -440,6 +590,12 @@
         },
         "note": {
           "type": "string"
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[^\\r\\n]*$"
         }
       },
       "required": [],
@@ -528,6 +684,29 @@
       "items": {
         "$ref": "#/$defs/source"
       }
+    },
+    "extremesScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "population": {
+          "enum": [
+            "recordings",
+            "meetings"
+          ]
+        },
+        "sampleCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "population",
+        "sampleCount"
+      ]
     }
   },
   "required": [
@@ -558,11 +737,24 @@
         },
         "note": {
           "type": "string"
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\r\\n]*$"
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
         "label",
-        "value"
+        "value",
+        "caption"
       ],
       "additionalProperties": false
     },
@@ -580,7 +772,10 @@
           "type": "string"
         },
         "caption": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "^[^\\r\\n]*$"
         }
       },
       "required": [

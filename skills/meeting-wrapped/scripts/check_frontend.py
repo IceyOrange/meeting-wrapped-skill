@@ -21,6 +21,11 @@ def main():
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
             assert q.locator('.stat .value,.extreme .value').evaluate_all('(es)=>es.every(e=>e.scrollWidth<=e.clientWidth+1)'),w
             assert q.locator('.share-code').first.inner_text()==data['persona']['code']
+            assert data['overview']['note'] not in q.locator('.hero-number').inner_text()
+            assert q.locator('.hero-caption').inner_text().startswith(data['overview']['caption'])
+            assert q.locator('#rhythm .chart-meta').count()==3
+            assert '按开始次数' in q.locator('#rhythm .chart-meta').nth(1).inner_text()
+            assert '按开始日期' in q.locator('#rhythm .chart-meta').nth(2).inner_text()
             colors=[]
             for key in ['EI','SN','TF','JP']:
                 action=q.locator('#axis-tab-'+key);action.tap() if mobile else action.click();colors.append(q.locator('.persona').evaluate('(e)=>getComputedStyle(e).backgroundColor'))
@@ -35,7 +40,7 @@ def main():
             action=q.locator('#share-tab-0');action.tap() if mobile else action.click()
             with q.expect_download() as dl:
                 action=q.locator('.share-toolbar>.action');action.tap() if mobile else action.click()
-            dl.value.save_as(str(Path(td)/'share.svg'));svg=(Path(td)/'share.svg').read_text(encoding='utf-8');assert data['share']['note'] in svg;assert data['persona']['code'] in svg
+            dl.value.save_as(str(Path(td)/'share.svg'));svg=(Path(td)/'share.svg').read_text(encoding='utf-8');assert data['share']['caption'] in svg;assert data['share']['note'] not in svg;assert data['persona']['code'] in svg
             q.locator('#next-meeting .primary').click();assert '先验证' in q.locator('#next-meeting blockquote').inner_text()
             # Active chapter follows page scroll; no script-driven page jump is allowed.
             q.locator('#themes').evaluate('(e)=>scrollTo(0,e.getBoundingClientRect().top+scrollY-90)');q.wait_for_function('document.querySelector(".chapter-nav [aria-current]")?.hash==="#themes"')

@@ -1,6 +1,6 @@
 import copy,json,unittest,hashlib
 from pathlib import Path
-from build_report import ROOT,build,validate,check_references
+from build_report import ROOT,build,validate,check_references,check_content_contract
 class ContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -12,6 +12,26 @@ class ContractTests(unittest.TestCase):
         validate(self.demo,self.schema,self.schema);check_references(self.demo)
         bad=copy.deepcopy(self.demo);bad['persona']['code']='INTP'
         with self.assertRaisesRegex(ValueError,'differs'):check_references(bad)
+    def test_visible_copy_cannot_be_a_methodology_block(self):
+        bad=copy.deepcopy(self.demo);bad['overview']['caption']='统计解释很长。'*20
+        with self.assertRaisesRegex(ValueError,'max|exceeds'):validate(bad,self.schema,self.schema)
+        bad=copy.deepcopy(self.demo);bad['overview']['caption']='2 小时 + 1 小时 = 3 小时'
+        with self.assertRaisesRegex(ValueError,'arithmetic'):check_content_contract(bad)
+    def test_imported_audio_cannot_inflate_recording_total(self):
+        bad=copy.deepcopy(self.demo);bad['overview']['hours']='5.7'
+        with self.assertRaisesRegex(ValueError,'differs from recordingSeconds'):check_content_contract(bad)
+    def test_chart_basis_and_denominators_are_required(self):
+        bad=copy.deepcopy(self.demo);bad['rhythm'].pop('daypartBasis')
+        with self.assertRaisesRegex(ValueError,'daypartBasis'):check_content_contract(bad)
+        bad=copy.deepcopy(self.demo);bad['rhythm']['week'][0]['value']+=1
+        with self.assertRaisesRegex(ValueError,'sum'):check_content_contract(bad)
+        bad=copy.deepcopy(self.demo);bad['rhythm']['daypartRanges'][0]['endMinute']=400
+        with self.assertRaisesRegex(ValueError,'overlaps'):check_content_contract(bad)
+    def test_sample_scope_and_ratio_method_cannot_be_omitted(self):
+        bad=copy.deepcopy(self.demo);bad.pop('extremesScope')
+        with self.assertRaisesRegex(ValueError,'extremesScope'):check_content_contract(bad)
+        bad=copy.deepcopy(self.demo);bad['speaking']['metrics'][0].pop('note')
+        with self.assertRaisesRegex(ValueError,'numerator, denominator'):check_content_contract(bad)
     def test_broken_source_cannot_ship(self):
         bad=copy.deepcopy(self.demo);bad['themes'][0]['sourceIds']=['not-in-records']
         with self.assertRaisesRegex(ValueError,'Unknown citation'):check_references(bad)

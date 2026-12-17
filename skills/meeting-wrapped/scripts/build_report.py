@@ -23,7 +23,10 @@ def validate(value,schema,document,path='$'):
     elif isinstance(value,list):
         if len(value)<schema.get('minItems',0):raise ValueError(path+': too few items')
         for i,item in enumerate(value):validate(item,schema.get('items',{}),document,path+'['+str(i)+']')
-    elif isinstance(value,str) and 'pattern' in schema and not re.fullmatch(schema['pattern'],value):raise ValueError(path+': invalid format')
+    elif isinstance(value,str):
+        if len(value)>schema.get('maxLength',math.inf):raise ValueError(path+': visible text exceeds '+str(schema['maxLength'])+' characters; move calculations and methodology into note, retain only key scope in caption')
+        if len(value)<schema.get('minLength',0):raise ValueError(path+': text is required')
+        if 'pattern' in schema and not re.fullmatch(schema['pattern'],value):raise ValueError(path+': invalid format; captions must be a single short sentence')
     elif type(value) in (int,float):
         if value<schema.get('minimum',-math.inf) or value>schema.get('maximum',math.inf):raise ValueError(path+': out of range')
 
@@ -45,6 +48,56 @@ def check_references(data):
             if axis['letter'] not in axis['key']:raise ValueError('Axis letter does not match its dimension')
         if data['persona'].get('code')!=''.join(x['letter'] for x in axes):raise ValueError('Type code differs from the four displayed letters')
 
+def check_content_contract(data):
+    # Never truncate a denominator or merely hide excess visible prose with CSS.
+    def walk(item,path='$'):
+        if isinstance(item,dict):
+            for key,value in item.items():
+                if key=='caption' and isinstance(value,str):
+                    if re.search(r'[÷=＝]|\d[\d,.]*\s*(?:小时|秒|天)?\s*\+|86,?400',value):raise ValueError(path+'.caption: move arithmetic into note')
+                    if any(x in value for x in ['故统一表述','遵循用户要求','根据核心约束','服务起始不完整']):raise ValueError(path+'.caption: remove agent process/policy language from visible copy')
+                walk(value,path+'.'+key)
+        elif isinstance(item,list):
+            for i,value in enumerate(item):walk(value,path+'['+str(i)+']')
+    walk(data)
+    overview=data['overview']
+    if 'hours' in overview:
+        if 'recordingSeconds' not in overview:raise ValueError('overview.recordingSeconds is required when displaying hours; exclude imported audio')
+        for key,actual in [('hours',overview['recordingSeconds']/3600),('days',overview['recordingSeconds']/86400)]:
+            if key not in overview:continue
+            shown=overview[key];match=re.fullmatch(r'([0-9]+(?:\.[0-9]+)?)(\+?)',shown)
+            if not match:raise ValueError('overview.'+key+': use a numeric display string')
+            number=float(match[1]);decimals=len(match[1].split('.')[1]) if '.' in match[1] else 0;step=10**(-decimals)
+            lower=key=='hours' and (bool(match[2]) or '至少' in overview['durationLabel'])
+            if (lower and not -1e-6<=actual-number<step+1e-6) or (not lower and abs(number-actual)>step/2+1e-6):raise ValueError('overview.'+key+': display differs from recordingSeconds; do not add imported audio or use rounded hours to derive days')
+    for metric in data['metrics']+data.get('speaking',{}).get('metrics',[]):
+        if ('%' in str(metric['value']) or metric.get('unit')=='%') and not metric.get('note'):raise ValueError('Percentage metrics require note with numerator, denominator and aggregation method')
+    if data.get('extremes') and not data.get('extremesScope'):raise ValueError('extremesScope is required: identify population and comparison sampleCount')
+    if 'rhythm' not in data:return
+    r=data['rhythm']
+    if not 0<=r['durationSampleCount']<=r['timeSampleCount']<=r['recordCount']:raise ValueError('rhythm sample counts are inconsistent')
+    duration_totals=[]
+    for key,basis_key in [('months','monthBasis'),('dayparts','daypartBasis'),('week','weekBasis')]:
+        items=r.get(key,[])
+        if not items:continue
+        if basis_key not in r:raise ValueError('rhythm.'+basis_key+' is required; state count vs duration')
+        duration=r[basis_key]=='durationHours'
+        unit='h' if duration else ('场' if r['population']=='meetings' else '条')
+        if any(x.get('unit')!=unit for x in items):raise ValueError('rhythm.'+key+': unit does not match declared basis')
+        total=sum(x['value'] for x in items)
+        if duration:duration_totals.append(total)
+        elif total!=r['timeSampleCount'] or any(x['value']!=int(x['value']) for x in items):raise ValueError('rhythm.'+key+': counts must be integers and sum to timeSampleCount')
+        if key=='week' and [x['label'] for x in items]!=['周一至周五','周六与周日']:raise ValueError('rhythm.week uses Monday-Friday vs Saturday-Sunday, not statutory workdays')
+        if key=='dayparts':
+            ranges=r.get('daypartRanges',[])
+            if not ranges or [x['label'] for x in ranges]!=[x['label'] for x in items]:raise ValueError('rhythm.daypartRanges must define every displayed time bucket')
+            previous=0
+            for bucket in ranges:
+                if bucket['startMinute']!=previous or bucket['endMinute']<=previous:raise ValueError('Time buckets must cover a day without overlaps or gaps')
+                previous=bucket['endMinute']
+            if previous!=1440:raise ValueError('Time buckets must end at minute 1440')
+    if duration_totals and max(duration_totals)-min(duration_totals)>0.05:raise ValueError('Duration distributions use inconsistent totals')
+
 def font_face(text,full=False):
     faces=[]
     for name in ['serif','sans']:
@@ -62,7 +115,7 @@ def font_face(text,full=False):
 
 def build(data,full_fonts=False):
     schema=json.loads((ROOT/'references/report-data.schema.json').read_text(encoding='utf-8'))
-    validate(data,schema,schema);check_references(data)
+    validate(data,schema,schema);check_references(data);check_content_contract(data)
     css=(ROOT/'assets/report.css').read_text(encoding='utf-8');js=(ROOT/'assets/report.js').read_text(encoding='utf-8');template=(ROOT/'assets/report.template.html').read_text(encoding='utf-8')
     payload=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('&','\\u0026').replace('<','\\u003c').replace('>','\\u003e').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
     fonts=font_face(json.dumps(data,ensure_ascii=False)+js+template+'0123456789',full_fonts)

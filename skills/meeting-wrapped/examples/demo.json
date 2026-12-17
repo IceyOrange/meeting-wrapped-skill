@@ -13,7 +13,15 @@
     "durationLabel": "已核实录音时长",
     "hours": "4.5",
     "days": "0.19",
-    "note": "以下全部为虚构演示：6 条录音均提供时长，合计 4.5 小时。"
+    "note": "以下全部为虚构演示：6 条录音均提供时长，合计 4.5 小时。\n天数按原始秒数除以一天的秒数计算，展示值四舍五入。",
+    "caption": "6 条录音提供时长，不含导入音频。",
+    "durationBasis": "recordings",
+    "importedAudio": {
+      "hours": "1.2",
+      "note": "虚构导入音频为外部内容，单列，不计入录音累计时长。",
+      "seconds": 4320
+    },
+    "recordingSeconds": 16200
   },
   "persona": {
     "code": "ENTP",
@@ -97,22 +105,22 @@
       "label": "已核实录音时长",
       "value": "4.5",
       "unit": "小时",
-      "note": "6 条示例录音提供时长。"
+      "caption": "6 条示例录音提供时长。"
     },
     {
       "label": "录音条数",
       "value": "6",
-      "note": "演示记录，不等于真实会议场次。"
+      "caption": "演示记录，不等于真实会议场次。"
     },
     {
       "label": "我的待办",
       "value": "8",
-      "note": "示例中的已采纳个人待办。"
+      "caption": "示例中的已采纳个人待办。"
     },
     {
       "label": "标记完成",
       "value": "5",
-      "note": "仅为演示完成勾选状态。"
+      "caption": "仅为演示完成勾选状态。"
     }
   ],
   "rhythm": {
@@ -131,6 +139,11 @@
       }
     ],
     "dayparts": [
+      {
+        "label": "凌晨",
+        "value": 0,
+        "unit": "条"
+      },
       {
         "label": "早间",
         "value": 2,
@@ -154,12 +167,41 @@
         "unit": "条"
       },
       {
-        "label": "周末",
+        "label": "周六与周日",
         "value": 1,
         "unit": "条"
       }
     ],
-    "note": "虚构节奏。月份按实际覆盖范围展示，不作为完整月份比较。"
+    "note": "虚构节奏。月份按实际覆盖范围展示，不作为完整月份比较。",
+    "population": "recordings",
+    "recordCount": 6,
+    "timeSampleCount": 6,
+    "durationSampleCount": 6,
+    "monthBasis": "durationHours",
+    "daypartBasis": "startCount",
+    "weekBasis": "startCount",
+    "daypartRanges": [
+      {
+        "label": "凌晨",
+        "startMinute": 0,
+        "endMinute": 360
+      },
+      {
+        "label": "早间",
+        "startMinute": 360,
+        "endMinute": 720
+      },
+      {
+        "label": "午后",
+        "startMinute": 720,
+        "endMinute": 1080
+      },
+      {
+        "label": "晚间",
+        "startMinute": 1080,
+        "endMinute": 1440
+      }
+    ]
   },
   "extremes": [
     {
@@ -168,7 +210,8 @@
       "caption": "07.08 · 示例产品讨论",
       "sourceIds": [
         "demo-1"
-      ]
+      ],
+      "statistic": "longestDuration"
     },
     {
       "label": "最早开场",
@@ -176,7 +219,8 @@
       "caption": "08.05 · 示例原型讨论",
       "sourceIds": [
         "demo-2"
-      ]
+      ],
+      "statistic": "earliestStart"
     },
     {
       "label": "最晚开场",
@@ -184,7 +228,8 @@
       "caption": "07.15 · 示例内容讨论",
       "sourceIds": [
         "demo-3"
-      ]
+      ],
+      "statistic": "latestStart"
     }
   ],
   "themes": [
@@ -223,26 +268,28 @@
       {
         "label": "样本平均发言占比",
         "value": "25%",
-        "note": "仅用于演示数字卡片。"
+        "caption": "2 条本人标注对话的算术平均。",
+        "note": "逐场用本人发言区间并集除以全部转写发言区间并集，再取算术平均。不是本人发言时间除以整段录音。"
       },
       {
         "label": "最长连续发言",
         "value": "45",
         "unit": "秒",
-        "note": "虚构片段，不对应实际音频。"
+        "caption": "样本内本人连续发言，含短暂停顿。"
       },
       {
         "label": "提问轮次",
         "value": "10",
         "unit": "轮",
-        "note": "虚构的示例统计。"
+        "caption": "按本人发言轮次计数，不按问号计数。"
       }
     ],
     "summary": "把“这是什么”再问成“为什么这样”，让讨论多走一步。",
     "sourceIds": [
       "demo-1",
       "demo-2"
-    ]
+    ],
+    "sampleCount": 2
   },
   "echoes": [
     {
@@ -311,7 +358,8 @@
   "share": {
     "workTitle": "从一个好问题，走到下一步行动。",
     "workCaption": "个人构想与团队讨论，分别留下标记。",
-    "note": "虚构演示 · 6 条示例录音，合计 4.5 小时。"
+    "note": "虚构演示：导入音频另外保存，不等同本人会议经历。",
+    "caption": "6 条示例录音，不含导入音频。"
   },
   "closing": {
     "quote": {
@@ -356,5 +404,10 @@
       "title": "虚构：个人随记与生活文本",
       "excerpt": "用于展示产品随想和一句生活记录，不对应真实用户。"
     }
-  ]
+  ],
+  "extremesScope": {
+    "population": "meetings",
+    "sampleCount": 3,
+    "note": "仅比较虚构示例中的3场会议，保留长记录。"
+  }
 }

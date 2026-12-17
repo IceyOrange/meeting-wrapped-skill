@@ -14,7 +14,7 @@
 
 ## 让不同 Agent 使用同一套前端
 
-默认视觉契约 **1.0.0**。Agent 应先读 [前端视觉契约](skills/meeting-wrapped/references/frontend-spec.md)，按 schema 填写真实数据，然后复用随包 HTML/CSS/JS；不从风格描述重新设计页面。
+默认视觉与呈现契约 **1.1.0**。统计短说明与详细算法已分字段：正文有长度限制，详细 note 仅在 i 内展示；时间图必须声明次数/时长、样本数与分组边界。1.0 数据请按 [迁移说明](skills/meeting-wrapped/references/statistics-contract.md) 更新。Agent 应先读 [前端视觉契约](skills/meeting-wrapped/references/frontend-spec.md)，按 schema 填写真实数据，然后复用随包 HTML/CSS/JS；不从风格描述重新设计页面。
 
 ```bash
 python skills/meeting-wrapped/scripts/test_build.py
@@ -48,6 +48,7 @@ python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
 - [SKILL.md](skills/meeting-wrapped/SKILL.md)：主工作流程。
 - [数据口径](skills/meeting-wrapped/references/data-methods.md)：统计、发言、极值及里程碑规范。
 - [前端视觉契约](skills/meeting-wrapped/references/frontend-spec.md)：精确设计变量、字号、组件结构、断点与默认实现。
+- [统计与文案呈现](skills/meeting-wrapped/references/statistics-contract.md)：短口径/详细说明分层，图表统计量、样本、分母与构建约束。
 - [数据 Schema](skills/meeting-wrapped/references/report-data.schema.json)：结构化内容格式。
 - [默认前端](skills/meeting-wrapped/assets/report.template.html)：配套 CSS、JS 与离线字体。
 - [报告与交互](skills/meeting-wrapped/references/report-design.md)：视觉、引用浮层、四色人格卡、字母填色、字体排版和验收。
