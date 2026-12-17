@@ -9,7 +9,7 @@ def main():
   x=copy.deepcopy(data);x['persona']['code']=''.join(letters)
   for axis,letter in zip(x['persona']['axes'],letters):axis['letter']=letter
   cases.append(('type-'+''.join(letters),x))
- for key in ['milestones','rhythm','extremes','speaking','echoes','questions','quiz','closing','share']:
+ for key in ['milestones','rhythm','extremes','echoes','closing','share']:
   x=copy.deepcopy(data);x.pop(key)
   if key=='extremes':x.pop('extremesScope')
   cases.append(('without-'+key,x))
@@ -18,6 +18,12 @@ def main():
  for key in ['milestones','rhythm','extremes','extremesScope','speaking','echoes','questions','quiz','closing','share']:x.pop(key,None)
  x['themes']=[];x['sources']=[];x['inspiration']['items']=[];x['overview'].pop('hours');x['overview'].pop('days');x['persona'].pop('sourceIds',None)
  cases.append(('minimal',x))
+ for label,early,late in [('夜猫子型','12:00','01:30'),('朝九晚六型','09:00','18:30'),('早鸟开场型','06:30','17:00'),('晚间开场型','12:00','21:00'),('自己的节奏型','11:00','15:00')]:
+  x=copy.deepcopy(data)
+  for item in x['extremes']:
+   if item['statistic']=='earliestStart':item['value']=early
+   if item['statistic']=='latestStart':item['value']=late
+  cases.append(('timing-'+label,x))
  with sync_playwright() as p:
   options={'headless':True,'args':['--no-sandbox']};exe=shutil.which('chromium')
   if exe:options['executable_path']=exe
@@ -29,6 +35,8 @@ def main():
    for width in [375,1440]:
     q=b.new_page(viewport={'width':width,'height':900});errors=[];q.on('pageerror',lambda e:errors.append(str(e)));q.set_content(html);assert not errors,(name,errors)
     assert q.locator('#personality').is_visible(),name
+    if name.startswith('timing-'):assert q.locator('#extremes h2').inner_text()==name[len('timing-'):]
+    assert not q.locator('#memory-quiz,#next-meeting,#speaking').count(),name
     if case['persona'].get('axes'):
      assert q.locator('.axis-tab').count()==4,name
      assert q.locator('.share-code').first.inner_text()==case['persona']['code'],name

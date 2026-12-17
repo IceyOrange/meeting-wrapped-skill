@@ -1,11 +1,13 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "sha256": {
-    "report.css": "1be52ca5f6f5288ad14a72efba043c0a739306f0a89510a82d5ab834864e85fb",
-    "report.js": "aef9ece51a08fde9dc7b361beda1f920b6034552fb7841da0b0512f04f0240b8",
-    "report.template.html": "03f9ab6e95affc6ae201fb02b2309fbf842dde337783069c764d75a26069ea65",
+    "report.css": "a732818c8b29079abb947788cc99566ce17bffc67654323b4a6eb91b37097904",
+    "report.js": "7dca1810be8fa75e494275504c04b8f434c8901acc9776e4b7d48362ac6f74ae",
+    "report.template.html": "d32810b066446deedb25fb46d6c10ad988494a644392de6a841a9a24cb843f97",
     "fonts/wrapped-serif.woff": "3e1f9c9866839e143a4288cc168fdb4ba95e72617350b1cbd5f5576fa2db96ba",
     "fonts/wrapped-sans.woff": "fe9a8b24c7bb17808c7a07c1bb601b718051e59a39a52ebd4433c2cae88a458d",
-    "fonts/OFL.txt": "b81c96a0728cc2870bf52e2068d591b4466633c59485b7ee01c6c8d96dcf41a6"
+    "fonts/OFL.txt": "b81c96a0728cc2870bf52e2068d591b4466633c59485b7ee01c6c8d96dcf41a6",
+    "brand/moonix.svg": "e61c9249e8ce2a61170a8cca590bc4d2334c036efc894f6754a862d932c6a473",
+    "brand/moonix.png": "dd295d51f91e67beba3bca0e8aaab8bf72f38d7b8d23453617a675a003b4317f"
   }
 }

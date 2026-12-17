@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/meeting-wrapped/report-data.schema.json",
-  "title": "Meeting Wrapped report data 1.2.0",
+  "title": "Meeting Wrapped report data 1.4.0",
   "type": "object",
   "properties": {
     "meta": {
@@ -354,20 +354,17 @@
         },
         "monthBasis": {
           "enum": [
-            "startCount",
-            "durationHours"
+            "startCount"
           ]
         },
         "daypartBasis": {
           "enum": [
-            "startCount",
-            "durationHours"
+            "startCount"
           ]
         },
         "weekBasis": {
           "enum": [
-            "startCount",
-            "durationHours"
+            "startCount"
           ]
         },
         "daypartRanges": {
@@ -501,45 +498,6 @@
         "additionalProperties": false
       }
     },
-    "speaking": {
-      "type": "object",
-      "properties": {
-        "coverage": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 80,
-          "pattern": "^[^\\r\\n]*$"
-        },
-        "metrics": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/metric"
-          }
-        },
-        "summary": {
-          "type": "string"
-        },
-        "note": {
-          "type": "string"
-        },
-        "sourceIds": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "sampleCount": {
-          "type": "integer",
-          "minimum": 1
-        }
-      },
-      "required": [
-        "coverage",
-        "metrics",
-        "sampleCount"
-      ],
-      "additionalProperties": false
-    },
     "echoes": {
       "type": "array",
       "items": {
@@ -612,25 +570,6 @@
         "items"
       ],
       "additionalProperties": false
-    },
-    "questions": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "text": {
-            "type": "string"
-          },
-          "reason": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "text",
-          "reason"
-        ],
-        "additionalProperties": false
-      }
     },
     "share": {
       "type": "object",
@@ -760,54 +699,6 @@
         "population",
         "sampleCount"
       ]
-    },
-    "quiz": {
-      "type": "array",
-      "maxItems": 3,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "question": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 80
-          },
-          "options": {
-            "type": "array",
-            "minItems": 2,
-            "maxItems": 4,
-            "items": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 60
-            }
-          },
-          "correctIndex": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "explanation": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 160
-          },
-          "sourceIds": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "question",
-          "options",
-          "correctIndex",
-          "explanation",
-          "sourceIds"
-        ]
-      }
     }
   },
   "required": [

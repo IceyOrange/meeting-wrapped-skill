@@ -87,6 +87,11 @@ def check_content_contract(data):
     if 'rhythm' not in data:return
     r=data['rhythm']
     if not 0<=r['durationSampleCount']<=r['timeSampleCount']<=r['recordCount']:raise ValueError('rhythm sample counts are inconsistent')
+    if r.get('dayparts'):
+        expected=[('凌晨',0,360),('早间',360,720),('午后',720,1080),('晚间',1080,1440)]
+        if [(x['label'],x['startMinute'],x['endMinute']) for x in r.get('daypartRanges',[])]!=expected:raise ValueError('Time bucket overlaps or nonstandard ranges: use the four canonical dayparts')
+    for x in r.get('months',[]):
+        if not re.fullmatch(r'(?:[1-9]|1[0-2]) 月',x['label']) or x['value']<=0:raise ValueError('Months must use 1–12 月 labels and include only months with data')
     duration_totals=[]
     for key,basis_key in [('months','monthBasis'),('dayparts','daypartBasis'),('week','weekBasis')]:
         items=r.get(key,[])
@@ -98,7 +103,7 @@ def check_content_contract(data):
         total=sum(x['value'] for x in items)
         if duration:duration_totals.append(total)
         elif total!=r['timeSampleCount'] or any(x['value']!=int(x['value']) for x in items):raise ValueError('rhythm.'+key+': counts must be integers and sum to timeSampleCount')
-        if key=='week' and [x['label'] for x in items]!=['周一至周五','周六与周日']:raise ValueError('rhythm.week uses Monday-Friday vs Saturday-Sunday, not statutory workdays')
+        if key=='week' and [x['label'] for x in items]!=['周一','周二','周三','周四','周五','周六','周日']:raise ValueError('rhythm.week uses seven days Monday through Sunday, in order')
         if key=='dayparts':
             ranges=r.get('daypartRanges',[])
             if not ranges or [x['label'] for x in ranges]!=[x['label'] for x in items]:raise ValueError('rhythm.daypartRanges must define every displayed time bucket')
@@ -119,27 +124,35 @@ def font_face(text,full=False):
                 from fontTools.ttLib import TTFont
                 font=TTFont(io.BytesIO(content),recalcTimestamp=False);sub=subset.Subsetter();sub.populate(text=text);sub.subset(font);font.flavor='woff';out=io.BytesIO();font.save(out);content=out.getvalue()
             except ImportError:
-                pass # Complete bundled fonts remain offline and correct, but make larger HTML.
+                raise ValueError('Font subsetting requires fonttools; install it or choose --system-fonts. Full font embedding can make mobile HTML too large.')
         encoded=base64.b64encode(content).decode('ascii')
         faces.append("@font-face{font-family:'Wrapped "+name.title()+"';src:url(data:font/woff;base64,"+encoded+") format('woff');font-weight:400;font-style:normal;font-display:swap}")
     return '\n'.join(faces)
 
-def build(data,full_fonts=False):
+def build(data,full_fonts=False,logo=None,system_fonts=False):
+    logo_data=''
+    if logo is None and (ROOT/'assets/brand/moonix.svg').exists():logo=ROOT/'assets/brand/moonix.svg'
+    if logo:
+        logo=Path(logo);mime={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'}.get(logo.suffix.lower())
+        if not mime:raise ValueError('Logo must be SVG, JPG, PNG or WebP')
+        logo_data='data:'+mime+';base64,'+base64.b64encode(logo.read_bytes()).decode('ascii')
     schema=json.loads((ROOT/'references/report-data.schema.json').read_text(encoding='utf-8'))
     validate(data,schema,schema);check_references(data);check_content_contract(data)
     css=(ROOT/'assets/report.css').read_text(encoding='utf-8');js=(ROOT/'assets/report.js').read_text(encoding='utf-8');template=(ROOT/'assets/report.template.html').read_text(encoding='utf-8')
     payload=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('&','\\u0026').replace('<','\\u003c').replace('>','\\u003e').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
-    fonts=font_face(json.dumps(data,ensure_ascii=False)+js+template+'0123456789',full_fonts)
+    fonts='' if system_fonts else font_face(json.dumps(data,ensure_ascii=False)+js+template+'0123456789',full_fonts)
     # A single substitution pass prevents user text that resembles a placeholder from being reinterpreted.
     values={'FONT_FACE':fonts,'REPORT_CSS':css,'REPORT_JS':js,'REPORT_DATA':payload}
     html=re.sub(r'\{\{(FONT_FACE|REPORT_CSS|REPORT_JS|REPORT_DATA)\}\}',lambda m:values[m[1]],template)
+    if logo_data:html=html.replace('<a class="brand" href="#top">moonix</a>','<a class="brand" href="#top"><img class="brand-logo" alt="Moonix" src="'+logo_data+'"></a>')
     license_text=(ROOT/'assets/fonts/OFL.txt').read_text(encoding='utf-8').replace('</','<\\/')
+    if len(html.encode('utf-8'))>4*1024*1024:raise ValueError('HTML exceeds 4 MiB; use subset/system fonts and concise source excerpts. Do not silently truncate user facts.')
     return html.replace('</body>','<script type="text/plain" id="font-license">'+license_text+'</script></body>')
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('data',type=Path);ap.add_argument('output',type=Path);ap.add_argument('--full-fonts',action='store_true',help='Skip optional fontTools subsetting');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('data',type=Path);ap.add_argument('output',type=Path);ap.add_argument('--system-fonts',action='store_true',help='Lightweight offline mode with platform fonts');ap.add_argument('--logo',type=Path,help='Exact logo file; embedded without redrawing');ap.add_argument('--full-fonts',action='store_true',help='Skip optional fontTools subsetting');args=ap.parse_args()
     try:
-        result=build(json.loads(args.data.read_text(encoding='utf-8')),args.full_fonts);args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(result,encoding='utf-8');print(str(args.output))
+        result=build(json.loads(args.data.read_text(encoding='utf-8')),args.full_fonts,args.logo,args.system_fonts);args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(result,encoding='utf-8');print(str(args.output))
     except (ValueError,OSError) as e:print('Build failed: '+str(e),file=sys.stderr);return 1
     return 0
 if __name__=='__main__':sys.exit(main())

@@ -14,7 +14,7 @@
 
 ## 让不同 Agent 使用同一套前端
 
-默认视觉与呈现契约 **1.3.0**。统计短说明与详细算法已分字段：正文有长度限制，详细 note 仅在 i 内展示；时间图必须声明次数/时长、样本数与分组边界。1.0 数据请按 [迁移说明](skills/meeting-wrapped/references/statistics-contract.md) 更新。Agent 应先读 [前端视觉契约](skills/meeting-wrapped/references/frontend-spec.md)，按 schema 填写真实数据，然后复用随包 HTML/CSS/JS；不从风格描述重新设计页面。
+默认视觉与呈现契约 **1.4.0**。统计短说明与详细算法已分字段：正文有长度限制，详细 note 仅在 i 内展示；时间图必须声明次数/时长、样本数与分组边界。1.0 数据请按 [迁移说明](skills/meeting-wrapped/references/statistics-contract.md) 更新。Agent 应先读 [前端视觉契约](skills/meeting-wrapped/references/frontend-spec.md)，按 schema 填写真实数据，然后复用随包 HTML/CSS/JS；不从风格描述重新设计页面。
 
 ```bash
 python skills/meeting-wrapped/scripts/test_build.py
@@ -30,7 +30,7 @@ python skills/meeting-wrapped/scripts/check_frontend.py
 python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
 ```
 
-构建只依赖 Python 3.9+。可选 `fonttools` 自动裁剪随包字体以缩小输出；未安装时使用完整字体，仍可离线打开。模板支持所有必备模块与可选里程碑、节奏、极值、发言洞察、想法回声和会议提问。结构化输入会校验来源引用、字段和四维字母一致性。
+构建只依赖 Python 3.9+。默认需 `fonttools` 裁剪字体；未安装时使用 `--system-fonts` 轻量模式，不嵌入完整字体。模板支持必备模块与可选里程碑、节奏、极值和想法回声；发言洞察只融入人格依据。结构化输入会校验来源引用、字段和四维字母一致性。
 
 对照 [手机参考图](skills/meeting-wrapped/examples/reference-mobile.png) 与 [桌面参考图](skills/meeting-wrapped/examples/reference-desktop.png)。参考图和 [demo.json](skills/meeting-wrapped/examples/demo.json) 均为虚构数据，不能用于真实报告。字体、断点、组件和交互保持一致；不同内容长度与浏览器引擎仍可能改变具体换行。
 
@@ -72,3 +72,22 @@ python skills/meeting-wrapped/scripts/check_frontend.py
 Agent 需先建立有出处的本人表达库，再逐维分析；无标记时主动尝试有锚点的跨对话归属，不能把风格相似当确定身份。详见 [本人表达与趣味交互](skills/meeting-wrapped/references/personal-voice-and-delight.md)。每个维度必须带个人表达 evidence；更新旧输入时需补充证据。
 
 新增可选会议记忆问答，提供对错反馈、来源说明与重答；demo题全部虚构。其余可选玩法包括原话揭晓、主题漫游和生活彩蛋，不默认全部加入。地方表达仅作为少量有真实话题触发的作者文案，不冒充用户原话。
+
+## 1.4：轻量阅读与兼容交付
+
+移除问答、下次会议和独立发言风格；一张时间图切换月份/七天/四时段，统一开始次数。分享提供会议人格/会议高光、已展示金句和三种皮肤，注明年份与Moonix来源。
+
+```bash
+python skills/meeting-wrapped/scripts/build_report.py private-data.json report.html --logo /path/to/exact-moonix-logo.jpg
+python skills/meeting-wrapped/scripts/export_reading.py report.html /private/output
+```
+
+第二条需Playwright/Chromium，生成无脚本reading.html、reading.pdf和六张PNG分享卡。ChatGPT内置查看器可能不接受HTML或脚本，应优先提供PDF/PNG作为阅读后备，不承诺移动端原生浏览器兼容性等于ChatGPT内置查看器兼容性。Logo须提供可读取的文件路径；只收到图片预览但未挂载源文件时，不得假称已嵌入原Logo。
+
+已内置由用户提供AI直接导出的Moonix SVG/PNG标识；默认构建自动内嵌。AI工程文件与私有元数据未打包。
+
+### 文件体积与手机读取
+
+默认嵌入裁剪字体需要fonttools。缺少时构建明确失败，不再嵌入整套字体造成几十MB HTML；可以安装fonttools或使用`--system-fonts`（纯Python标准库、使用设备字体，字形可能随系统变化）。HTML超过4MiB会被拒绝，应精简引用摘录或调整字体，而非偷偷截断事实。
+
+`export_reading.py ... --quote-index N`可按页面既有金句选项导出PNG，0表示各卡原句。PNG不会保留不可点击的i图标。

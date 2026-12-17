@@ -2,8 +2,8 @@
   "meta": {
     "displayName": "示例用户",
     "title": "Meeting Wrapped · 虚构演示",
-    "range": "2025.07.01—2025.08.15",
-    "cutoff": "2025.08.15",
+    "range": "2026.07.01—2026.08.15",
+    "cutoff": "2026.08.15",
     "timezone": "Asia/Shanghai",
     "demo": true
   },
@@ -167,15 +167,13 @@
     "months": [
       {
         "label": "7 月",
-        "value": 2,
-        "unit": "h",
-        "caption": "3 条录音"
+        "value": 3,
+        "unit": "条"
       },
       {
         "label": "8 月",
-        "value": 2.5,
-        "unit": "h",
-        "caption": "3 条录音"
+        "value": 3,
+        "unit": "条"
       }
     ],
     "dayparts": [
@@ -202,12 +200,37 @@
     ],
     "week": [
       {
-        "label": "周一至周五",
-        "value": 5,
+        "label": "周一",
+        "value": 1,
         "unit": "条"
       },
       {
-        "label": "周六与周日",
+        "label": "周二",
+        "value": 2,
+        "unit": "条"
+      },
+      {
+        "label": "周三",
+        "value": 1,
+        "unit": "条"
+      },
+      {
+        "label": "周四",
+        "value": 1,
+        "unit": "条"
+      },
+      {
+        "label": "周五",
+        "value": 0,
+        "unit": "条"
+      },
+      {
+        "label": "周六",
+        "value": 0,
+        "unit": "条"
+      },
+      {
+        "label": "周日",
         "value": 1,
         "unit": "条"
       }
@@ -217,7 +240,7 @@
     "recordCount": 6,
     "timeSampleCount": 6,
     "durationSampleCount": 6,
-    "monthBasis": "durationHours",
+    "monthBasis": "startCount",
     "daypartBasis": "startCount",
     "weekBasis": "startCount",
     "daypartRanges": [
@@ -302,35 +325,6 @@
       ]
     }
   ],
-  "speaking": {
-    "coverage": "只展示 2 条虚构的对话样本，不代表真实用户的平均水平。",
-    "metrics": [
-      {
-        "label": "样本平均发言占比",
-        "value": "25%",
-        "caption": "2 条本人标注对话的算术平均。",
-        "note": "逐场用本人发言区间并集除以全部转写发言区间并集，再取算术平均。不是本人发言时间除以整段录音。"
-      },
-      {
-        "label": "最长连续发言",
-        "value": "45",
-        "unit": "秒",
-        "caption": "样本内本人连续发言，含短暂停顿。"
-      },
-      {
-        "label": "提问轮次",
-        "value": "10",
-        "unit": "轮",
-        "caption": "按本人发言轮次计数，不按问号计数。"
-      }
-    ],
-    "summary": "把“这是什么”再问成“为什么这样”，让讨论多走一步。",
-    "sourceIds": [
-      "demo-1",
-      "demo-2"
-    ],
-    "sampleCount": 2
-  },
   "echoes": [
     {
       "label": "整理与查找",
@@ -385,19 +379,9 @@
       }
     ]
   },
-  "questions": [
-    {
-      "text": "这一步，具体帮谁省下了什么？",
-      "reason": "这是根据示例主题生成的未来提问，不是历史原话。"
-    },
-    {
-      "text": "先验证哪件事，会最有帮助？",
-      "reason": "让下次讨论从一个可以检查的问题开始。"
-    }
-  ],
   "share": {
     "workTitle": "从一个好问题，走到下一步行动。",
-    "workCaption": "个人构想与团队讨论，分别留下标记。",
+    "workCaption": "按主题整理反馈 · 用具体任务验证原型",
     "note": "虚构演示：6 条录音与导入音频合计5.7小时，文本不计时长。",
     "caption": "累计保存的声音，留下值得回看的足迹。"
   },
@@ -422,25 +406,25 @@
   "sources": [
     {
       "id": "demo-1",
-      "date": "2025.07.08",
+      "date": "2026.07.08",
       "title": "虚构：产品反馈整理讨论",
       "excerpt": "演示提案与讨论，不代表真实会议。示例原话：先把问题说清楚，再决定做什么。"
     },
     {
       "id": "demo-2",
-      "date": "2025.08.05",
+      "date": "2026.08.05",
       "title": "虚构：检索原型验证讨论",
       "excerpt": "讨论用一个具体任务检查原型，全部内容用于模板演示。"
     },
     {
       "id": "demo-3",
-      "date": "2025.07.15",
+      "date": "2026.07.15",
       "title": "虚构：产品内容说明讨论",
       "excerpt": "讨论怎样用具体用户场景表达产品价值，全部内容为虚构。"
     },
     {
       "id": "demo-4",
-      "date": "2025.07.12",
+      "date": "2026.07.12",
       "title": "虚构：个人随记与生活文本",
       "excerpt": "用于展示产品随想和一句生活记录，不对应真实用户。"
     }
@@ -449,20 +433,5 @@
     "population": "meetings",
     "sampleCount": 3,
     "note": "仅比较虚构示例中的3场会议，保留长记录。"
-  },
-  "quiz": [
-    {
-      "question": "示例讨论里，先做哪一步？",
-      "options": [
-        "直接决定做什么",
-        "先把问题说清楚",
-        "先把所有方案做完"
-      ],
-      "correctIndex": 1,
-      "explanation": "示例原话是：先把问题说清楚，再决定做什么。",
-      "sourceIds": [
-        "demo-1"
-      ]
-    }
-  ]
+  }
 }

@@ -1,4 +1,5 @@
 import copy,json,unittest,hashlib
+from unittest.mock import patch
 from pathlib import Path
 from build_report import ROOT,build,validate,check_references,check_content_contract
 class ContractTests(unittest.TestCase):
@@ -30,7 +31,7 @@ class ContractTests(unittest.TestCase):
     def test_sample_scope_and_ratio_method_cannot_be_omitted(self):
         bad=copy.deepcopy(self.demo);bad.pop('extremesScope')
         with self.assertRaisesRegex(ValueError,'extremesScope'):check_content_contract(bad)
-        bad=copy.deepcopy(self.demo);bad['speaking']['metrics'][0].pop('note')
+        bad=copy.deepcopy(self.demo);bad['metrics'][0]['value']='25%';bad['metrics'][0].pop('note',None)
         with self.assertRaisesRegex(ValueError,'numerator, denominator'):check_content_contract(bad)
     def test_mbti_cannot_silently_disappear(self):
         bad=copy.deepcopy(self.demo);bad['persona'].pop('axes');bad['persona'].pop('code')
@@ -41,9 +42,18 @@ class ContractTests(unittest.TestCase):
     def test_style_similarity_needs_identity_anchor(self):
         bad=copy.deepcopy(self.demo);bad['persona']['axes'][0]['evidence'][0]['kind']='crossConversation'
         with self.assertRaisesRegex(ValueError,'identity anchor'):check_references(bad)
-    def test_quiz_has_one_valid_answer(self):
-        bad=copy.deepcopy(self.demo);bad['quiz'][0]['correctIndex']=99
-        with self.assertRaisesRegex(ValueError,'answer index'):check_content_contract(bad)
+    def test_removed_sections_are_rejected(self):
+        for key in ['speaking','questions','quiz']:
+            bad=copy.deepcopy(self.demo);bad[key]={}
+            with self.assertRaisesRegex(ValueError,'unknown field'):validate(bad,self.schema,self.schema)
+    def test_lightweight_mode_does_not_load_fonts(self):
+        with patch('build_report.font_face',side_effect=AssertionError('must not load full fonts')):
+            html=build(self.demo,system_fonts=True)
+        self.assertNotIn('data:font/woff;base64,',html)
+        self.assertIn('data:image/svg+xml;base64,',html)
+    def test_large_html_is_rejected_without_truncation(self):
+        with patch('build_report.font_face',return_value='x'*(4*1024*1024)):
+            with self.assertRaisesRegex(ValueError,'exceeds 4 MiB'):build(self.demo)
     def test_broken_source_cannot_ship(self):
         bad=copy.deepcopy(self.demo);bad['themes'][0]['sourceIds']=['not-in-records']
         with self.assertRaisesRegex(ValueError,'Unknown citation'):check_references(bad)

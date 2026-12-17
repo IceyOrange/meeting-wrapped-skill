@@ -17,15 +17,18 @@ def main():
             mobile=w<1024;q=b.new_page(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile);errors=[];requests=[];q.on('pageerror',lambda e:errors.append(str(e)));q.on('request',lambda r:requests.append(r.url));q.set_content(html);q.evaluate('document.fonts.ready');q.add_style_tag(content='html{scroll-behavior:auto!important}')
             assert not errors,errors
             assert not any(url.startswith(('http:','https:')) for url in requests),requests
-            assert q.locator('#report-content>section').count()==12+(1 if data.get('quiz') else 0)
+            assert q.locator('#report-content>section').count()==10
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
             assert q.locator('.stat .value,.extreme .value').evaluate_all('(es)=>es.every(e=>e.scrollWidth<=e.clientWidth+1)'),w
             assert q.locator('.share-code').first.inner_text()==data['persona']['code']
             assert data['overview']['note'] not in q.locator('.hero-number').inner_text()
             assert q.locator('.hero-caption').inner_text().startswith(data['overview']['caption'])
-            assert q.locator('#rhythm .chart-meta').count()==3
-            assert '按开始次数' in q.locator('#rhythm .chart-meta').nth(1).inner_text()
-            assert '按开始日期' in q.locator('#rhythm .chart-meta').nth(2).inner_text()
+            assert q.locator('#rhythm .rhythm-plot:visible').count()==1
+            assert '按录音开始次数' in q.locator('#rhythm .chart-meta').nth(1).inner_text()
+            assert q.locator('#rhythm-week .bar-row').count()==7
+            for key in ['week','dayparts','months']:
+                q.locator('#rhythm-tab-'+key).click();assert q.locator('#rhythm .rhythm-plot:visible').count()==1
+            assert not q.locator('#memory-quiz,#next-meeting,#speaking').count()
             colors=[]
             for key in ['EI','SN','TF','JP']:
                 action=q.locator('#axis-tab-'+key);action.tap() if mobile else action.click();colors.append(q.locator('.persona').evaluate('(e)=>getComputedStyle(e).backgroundColor'))
@@ -41,13 +44,13 @@ def main():
             with q.expect_download() as dl:
                 action=q.locator('.share-toolbar>.action');action.tap() if mobile else action.click()
             dl.value.save_as(str(Path(td)/'share.svg'));svg=(Path(td)/'share.svg').read_text(encoding='utf-8');assert data['share']['caption'] in svg;assert data['share']['note'] not in svg;assert data['persona']['code'] in svg
-            if data.get('quiz'):
-                q.locator('.quiz-option').nth(0).click();assert '这次差一点' in q.locator('.quiz-feedback').inner_text()
-                assert q.locator('.quiz-option[data-result=correct]').count()==1
-                q.locator('.quiz-box .question-actions button').last.click()
-                q.locator('.quiz-option').nth(data['quiz'][0]['correctIndex']).click();assert '记得真准' in q.locator('.quiz-feedback').inner_text()
-                q.locator('.quiz-feedback .info').click();assert q.locator('.note-panel').is_visible();q.keyboard.press('Escape')
-            q.locator('#next-meeting .primary').click();assert '先验证' in q.locator('#next-meeting blockquote').inner_text()
+            for style in ['paper','purple','forest']:
+                q.locator('select[aria-label="选择分享卡样式"]').select_option(style)
+            q.locator('select[aria-label="选择已展示的金句"]').select_option(index=2)
+            selected=q.locator('select[aria-label="选择已展示的金句"]').input_value()
+            assert q.locator('#share-panel-0 .share-quote').inner_text()==selected
+            with q.expect_download() as custom_dl:q.locator('.share-toolbar>.action').click()
+            custom_dl.value.save_as(str(Path(td)/'custom.svg'));custom=(Path(td)/'custom.svg').read_text(encoding='utf-8');assert '数据来源于 Moonix' in custom;assert '#293e2b' in custom
             # Active chapter follows page scroll; no script-driven page jump is allowed.
             q.locator('#themes').evaluate('(e)=>scrollTo(0,e.getBoundingClientRect().top+scrollY-90)');q.wait_for_function('document.querySelector(".chapter-nav [aria-current]")?.hash==="#themes"')
             if w==375:
