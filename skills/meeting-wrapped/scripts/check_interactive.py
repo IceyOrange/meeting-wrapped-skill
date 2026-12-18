@@ -61,7 +61,15 @@ def main():
             img=q.locator('.duo-art')
             assert img.is_visible()
             first=img.get_attribute('src')
+            dots=q.locator('.duo-colors button')
+            assert dots.count()==3
+            for n in (1,2):
+                dots.nth(n).click()
+                assert dots.nth(n).get_attribute('aria-pressed')=='true'
+                assert img.get_attribute('src')!=first
+                first=img.get_attribute('src')
             picker.select_option('3')
+            assert dots.nth(2).get_attribute('aria-pressed')=='true'
             assert img.get_attribute('src')!=first
             assert data['companions'][3]['alias'] in img.get_attribute('alt')
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')

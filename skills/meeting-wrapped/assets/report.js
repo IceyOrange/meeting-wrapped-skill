@@ -314,9 +314,14 @@ function shareIcon(button,label){
  button.setAttribute('aria-label',label);
  button.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-5 5 5-5 5 5M6 11H4v10h16V11h-2"/></svg>';
 }
-function duoPoster(person,index,compact){
+const duoThemes=[
+ ['流墨','#f6f6f6','#161616','#414141','#090909'],
+ ['潮汐','#e3f4f1','#063937','#087e78','#007975'],
+ ['星辰','#10142d','#fcf9ff','#b3a4ff','#dcd4ff']
+];
+function duoPoster(person,index,compact,theme){
  const cv=E('canvas'),c=cv.getContext('2d'),W=compact?420:760;
- const cream='#0b0b0b',accent='#333';
+ const [,paper,cream,accent,ink]=duoThemes[theme];
  const pad=compact?22:36,bodySize=compact?18:19,copyWidth=compact?376:425;
  function font(size,face='sans'){c.font=size+'px "Wrapped '+face+'",sans-serif'}
  font(bodySize);
@@ -351,21 +356,51 @@ function duoPoster(person,index,compact){
   if(kind===3){x=150*sin(3*t)+r*cos(s);y=108*cos(2*t)+r*sin(s);z=96*cos(t)}
   points.push([x,y,z,t,s,spread,.95+random()**3*2.1]);
  }
+ // Smoothly interpolate independent random targets, without a repeating timeline.
+ const flows=Array.from({length:5},()=>[0,Math.random()*2-1]);
+ let epoch=0;
  function paint(time){
-  c.fillStyle='#f6f6f6';c.fillRect(0,0,W,H);
-  c.fillStyle='#090909';
-  const angle=.54+.32*sin(time*.64),ca=cos(angle),sa=sin(angle);
+  const step=time/2.3;
+  while(epoch<Math.floor(step)){
+   for(const pair of flows){pair[0]=pair[1];pair[1]=Math.random()*2-1}
+   epoch++;
+  }
+  const f=step-epoch,mix=f*f*(3-2*f);
+  const [turn,bend,wind,lift,pulse]=flows.map(([a,b])=>a+(b-a)*mix);
+  c.fillStyle=paper;c.fillRect(0,0,W,H);
+  c.fillStyle=ink;
+  const angle=.54+.32*turn+.12*sin(time*.61),ca=cos(angle),sa=sin(angle);
+  const mid=compact?155:186;
   for(const [x,y,z,t,s,spread,size] of points){
+   const clock=time*(.66+.19*spread+.13*cos(s));
    const drift=spread*(3+7*(spread-1));
-   const h=y*ca-z*sa+drift*cos(time+s);
-   const l=x+drift*sin(time*.86+t+s)+15*sin(time+2*t);
-   const px=W*.69+scale*(1.36*l+.52*h);
-   const py=(compact?155:186)+scale*(.89*h-.42*l);
+   const h=y*ca-z*sa+drift*cos(clock+s)+lift*18;
+   const l=x+drift*sin(clock*.86+t+s)+18*sin(clock+2*t)+wind*22;
+   let px=W*.69+scale*((1.36+.15*pulse)*l+(.52+.25*bend)*h);
+   let py=mid+scale*(.89*h-.42*l);
+   if(theme===1){
+    const u=t/(2*PI),v=s/(2*PI);
+    px=W*u+scale*(10*sin(clock+s)+wind*12);
+    py=mid+scale*(42+78*(v-.5)-104*u*u+45*sin(7*u+v*3-time*.83+bend+index)+
+     28*sin(10*u-2*v+time*.45+turn)+drift*cos(clock+t)+lift*18);
+   }else if(theme===2){
+    const r=215*(t/(2*PI))**.8;
+    const theta=r*.024+Math.floor(s*3/PI)*PI/3+time*.15+turn*.3+index;
+    const vx=r*cos(theta)+drift*sin(clock+s)+wind*17;
+    const vy=r*sin(theta)*(.55+.14*bend)+drift*cos(clock+s);
+    px=W*.69+scale*(vx+.55*vy);
+    py=mid+scale*(vy-.47*vx+lift*17);
+   }
    const safe=Math.max(0,Math.min(1,(py-(compact?130:160))/34,(base-18-py)/34));
    const mask=Math.min(1,Math.max(0,(px/W-.59)*7))*Math.min(1,Math.max(0,((compact?base:H)-52-py)/40));
-   c.globalAlpha=(.61+.25*sin(t*3+time*.55)+.14*cos(s))*Math.max(safe,mask,.035)/spread;
+   c.globalAlpha=(.61+.25*sin(t*3+clock*.55+pulse)+.14*cos(s))*Math.max(safe,mask,.035)/spread;
    const d=size*(compact ? .78 : 1);
    c.fillRect(px,py,d,d);
+   if(theme===2&&size>3.04&&spread<1.1){
+    const ray=d*(1.4+.8*sin(clock+t));
+    c.fillRect(px+d/2-.4,py-ray,.8,2*ray+d);
+    c.fillRect(px-ray,py+d/2-.4,2*ray+d,.8);
+   }
   }
   c.globalAlpha=1;
   c.drawImage(type,0,0,W,H);
@@ -374,10 +409,10 @@ function duoPoster(person,index,compact){
  label('我  ×  '+person.alias,pad,compact?34:49,compact?17:20,width,accent);
  label(person.duo||'聊到一起的人',pad,compact?86:117,compact?36:54,width,cream,'sans');
  label(person.topic?'常聊  /  '+person.topic:person.count,pad,compact?121:149,compact?15:16,width,accent);
- lines.forEach((t,i)=>label(t,pad,base+i*step,bodySize,copyWidth,'#181818'));
- label((d.meta.cutoff.match(/\d{4}/)?.[0]||'')+'  ·  '+(person.topic?person.count+'  ·  ':'')+'数据来源于 Moonix',pad,H-24,compact?13:14,W-145,'#555');
+ lines.forEach((t,i)=>label(t,pad,base+i*step,bodySize,copyWidth,cream));
+ label((d.meta.cutoff.match(/\d{4}/)?.[0]||'')+'  ·  '+(person.topic?person.count+'  ·  ':'')+'数据来源于 Moonix',pad,H-24,compact?13:14,W-145,accent);
  const logo=document.querySelector('.brand-logo');
- if(logo?.naturalWidth){c.save();c.drawImage(logo,W-pad-78,H-41,78,78*logo.naturalHeight/logo.naturalWidth);c.restore()}
+ if(logo?.naturalWidth){c.save();if(theme===2)c.filter='invert(1)';c.drawImage(logo,W-pad-78,H-41,78,78*logo.naturalHeight/logo.naturalWidth);c.restore()}
  const type=E('canvas');type.width=cv.width;type.height=cv.height;
  type.getContext('2d').drawImage(cv,0,0);
  paint(0);
@@ -388,7 +423,17 @@ if(d.partners?.length){
  const title=E('h3','',people[0].title),picker=E('select'),preview=E('img','duo-art'),share=E('button','partner-share');
  picker.setAttribute('aria-label','选择搭档');picker.hidden=people.length<2;
  people.forEach((person,i)=>picker.add(new Option(person.alias,String(i))));
- append(head,title,picker,share);append(card,head,preview);themes.append(card);
+ let theme=0;
+ const who=E('label','duo-who'),swatches=E('div','duo-colors');
+ who.hidden=picker.hidden;who.append(picker);
+ const buttons=duoThemes.map(([name,paper,text,color],i)=>{
+  const button=E('button');
+  button.title=name;button.setAttribute('aria-label',name);
+  button.style.setProperty('--dot',color);
+  button.onclick=()=>{theme=i;render()};
+  swatches.append(button);return button;
+ });
+ append(head,title,who,swatches,share);append(card,head,preview);themes.append(card);
  const modal=E('dialog','duo-dialog'),close=E('button','','关闭'),image=E('img'),actions=E('div','duo-actions'),status=P('','meta');
  modal.setAttribute('aria-label','双人分享卡');document.body.append(modal);
  close.onclick=()=>modal.close();
@@ -411,15 +456,17 @@ if(d.partners?.length){
  document.addEventListener('visibilitychange',sync);
  modal.onclose=sync;
  function render(force=false){
-  const i=picker.selectedIndex,p=people[i],compact=card.clientWidth<570,key=i+'-'+compact;
+  const i=picker.selectedIndex,p=people[i],compact=card.clientWidth<570,key=i+'-'+compact+'-'+theme;
   if(!force&&last===key)return;
   last=key;
+  buttons.forEach((button,n)=>button.setAttribute('aria-pressed',String(n===theme)));
+  card.style.background=duoThemes[theme][1];card.style.color=duoThemes[theme][2];
   title.textContent=p.title;info(title,p);
   shareIcon(share,'分享和'+p.alias+'的故事');
   preview.alt=['我和'+p.alias,p.duo,p.topic,p.memory,p.count].filter(Boolean).join(' · ');
   art?.cv.remove();art=null;elapsed=0;
   try{
-   art=duoPoster(p,i,compact);
+   art=duoPoster(p,i,compact,theme);
    preview.src=art.cv.toDataURL();
    art.cv.className='duo-live';art.cv.setAttribute('aria-hidden','true');
    card.append(art.cv);
