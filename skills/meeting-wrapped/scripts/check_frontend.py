@@ -53,6 +53,8 @@ def main():
             q.locator('.longest-recording summary').click();assert q.locator('.longest-answer').is_visible()
             assert q.locator('.share-customize').evaluate('(e)=>!!e.closest(".section-head")')
             assert q.locator('.share-logo').first.evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgba(0, 0, 0, 0)'
+            assert q.locator('.share-next').evaluate('e=>!e.textContent.trim() && !!e.getAttribute("aria-label")')
+            assert q.evaluate('''()=>{const y=s=>{const r=document.querySelector("#share "+s).getBoundingClientRect();return r.top+r.height/2};return innerWidth<360 || Math.abs(y("h2")-y(".share-customize"))<4}''')
             colors=[]
             for key in ['EI','SN','TF','JP']:
                 action=q.locator('#axis-tab-'+key);action.tap() if mobile else action.click();colors.append(q.locator('#personality').evaluate('(e)=>getComputedStyle(e).backgroundColor'))

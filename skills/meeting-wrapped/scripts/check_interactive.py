@@ -54,20 +54,19 @@ def main():
             assert q.locator('.recall .info').count()==1
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert q.locator('#themes > .companion:last-child').is_visible()
-            assert q.locator('.companion .info').count()==4
-            assert q.locator('.partner-row:visible').count()==3
-            q.locator('.companion-more summary').click()
-            assert q.locator('.partner-row:visible').count()==4
-            assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
-            assert not q.locator('#share .companion').count()
-            q.locator('.partner-share').nth(1).click()
-            picker=q.locator('.duo-dialog select')
-            assert picker.input_value()=='1'
-            img=q.locator('.duo-dialog img')
+            assert q.locator('.companion .info').count()==1
+            assert not q.locator('.partner-row').count()
+            picker=q.locator('.companion select')
+            assert picker.input_value()=='0'
+            img=q.locator('.duo-art')
+            assert img.is_visible()
             first=img.get_attribute('src')
             picker.select_option('3')
             assert img.get_attribute('src')!=first
             assert data['companions'][3]['alias'] in img.get_attribute('alt')
+            assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            q.locator('.partner-share').click()
+            assert q.locator('.duo-dialog img').get_attribute('src')==img.get_attribute('src')
             assert q.locator('.duo-dialog').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
             with q.expect_download() as dl:q.locator('.duo-dialog a').click()
             import base64
