@@ -24,6 +24,7 @@ def main():
  x=copy.deepcopy(x)
  for key in ['milestones','rhythm','extremes','extremesScope','speaking','echoes','questions','quiz','closing','share']:x.pop(key,None)
  x.pop('myQuotes',None);x.pop('topicRecords',None);x['themes']=[];x['sources']=[];x['inspiration']['items']=[];x['overview'].pop('hours');x['overview'].pop('days');x['persona'].pop('sourceIds',None)
+ x['persona'].pop('facets',None)
  cases.append(('minimal',x))
  for label,hours in [('午后开场型',{1:1,13:4,23:1}),('夜猫子型',{1:3,23:2,12:1}),('清晨开场型',{7:6}),('多个开场高峰',{1:3,13:3}),('开场时间',{})]:
   x=copy.deepcopy(data)

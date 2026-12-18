@@ -47,6 +47,10 @@ def check_references(data):
         elif isinstance(item,list):
             for value in item:walk(value)
     walk(data)
+    scenes=data['persona'].get('facets',[])
+    for field in ('label','text'):
+        if len({re.sub(r'[^\w]','',f[field]).casefold() for f in scenes})!=len(scenes):
+            raise ValueError('Repeated scene '+field+'; use distinct moments or merge duplicates')
     axes=data['persona'].get('axes',[])
     if axes and data['persona'].get('fallbackReason'):raise ValueError('Complete axes and fallbackReason are mutually exclusive')
     if not axes and not data['persona'].get('fallbackReason','').strip():raise ValueError('MeetingBTI is missing: provide four evidence-based axes and code, or an explicit fallbackReason after reviewing all available personal material')
@@ -246,7 +250,12 @@ def reading_summary(data):
                   (persona.get('code','')+' '+persona['name']).strip(),persona['tagline']])
     if persona.get('fallbackReason'):
         lines.extend([persona['summary'],persona['fallbackReason']])
-    lines.append('02 我的节奏')
+    for a in persona.get('axes',[]):
+        n=a['support']
+        lines.append(a['letter']+'  '+'●'*n+'○'*(3-n)+'  '+a['title'])
+    for f in persona.get('facets',[]):
+        lines.append(f['label']+' · '+f['text'])
+    lines.extend(['02 我的节奏',overview['caption']])
     lines.extend(m['label']+'  '+str(m['value'])+m.get('unit','') for m in data['metrics'])
     if data.get('topicSummary'):
         lines.append('聊过的话题  '+str(data['topicSummary']['count'])+' 种')
@@ -267,7 +276,37 @@ def reading_summary(data):
     lines.extend([closing.get('message','愿你一直保有好奇心。'),'一直听你说的 Moonix'])
     return '<article class="reading-summary">'+''.join('<p>'+escape(line)+'</p>' for line in lines)+'</article>'
 
-def build(data,full_fonts=False,logo=None,system_fonts=False):
+def with_todos(data,pages):
+    """Consume private unfiltered Moonix results. Never embed rows in HTML."""
+    if isinstance(pages,dict):pages=[pages]
+    if not isinstance(pages,list) or not pages:raise ValueError('Missing todo pages')
+    seen={}
+    for index,page in enumerate(pages):
+        if not isinstance(page,dict) or not isinstance(page.get('action_items'),list):
+            raise ValueError('Expected Moonix action_items')
+        if page.get('has_more') is not (index<len(pages)-1):
+            raise ValueError('Incomplete todo pagination')
+        for row in page['action_items']:
+            if not isinstance(row,dict) or not row.get('id') or type(row.get('completed')) is not bool:
+                raise ValueError('Missing todo ID or completion state')
+            if row.get('adoption_status')!='accepted' or row.get('deleted_at'):
+                raise ValueError('Expected active accepted todos only. Check list endpoint and filters')
+            key=str(row['id'])
+            if key in seen and seen[key]!=row['completed']:raise ValueError('Conflicting todo states')
+            seen[key]=row['completed']
+    if any(type(p.get('total_count')) is not int or p['total_count']!=len(seen) for p in pages):
+        raise ValueError('Todo total_count mismatch. Refetch all pages without completed filter')
+    metrics=[m for m in data['metrics'] if m['label'] not in ('我的待办','待办','待办数','行动项','待办数量','标记完成','已完成','完成数')]
+    metrics.extend([dict(label='我的待办',value=str(len(seen)),caption='已采纳的个人待办，含已完成项。'),
+                    dict(label='标记完成',value=str(sum(seen.values())),caption='按待办勾选状态统计。')])
+    return dict(data,metrics=metrics)
+
+
+def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
+    if todo_pages is not None:
+        data=with_todos(data,todo_pages)
+    elif any(m['label'] in ('我的待办','待办','待办数','行动项','待办数量') and re.fullmatch('0+',str(m['value'])) for m in data['metrics']):
+        raise ValueError('Unverified zero todos. Provide --todos with complete unfiltered pages or omit both task metrics.')
     logo_data=''
     if logo is None and (ROOT/'assets/brand/moonix.svg').exists():logo=ROOT/'assets/brand/moonix.svg'
     if logo:
@@ -337,9 +376,9 @@ def build(data,full_fonts=False,logo=None,system_fonts=False):
     return html
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('data',type=Path);ap.add_argument('output',type=Path);ap.add_argument('--system-fonts',action='store_true',help='Lightweight offline mode with platform fonts');ap.add_argument('--logo',type=Path,help='Exact logo file; embedded without redrawing');ap.add_argument('--full-fonts',action='store_true',help='Skip optional fontTools subsetting');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('data',type=Path);ap.add_argument('output',type=Path);ap.add_argument('--system-fonts',action='store_true',help='Lightweight offline mode with platform fonts');ap.add_argument('--logo',type=Path,help='Exact logo file; embedded without redrawing');ap.add_argument('--full-fonts',action='store_true',help='Skip optional fontTools subsetting');ap.add_argument('--todos',type=Path,help='Unfiltered moonix_list_my_todos response page or array of pages');args=ap.parse_args()
     try:
-        result=build(json.loads(args.data.read_text(encoding='utf-8')),args.full_fonts,args.logo,args.system_fonts);args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(result,encoding='utf-8');print(str(args.output))
+        result=build(json.loads(args.data.read_text(encoding='utf-8')),args.full_fonts,args.logo,args.system_fonts,json.loads(args.todos.read_text(encoding="utf-8")) if args.todos else None);args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(result,encoding='utf-8');print(str(args.output))
     except (ValueError,OSError) as e:print('Build failed: '+str(e),file=sys.stderr);return 1
     return 0
 if __name__=='__main__':sys.exit(main())

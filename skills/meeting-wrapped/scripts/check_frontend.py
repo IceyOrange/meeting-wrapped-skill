@@ -19,6 +19,12 @@ def main():
             assert not errors,errors
             assert not any(url.startswith(('http:','https:')) for url in requests),requests
             assert q.locator('#report-content>section').count()==6
+            glyphs=q.locator("svg.axis-letter")
+            assert glyphs.count()==4
+            for index,axis in enumerate(data["persona"]["axes"]):
+                g=glyphs.nth(index)
+                assert g.is_visible() and g.locator("stop").first.get_attribute("offset")==["","34%","67%","100%"][axis["support"]]
+                assert "url(" in g.locator("text").evaluate("el=>getComputedStyle(el).fill")
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
             assert q.locator('.stat .value,.extreme .value').evaluate_all('(es)=>es.every(e=>e.scrollWidth<=e.clientWidth+1)'),w
             assert q.locator('.share-code').first.inner_text()==data['persona']['code']

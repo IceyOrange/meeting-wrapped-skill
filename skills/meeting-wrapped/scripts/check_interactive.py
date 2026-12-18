@@ -20,7 +20,10 @@ def main():
             q.locator('.persona-facets .angle-next').click()
             assert set(old)!=set(angles.all_text_contents())
             assert q.locator('section h2').all_text_contents()==['我的会议人格','我的节奏','我的主旋律','我的非主流','分享给我的好朋友','to be continue']
-            assert '冲咖啡时' in angles.all_text_contents()
+            seen=old+angles.all_text_contents()
+            q.locator('.persona-facets .angle-next').click()
+            seen.extend(angles.all_text_contents())
+            assert len(set(seen))==len(data['persona']['facets'])
             q.locator('[aria-label=下一句原话]').click()
             assert q.locator('.voice-line').inner_text().startswith(data['myQuotes'][1]['text'])
             q.locator('[aria-label=上一句原话]').click()

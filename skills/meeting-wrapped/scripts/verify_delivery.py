@@ -1,0 +1,32 @@
+"""Check the actual file being handed off, without executing untrusted HTML."""
+import argparse
+import json
+from pathlib import Path
+from build_report import build
+
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('data',type=Path)
+    parser.add_argument('html',type=Path)
+    parser.add_argument('--todos',type=Path)
+    args=parser.parse_args()
+    data=json.loads(args.data.read_text(encoding='utf-8'))
+    pages=json.loads(args.todos.read_text(encoding='utf-8')) if args.todos else None
+    if pages is None and not data['meta'].get('demo') and any(
+            '待办' in m['label'] or m['label'] in ('行动项','完成数','标记完成','已完成') for m in data['metrics']):
+        raise SystemExit('Provide --todos for personal task counts or omit unverified metrics.')
+    expected=build(data,system_fonts=True,todo_pages=pages)
+    actual=args.html.read_text(encoding='utf-8')
+    for key in ['report.css','report.js']:
+        if (Path(__file__).resolve().parents[1]/'assets'/key).read_text(encoding='utf-8') not in actual:
+            raise SystemExit('Missing or modified '+key)
+    def payload(html):
+        return html.split('<script id="report-data" type="application/json">',1)[1].split('</script>',1)[0]
+    if payload(actual)!=payload(expected):
+        raise SystemExit('Data or calibration differs from the current build')
+    print('Verified bundled styles, renderer and report data.')
+
+
+if __name__=='__main__':
+    main()

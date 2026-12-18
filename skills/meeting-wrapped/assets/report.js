@@ -22,39 +22,58 @@ const intro=d.persona.tagline||d.persona.summary;
 if(intro)paragraph(lead,intro,'persona-line',{note:[d.persona.tagline&&d.persona.summary,d.persona.note].filter(Boolean).join('\n'),sourceIds:d.persona.sourceIds});
 if(d.persona.fallbackReason)paragraph(lead,d.persona.fallbackReason,'persona-reason');persona.append(lead);
 const palettes={EI:['#f5e8d4','#8b5928','内省与交流'],SN:['#eee3f4','#745489','联想与系统'],TF:['#e3eee5','#3f6b56','依据与逻辑'],JP:['#e2edf4','#3e6683','探索与章法']};
-if(A(d.persona.axes).length){const side=E('div'),tabs=E('div','axis-tabs'),panels=[],buttons=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看四维依据');d.persona.axes.forEach((axis,i)=>{const panel=E('article','axis-panel');panel.id='axis-'+axis.key;append(panel,E('h4','',axis.title));paragraph(panel,axis.description,'axis-description',axis);const button=tabButton('', 'axis-tab-'+axis.key,panel);button.className='axis-tab';const colors=palettes[axis.key];button.style.setProperty('--letter-ink',colors[1]);const glyph=E('span','axis-letter',axis.letter);glyph.dataset.letter=axis.letter;glyph.style.setProperty('--fill',({1:34,2:67,3:100})[axis.support]+'%');glyph.setAttribute('aria-hidden','true');append(button,glyph,E('small','',colors[2]));button.setAttribute('aria-label',axis.key+'：'+axis.letter+'，查看依据');tabs.append(button);buttons.push(button);panels.push(panel)});const legend=E('div','confidence','判断把握');
+function axisGlyph(axis,ink){
+ const svg=(tag,attrs)=>{
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+  return el;
+ };
+ const id='confidence-'+axis.key,level=[0,34,67,100][axis.support]+'%';
+ const glyph=svg('svg',{class:'axis-letter',viewBox:'0 0 64 64','data-level':axis.support});
+ const gradient=svg('linearGradient',{id,x1:0,x2:0,y1:1,y2:0});
+ for(const opacity of [1,.09])gradient.append(svg('stop',{offset:level,'stop-color':ink,'stop-opacity':opacity}));
+ const text=svg('text',{x:32,y:52,'text-anchor':'middle',fill:'url(#'+id+') '+ink,stroke:ink,'stroke-width':1});
+ text.textContent=axis.letter;
+ glyph.append(gradient,text);
+ return glyph;
+}
+if(A(d.persona.axes).length){const side=E('div'),tabs=E('div','axis-tabs'),panels=[],buttons=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看四维依据');d.persona.axes.forEach((axis,i)=>{const panel=E('article','axis-panel');panel.id='axis-'+axis.key;append(panel,E('h4','',axis.title));paragraph(panel,axis.description,'axis-description',axis);const button=tabButton('', 'axis-tab-'+axis.key,panel);button.className='axis-tab';const colors=palettes[axis.key];button.style.setProperty('--letter-ink',colors[1]);const glyph=axisGlyph(axis,colors[1]);glyph.setAttribute('aria-hidden','true');append(button,glyph,E('small','',colors[2]));button.setAttribute('aria-label',axis.key+'：'+axis.letter+'，判断把握'+['','低','中','高'][axis.support]+'，查看依据');tabs.append(button);buttons.push(button);panels.push(panel)});const legend=E('div','confidence','判断把握');
 for(const [i,label] of ['低','中','高'].entries()){
  const sample=E('span');sample.style.setProperty('--level',(i+1)*33.34+'%');legend.append(sample,document.createTextNode(label))
 }
 info(legend,{note:'字母填得越满，判断越有把握。三档表示依据的充分程度。'});
 side.append(legend,tabs,...panels);persona.append(side);const select=bindTabs(tabs,buttons,panels,index=>{const c=palettes[d.persona.axes[index].key];pc.style.setProperty('--chapter-bg',c[0]);pc.style.setProperty('--chapter-ink',c[1]);persona.style.setProperty('--axis-ink',c[1])});const n=d.persona.axes.findIndex(x=>x.key==='SN');if(n>=0)select(n)}pc.append(persona);
 const facets=A(d.persona.facets);
-const life=facets.filter(f=>f.context==='life'),work=facets.filter(f=>f.context!=='life');
-const pairs=[];
-facets.forEach((a,i)=>facets.slice(i+1).forEach(b=>{
- if(a.label!==b.label&&(!life.length||!work.length||(a.context==='life')!==(b.context==='life')))pairs.push([a,b])
-}));
-if(pairs.length){
- const box=E('details','persona-facets');
- box.append(E('summary','','换个场景看你'));
- const rows=E('div','angle-list'),again=E('button','angle-next','换个角度');
+if(facets.length){
+ const groups=['work','life','other'].map(k=>facets.filter(f=>(f.context||'work')===k));
+ const ordered=[];
+ while(groups.some(g=>g.length))for(const g of groups)if(g.length)ordered.push(g.shift());
+ const box=E('details','persona-facets'),rows=E('div','angle-list');
+ box.append(E('summary','','换个场景看你 · '+ordered.length+' 个瞬间'),rows);
  rows.setAttribute('aria-live','polite');
- let start=Math.floor(Math.random()*pairs.length);
+ const pages=Math.ceil(ordered.length/2),counter=E('span','meta');
+ let page=0;
  function showAngles(){
   rows.replaceChildren();
-  for(let i=0;i<2;i++){
-   const f=pairs[start][i],row=E('div');
+  for(const f of ordered.slice(page*2,page*2+2)){
+   const row=E('div');
    row.append(E('strong','',f.label));
    paragraph(row,f.text,'persona-summary',{sourceIds:f.sourceIds});
    rows.append(row);
   }
+  counter.textContent=(page+1)+' / '+pages;
  }
- box.append(rows);showAngles();
- if(pairs.length>1){
-  again.type='button';again.onclick=()=>{start=(start+1)%pairs.length;showAngles()};
-  box.append(again);
+ if(pages>1){
+  const nav=E('div','angle-controls');
+  for(const delta of [-1,1]){
+   const b=E('button',delta<0?'angle-prev':'angle-next',delta<0?'上一组':'下一组');
+   b.type='button';b.onclick=()=>{page=(page+delta+pages)%pages;showAngles()};
+   nav.append(b);
+   if(delta<0)nav.append(counter);
+  }
+  box.append(nav);
  }
- pc.append(box);
+ showAngles();pc.append(box);
 }
 
 const rhythm=chapter('rhythm','我的节奏','','blue'),stats=E('div'),grid=E('div','stats');
