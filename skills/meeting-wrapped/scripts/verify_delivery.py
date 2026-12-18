@@ -58,6 +58,9 @@ def main():
                 raise SystemExit('Replace demo greetings and invitations with original copy for this reader')
     expected=build(data,system_fonts=True,todo_pages=pages)
     actual=args.html.read_text(encoding='utf-8')
+    track=expected.split('src="data:audio/mpeg;base64,',1)[1].split('"',1)[0]
+    if 'src="data:audio/mpeg;base64,'+track+'"' not in actual:
+        raise SystemExit('Missing or modified piano track')
     for key in ['report.css','report.js']:
         if (Path(__file__).resolve().parents[1]/'assets'/key).read_text(encoding='utf-8') not in actual:
             raise SystemExit('Missing or modified '+key)

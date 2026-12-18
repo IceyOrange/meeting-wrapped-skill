@@ -353,3 +353,14 @@ svg.axis-letter text{font:600 54px Arial,sans-serif}
 #themes .companion h3{font:700 20px/1.45 var(--sans);margin:0;color:inherit}
 #themes .companion p{font:400 16px/1.7 var(--sans);margin:8px 0 0}
 #themes .companion strong{color:var(--chapter-ink)}
+
+.masthead{gap:8px}
+.music{display:grid;place-items:center;width:40px;height:40px;flex:none;margin-left:auto;background:transparent;border:0;border-radius:50%;color:var(--ink);cursor:pointer}
+.music[aria-pressed=true],.music:hover{background:#42573710}
+@media print{.music{display:none}}
+.partner-row{display:grid;grid-template-columns:30% 1fr;gap:4px 16px;align-items:center;margin-top:16px}
+.partner-label{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.partner-label .meta{white-space:nowrap}
+#themes .partner-row p{margin:0;font-size:15px}
+.companion-more summary{cursor:pointer;margin-top:18px;font-size:14px;color:var(--chapter-ink)}
+@media(max-width:640px){.partner-row{grid-template-columns:1fr}.partner-label{justify-content:space-between}}

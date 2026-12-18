@@ -52,9 +52,13 @@ def main():
             assert q.locator('.recall .info').count()==1
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert q.locator('#themes > .companion:last-child').is_visible()
-            assert q.locator('.companion .info').count()==1
+            assert q.locator('.companion .info').count()==4
+            assert q.locator('.partner-row:visible').count()==3
+            q.locator('.companion-more summary').click()
+            assert q.locator('.partner-row:visible').count()==4
+            assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert not q.locator('#share .companion').count()
-            q.set_content(build({k:v for k,v in data.items() if k!='companion'},system_fonts=True))
+            q.set_content(build({k:v for k,v in data.items() if k not in ('companion','companions')},system_fonts=True))
             assert q.locator('#closing').is_visible()
             assert not q.locator('.companion').count()
             assert '和你一起的人' not in q.locator('body').inner_text()

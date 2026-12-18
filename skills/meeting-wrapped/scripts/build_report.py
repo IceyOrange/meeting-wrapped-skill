@@ -286,9 +286,10 @@ def reading_summary(data):
         for v in topic['steps']:
             lines.append(' · '.join(filter(None,[v['label'],v['text'],v.get('task')])))
     if notes.get('themes'):lines.append(notes['themes'])
-    if 'partner' in data:
-        card=data['partner']
-        lines.extend([card['title'],card['alias']+' · '+card['count'],card['memory']])
+    if data.get('partners'):
+        lines.append(data['partners'][0]['title'])
+        for card in data['partners']:
+            lines.extend([card['alias']+' · '+card['count'],card['memory']])
     lines.append('04 我的碎碎念')
     lines.extend([data['inspiration']['title'],data['inspiration']['description']])
     for entry in data['inspiration']['items']:
@@ -349,8 +350,18 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
         data['share']={k:v for k,v in data['share'].items() if k not in ('workTitle','workCaption')}
     validate(data,schema,schema)
     sources={s['id']:s for s in data['sources']}
-    partner=companion_card(data.pop('companion',None),sources)
-    if partner:data['partner']=partner
+    pairs=data.pop('companions',[])
+    if 'companion' in data:
+        pairs=[*pairs,data.pop('companion')]
+    people={}
+    for pair in pairs:
+        person=companion_card(pair,sources)
+        if person:
+            key=person['alias'].casefold()
+            if key not in people or len(person['sourceIds'])>len(people[key]['sourceIds']):
+                people[key]=person
+    if people:
+        data['partners']=sorted(people.values(),key=lambda p:-len(p['sourceIds']))
     memories=[]
     for q in data.get('recall',[]):
         if len(set(x.strip() for x in q['options']))!=len(q['options']) or q['answer']>=len(q['options']):
@@ -407,7 +418,7 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
     payload=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('&','\\u0026').replace('<','\\u003c').replace('>','\\u003e').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
     fonts='' if system_fonts else font_face(json.dumps(data,ensure_ascii=False)+js+template+fallback+'0123456789',full_fonts)
     # A single substitution pass prevents user text that resembles a placeholder from being reinterpreted.
-    values={'SUMMARY':fallback,'FONT_FACE':fonts,'REPORT_CSS':css,'REPORT_JS':js,'REPORT_DATA':payload}
+    values={'CANON':base64.b64encode((ROOT/'assets/canon.mp3').read_bytes()).decode('ascii'),'SUMMARY':fallback,'FONT_FACE':fonts,'REPORT_CSS':css,'REPORT_JS':js,'REPORT_DATA':payload}
     html=re.sub(r'\{\{('+'|'.join(values)+r')\}\}',lambda m:values[m[1]],template)
     if logo_data:html=html.replace('<a class="brand" href="#top">moonix</a>','<a class="brand" href="#top"><img class="brand-logo" alt="Moonix" src="'+logo_data+'"></a>')
     license_text=(ROOT/'assets/fonts/OFL.txt').read_text(encoding='utf-8').replace('</','<\\/')

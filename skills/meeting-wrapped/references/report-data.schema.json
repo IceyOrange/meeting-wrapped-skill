@@ -4,6 +4,10 @@
   "title": "Meeting Wrapped report data 1.6.0",
   "type": "object",
   "properties": {
+    "companions": {
+      "type": "array",
+      "items": {"$ref": "#/properties/companion"}
+    },
     "companion": {
       "type": "object",
       "additionalProperties": false,

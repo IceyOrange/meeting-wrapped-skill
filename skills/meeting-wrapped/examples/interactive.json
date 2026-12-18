@@ -744,31 +744,114 @@
       "选不出来？走，两个都试试。"
     ]
   },
-  "companion": {
-    "alias": "小满",
-    "memory": "七月一起琢磨怎么给反馈分类，八月又一起试了试，哪一版找起来更快。",
-    "meetings": [
-      {
-        "sourceId": "demo-1",
-        "turns": 20,
-        "markedTurns": 15,
-        "selfMarked": true,
-        "partnerMarked": true
-      },
-      {
-        "sourceId": "demo-2",
-        "turns": 20,
-        "markedTurns": 16,
-        "selfMarked": true,
-        "partnerMarked": true
-      },
-      {
-        "sourceId": "demo-3",
-        "turns": 20,
-        "markedTurns": 17,
-        "selfMarked": true,
-        "partnerMarked": true
-      }
-    ]
-  }
+  "companions": [
+    {
+      "alias": "阿澈",
+      "memory": "聊到产品介绍时，你们把故事的开头留给了那个遇到麻烦的人。",
+      "meetings": [
+        {
+          "sourceId": "demo-1",
+          "turns": 20,
+          "markedTurns": 15,
+          "selfMarked": true,
+          "partnerMarked": true
+        },
+        {
+          "sourceId": "demo-2",
+          "turns": 20,
+          "markedTurns": 16,
+          "selfMarked": true,
+          "partnerMarked": true
+        },
+        {
+          "sourceId": "demo-3",
+          "turns": 20,
+          "markedTurns": 17,
+          "selfMarked": true,
+          "partnerMarked": true
+        }
+      ]
+    },
+    {
+      "alias": "小乔",
+      "memory": "你们挑了同一条反馈，约好各自找一遍，再碰头比比用时。",
+      "meetings": [
+        {
+          "sourceId": "demo-1",
+          "turns": 20,
+          "markedTurns": 15,
+          "selfMarked": true,
+          "partnerMarked": true
+        },
+        {
+          "sourceId": "demo-2",
+          "turns": 20,
+          "markedTurns": 16,
+          "selfMarked": true,
+          "partnerMarked": true
+        },
+        {
+          "sourceId": "demo-3",
+          "turns": 20,
+          "markedTurns": 17,
+          "selfMarked": true,
+          "partnerMarked": true
+        }
+      ]
+    },
+    {
+      "alias": "南星",
+      "memory": "从怎么给反馈取名字，聊到过些日子还能不能一眼认出来。",
+      "meetings": [
+        {
+          "sourceId": "demo-1",
+          "turns": 20,
+          "markedTurns": 15,
+          "selfMarked": true,
+          "partnerMarked": true
+        },
+        {
+          "sourceId": "demo-2",
+          "turns": 20,
+          "markedTurns": 16,
+          "selfMarked": true,
+          "partnerMarked": true
+        },
+        {
+          "sourceId": "demo-3",
+          "turns": 20,
+          "markedTurns": 17,
+          "selfMarked": true,
+          "partnerMarked": true
+        }
+      ]
+    },
+    {
+      "alias": "小满",
+      "memory": "七月一起琢磨怎么给反馈分类，八月又一起试了试，哪一版找起来更快。",
+      "meetings": [
+        {
+          "sourceId": "demo-1",
+          "turns": 20,
+          "markedTurns": 15,
+          "selfMarked": true,
+          "partnerMarked": true
+        },
+        {
+          "sourceId": "demo-2",
+          "turns": 20,
+          "markedTurns": 16,
+          "selfMarked": true,
+          "partnerMarked": true
+        },
+        {
+          "sourceId": "demo-3",
+          "turns": 20,
+          "markedTurns": 17,
+          "selfMarked": true,
+          "partnerMarked": true
+        }
+      ]
+    }
+  ]
 }

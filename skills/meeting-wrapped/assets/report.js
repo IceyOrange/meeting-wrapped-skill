@@ -305,14 +305,25 @@ if(A(d.recall).length&&d.themes.length){
  }
  ask(0);
 }
-if(d.partner){
- const person=d.partner,card=E('aside','companion'),head=E('div','companion-head');
- const title=E('h3','',person.title);
- info(title,person);
- append(head,title,E('span','meta',person.count));
- const memory=P(person.memory);
- memory.prepend(E('strong','',person.alias+'  ·  '));
- append(card,head,memory);
+if(d.partners?.length){
+ const people=d.partners,card=E('aside','companion'),head=E('div','companion-head');
+ append(head,E('h3','',people[0].title));
+ card.append(head);
+ const more=E('details','companion-more');
+ if(people.length>3){
+  const summary=E('summary','', '还有 '+(people.length-3)+' 位同行的人');
+  more.append(summary);
+  more.ontoggle=()=>{summary.textContent=more.open?'收起':'还有 '+(people.length-3)+' 位同行的人'};
+ }
+ people.forEach((person,i)=>{
+  const row=E('div','partner-row'),label=E('div','partner-label');
+  const count=E('span','meta',person.count);
+  info(count,person);
+  append(label,E('strong','',person.alias),count);
+  append(row,label,P(person.memory));
+  (i<3?card:more).append(row);
+ });
+ if(people.length>3)card.append(more);
  themes.append(card);
 }
 const ins=chapter('inspiration','我的碎碎念','','amber'),egg=E('div','egg'),eggLead=append(E('div','egg-lead'),E('h3','',d.inspiration.title),P(d.inspiration.description)),eggItems=E('div','egg-stories');A(d.inspiration.items).forEach(x=>{const item=append(E('article','egg-item'),E('time','meta',x.date));const title=E('h4','',x.title);info(title,x);append(item,title,P(x.description));eggItems.append(item)});append(egg,eggLead,eggItems.childElementCount?eggItems:null);ins.append(egg);respond(ins,notes.life);
@@ -625,4 +636,31 @@ nav.addEventListener('focusin',()=>{
 });
 let activeId=null,pending=false;function updateChapter(){pending=false;updateNavVisibility();let active=null;for(const s of chapters){if(s.getBoundingClientRect().top<=140)active=s;else break}if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)active=chapters.at(-1);const id=active?.id||null;if(id===activeId)return;activeId=id;for(const a of nav.children){if(a.hash==='#'+id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}const a=nav.querySelector('[aria-current]');if(a){const r=a.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.left<n.left||r.right>n.right)nav.scrollLeft+=r.left-n.left-(n.width-r.width)/2}}addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(updateChapter)}},{passive:true});addEventListener('resize',updateChapter);updateChapter();
 document.querySelector('.reading-summary')?.remove();
+const music=document.getElementById('canon'),toggle=E('button','music');
+toggle.type='button';
+printButton.before(toggle);
+music.volume=.42;
+function syncMusic(){
+ const playing=!music.paused&&!music.error;
+ toggle.title=music.error?'当前浏览器无法播放音乐':(playing?'暂停':'播放')+'《D 大调卡农》';
+ toggle.setAttribute('aria-label',toggle.title);
+ toggle.setAttribute('aria-pressed',String(playing));
+ toggle.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 17V6l12-3v11M8 9l12-3"/><ellipse cx="5" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="14.5" rx="3" ry="2.5"/>'+(playing?'':'<path d="M3 3l18 18" stroke="var(--paper)" stroke-width="5"/><path d="M3 3l18 18"/>')+'</svg>';
+}
+for(const event of ['playing','pause','error'])music.addEventListener(event,syncMusic);
+let automatic=true;
+async function startMusic(){
+ try{await music.play();automatic=false}catch{}
+ syncMusic();
+}
+function retryMusic(e){
+ if(automatic&&music.paused&&!toggle.contains(e.target)&&e.isTrusted)startMusic();
+}
+document.addEventListener('click',retryMusic,true);
+toggle.onclick=()=>{
+ automatic=false;
+ if(music.paused)startMusic();else music.pause();
+};
+syncMusic();
+startMusic();
 })();
