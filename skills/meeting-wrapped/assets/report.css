@@ -371,13 +371,13 @@ svg.axis-letter text{font:600 54px Arial,sans-serif}
 .duo-dialog .meta{text-align:center}
 .duo-tools button{margin-left:auto}
 @media print{.partner-share,.duo-dialog,#share .share-customize,#share .share-toolbar{display:none!important}}
-#themes .companion{max-width:760px;margin:28px auto 0;overflow:hidden;border-radius:22px;background:#f6f4ed;color:#141c24}
-.companion-head{display:flex;gap:8px;align-items:center;padding:14px clamp(12px,3vw,30px) 8px;background:#f6f4ed}
+#themes .companion{max-width:760px;margin:28px auto 0;overflow:hidden;border-radius:8px;background:#f6f6f6;color:#111111}
+.companion-head{display:flex;gap:8px;align-items:center;padding:14px clamp(12px,3vw,30px) 8px;background:#f6f6f6}
 #themes .companion h3{margin:0 auto 0 0;font:400 clamp(16px,2.4vw,22px)/1.25 var(--serif);color:inherit;white-space:nowrap}
-.companion-head select{max-width:36%;min-width:0;min-height:36px;border:1px solid #141c2440;color:inherit;background:#ffffff12;border-radius:22px;padding:4px 9px;font:inherit;cursor:pointer;text-overflow:ellipsis}
-.companion-head option{color:#211f42}
-.companion-head .partner-share{background:transparent;color:#141c24;width:34px}
-.companion-head .partner-share:hover{background:#141c2412}
+.companion-head select{max-width:36%;min-width:0;min-height:36px;border:1px solid #11111140;color:inherit;background:#ffffff12;border-radius:22px;padding:4px 9px;font:inherit;cursor:pointer;text-overflow:ellipsis}
+.companion-head option{color:#111}
+.companion-head .partner-share{background:transparent;color:#111111;width:34px}
+.companion-head .partner-share:hover{background:#11111112}
 .duo-art{display:block;width:100%;height:auto}
 #share{container-type:inline-size}
 #report-content #share .section-head{gap:0 clamp(4px,1.4cqw,14px)}
