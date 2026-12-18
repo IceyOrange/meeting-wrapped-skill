@@ -243,14 +243,20 @@ function motif(key,color,p=phase){
 function paintMoon(p){
  for(const [index,panel] of sharePanels.entries()) panel.querySelector('.motif').innerHTML='<svg aria-hidden="true" viewBox="58 2 48 52">'+motif(styleKey+index,styles[styleKey].accent,p)+'</svg>'
 }
+let moonSeen=false;
 function changeMoon(key){
- const choices=[.18,.32,.5,.72,.9,1].filter(v=>Math.abs(v-phase)>.16);
- const start=phase;phase=choices[Math.floor(Math.random()*choices.length)];
+ moonSeen=true;
+ const choices=[.18,.32,.5,.72,.9,1].filter(v=>Math.abs(v-phase)>.38);
+ const start=Number(sharePanels[shareIndex].querySelector('[data-phase]').dataset.phase);phase=choices[Math.floor(Math.random()*choices.length)];
  styleKey=key;updateShare();
+ animateMoon(start);
+}
+function animateMoon(start){
+ cancelAnimationFrame(frame);
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const time=performance.now();
  function tick(now){
-  const t=Math.min(1,(now-time)/620);
+  const t=Math.max(0,Math.min(1,(now-time)/1100));
   paintMoon(t===1?phase:start+(phase-start)*(.5-.5*Math.cos(Math.PI*t)));
   if(t<1)frame=requestAnimationFrame(tick)
  }
@@ -319,6 +325,20 @@ bindTabs(stabs,shareButtons,sharePanels,i=>{
 const animateQuote=()=>sharePanels.forEach(panel=>{const q=panel.querySelector('.share-quote');if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&q.animate)q.animate([{opacity:.35,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:200,easing:'cubic-bezier(.16,1,.3,1)'})});
 quoteSelect.addEventListener('change',()=>{selectedQuote=quoteSelect.value||null;updateShare();animateQuote();downloadStatus.textContent='金句已更新，下载时会一起保存。'});
 nextQuote.hidden=quotes.length<2;nextQuote.addEventListener('click',()=>{const now=selectedQuote||shareItems[shareIndex].title,index=quotes.indexOf(now);selectedQuote=quotes[(index+1)%quotes.length];quoteSelect.value=selectedQuote;updateShare();animateQuote();downloadStatus.textContent='已换成另一句，下载时会一起保存。'});updateShare();
+
+// Start when the card is actually in view, including embedded webviews.
+function revealMoon(){
+ const rect=sharePanels[shareIndex].getBoundingClientRect();
+ if(!moonSeen&&(!rect.height||Math.min(innerHeight,rect.bottom)-Math.max(0,rect.top)<Math.min(rect.height,innerHeight)*.4))return;
+ window.removeEventListener('scroll',revealMoon);
+ window.removeEventListener('resize',revealMoon);
+ if(moonSeen)return;
+ moonSeen=true;
+ animateMoon(1);
+}
+window.addEventListener('scroll',revealMoon,{passive:true});
+window.addEventListener('resize',revealMoon);
+requestAnimationFrame(revealMoon);
 
 // Freeze the rendered card, including viewport-dependent line breaks and grid tracks.
 async function snapshotCard(panel){
