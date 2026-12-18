@@ -1015,6 +1015,50 @@
       "minItems": 0,
       "maxItems": 6
     },
+    "voiceExtras": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "kind": {
+            "enum": [
+              "speakerMapped",
+              "selfAuthored",
+              "selfExpression"
+            ]
+          },
+          "attributionReason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "text",
+          "sourceIds",
+          "kind",
+          "attributionReason"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 6
+    },
     "recall": {
       "type": "array",
       "items": {

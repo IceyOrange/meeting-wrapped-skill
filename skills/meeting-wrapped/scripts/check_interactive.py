@@ -28,8 +28,10 @@ def main():
             q.locator('.persona-facets .angle-next').click()
             seen.extend(angles.all_text_contents())
             assert len(set(seen))==len(data['persona']['facets'])
+            assert q.locator('.voice-line').inner_text().startswith(data['voiceExtras'][0]['text'])
+            assert data['voiceExtras'][0]['text'] not in q.locator('#share').inner_text()
             q.locator('[aria-label=下一句原话]').click()
-            assert q.locator('.voice-line').inner_text().startswith(data['myQuotes'][1]['text'])
+            assert q.locator('.voice-line').inner_text().startswith(data['myQuotes'][0]['text'])
             q.locator('[aria-label=上一句原话]').click()
             assert q.locator(".heat-labels span").all_text_contents()==["5月","6月","7月","8月"]
             assert q.locator(".heat-strip button").count()==103

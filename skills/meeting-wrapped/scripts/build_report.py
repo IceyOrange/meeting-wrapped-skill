@@ -401,7 +401,12 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
             raise ValueError('Recall answer must occur in the dated source excerpt')
         memories.append({k:v for k,v in q.items() if k!='eventExcerpt'})
     data=dict(data,recall=memories)
-    for q in data.get('myQuotes',[]):
+    seen_quotes=set()
+    for q in data.get('myQuotes',[])+data.get('voiceExtras',[]):
+        key=re.sub(r'[^\w]','',q['text']).casefold()
+        if not key or key in seen_quotes:
+            raise ValueError('Repeated or empty personal quote')
+        seen_quotes.add(key)
         if not q['text'].strip() or q['text'] not in sources.get(q['sourceIds'][0],{}).get('excerpt',''):
             raise ValueError('Personal quote must match the cited source excerpt')
     for axis in data['persona'].get('axes',[]):
@@ -424,8 +429,9 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
             persona[field]='' if key in seen else text
             seen.add(key)
         persona['name']=persona['name'] or '会议中的你'
-    if data.get('myQuotes'):
-        data['myQuotes']=[dict(text=q['text'],sourceIds=q['sourceIds']) for q in data['myQuotes']]
+    for field in ('myQuotes','voiceExtras'):
+        if data.get(field):
+            data[field]=[dict(text=q['text'],sourceIds=q['sourceIds']) for q in data[field]]
     notes=dict(data.get('reflections',{}))
     if not notes.get('hello'):
         name='' if data['meta'].get('demo') else data['meta'].get('displayName','')

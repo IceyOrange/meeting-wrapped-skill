@@ -367,24 +367,25 @@ function animateMoon(start,preview=false){
  tick(time)
 }
 const originals=A(d.myQuotes).map(q=>q.text);
-if(originals.length){
+const voices=[...A(d.voiceExtras),...A(d.myQuotes)];
+if(voices.length){
  const reel=E('div','voice-reel'),stage=E('div','voice-stage'),controls=E('div','voice-buttons'),counter=E('span','meta');
  let pos=0;
  const up=E('button','','↑'),down=E('button','','↓');
  up.type=down.type='button';up.setAttribute('aria-label','上一句原话');down.setAttribute('aria-label','下一句原话');
  stage.setAttribute('aria-live','polite');
  function shift(delta){
-  pos=(pos+delta+originals.length)%originals.length;
+  pos=(pos+delta+voices.length)%voices.length;
   stage.replaceChildren();
-  const line=paragraph(stage,originals[pos],'voice-line',d.myQuotes[pos]);
-  counter.textContent=(pos+1)+' / '+originals.length;
+  const line=paragraph(stage,voices[pos].text,'voice-line',voices[pos]);
+  counter.textContent=(pos+1)+' / '+voices.length;
   if(delta&&line.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
    line.animate([{transform:'translateY('+delta*70+'%)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:320,easing:'ease-out'});
  }
  up.onclick=()=>shift(-1);down.onclick=()=>shift(1);
  controls.append(up,counter,down);
  reel.append(append(E('div'),E('strong','meta','你说过的话'),stage));
- if(originals.length>1){
+ if(voices.length>1){
   reel.append(controls);
   reel.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();shift(e.key==='ArrowDown'?1:-1)}};
   let y;

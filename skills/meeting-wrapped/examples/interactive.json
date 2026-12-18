@@ -853,5 +853,15 @@
         }
       ]
     }
+  ],
+  "voiceExtras": [
+    {
+      "text": "今天这杯咖啡刚刚好。下次少磨两秒试试。",
+      "kind": "selfAuthored",
+      "sourceIds": [
+        "demo-4"
+      ],
+      "attributionReason": "虚构样例中的本人随记。"
+    }
   ]
 }

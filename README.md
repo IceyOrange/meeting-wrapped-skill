@@ -51,6 +51,10 @@ Python 3.9+；默认内嵌裁剪字体需要 fonttools。没有该包时可用 `
 
 随包的 assets/canon.mp3 是帕赫贝尔《D 大调卡农》的自编钢琴节选，约 80 秒，以 FluidSynth 和 TimGM6mb 钢琴音色渲染。原曲已进入公有领域。网页内嵌单声道 MP3，约增加 525 KiB，无外部请求。页首音符可暂停和继续。浏览器可能要求首次点按后才能出声。运行 `python skills/meeting-wrapped/scripts/check_music.py /tmp/moonix-demo.html` 检查播放。
 
+## 找回容易漏掉的原话
+
+按[原文与记忆复查](skills/meeting-wrapped/references/context-review.md)逐条检查记录详情中的 memories，用来源片段回看上下文，并复查没有记忆标记的记录。01 可额外展示最长 100 字的完整本人表达。05 只使用适合分享的短句。检索索引仅用于私有工作区。
+
 ## 身份与人格
 
 当前 speaker 为手动整理，优先用明确映射、姓名和 person_id；不可靠声纹false不是本人沉默。无标记时先找身份锚点，再尝试跨对话文本归属，不能仅凭相同话题或口头禅认人。
