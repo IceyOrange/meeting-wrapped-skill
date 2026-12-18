@@ -14,6 +14,8 @@ def main():
             q=b.new_page(viewport={'width':w,'height':900})
             q.set_default_timeout(4000)
             q.set_content(html)
+            assert q.locator('svg.axis-letter stop:first-child').evaluate_all(
+                "els=>els.map(e=>e.getAttribute('offset'))")==['30%','82%','57%','30%']
             q.locator('.persona-facets summary').click()
             angles=q.locator('.angle-list strong')
             old=angles.all_text_contents()

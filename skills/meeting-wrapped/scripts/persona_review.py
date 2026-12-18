@@ -16,6 +16,7 @@ def direction(rows):
 def review(axis):
     key = axis['key']
     meetings = {}
+    excerpts = {}
     for e in axis['evidence']:
         if e['kind'] in ('teamContext', 'organizationBehavior'):
             continue
@@ -25,6 +26,10 @@ def review(axis):
         if r['roleBound']:
             continue
         source = e['sourceIds'][0]
+        excerpt=''.join(e.get('excerpt','').split())
+        if excerpt and excerpt in excerpts and excerpts[excerpt]!=source:
+            continue
+        if excerpt:excerpts[excerpt]=source
         context = (date.fromisoformat(r['date']), r['scene'])
         prior, direct, inferred = meetings.setdefault(source, (context, set(), set()))
         if prior != context:
@@ -64,10 +69,14 @@ def review(axis):
 
 def calibrated(persona):
     axes = persona.get('axes', [])
-    if not any('choice' in e for a in axes for e in a['evidence']):
+    if not axes:
         return persona
     result = []
     for axis in axes:
+        # Older reports supplied a self-assessed level, without coded choices.
+        if not any('choice' in e for e in axis['evidence']):
+            result.append(dict(axis,support=1))
+            continue
         letter, level = review(axis)
         if axis['letter'] != letter:
             raise ValueError(f"{axis['key']}: evidence favors {letter}; revisit copy and counterexamples")

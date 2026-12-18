@@ -1,0 +1,40 @@
+"""Check painted pixels, including the all-high case. Needs Pillow and Playwright."""
+import io
+import json
+import shutil
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+from build_report import ROOT, build
+
+
+def main():
+    html=build(json.loads((ROOT/'examples/interactive.json').read_text()))
+    with sync_playwright() as p:
+        browser=p.chromium.launch(executable_path=shutil.which('chromium'))
+        for width in (375,1440):
+            page=browser.new_page(viewport={'width':width,'height':900},device_scale_factor=2)
+            page.set_content(html)
+            page.evaluate('document.fonts.ready')
+            # Keep identical glyphs, stroke, and background while varying the level.
+            for letters in ['ESTJ','INFP']:
+                counts=[]
+                for level in [30,57,82,100]:
+                    page.evaluate("""([letters,n])=>document.querySelectorAll('svg.axis-letter').forEach((svg,i)=>{
+                      svg.querySelector('text').textContent=letters[i];
+                      svg.querySelectorAll('stop').forEach(s=>s.setAttribute('offset',n+'%'));
+                    })""",[letters,level])
+                    pixels=[]
+                    for glyph in page.locator('svg.axis-letter').all():
+                        image=Image.open(io.BytesIO(glyph.screenshot())).convert('L')
+                        pixels.append(sum(image.histogram()[:170]))
+                    counts.append(pixels)
+                for letter,series in zip(letters,zip(*counts)):
+                    assert all(a<b for a,b in zip(series,series[1:])),(width,letter,series)
+            page.close()
+        browser.close()
+    print('All eight glyphs retain visible headroom at high confidence on mobile and desktop.')
+
+
+if __name__=='__main__':main()

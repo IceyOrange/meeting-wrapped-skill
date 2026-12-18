@@ -10,6 +10,7 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('--update-reference',action='store_true',help='Replace screenshots using ONLY bundled fictional demo data');args=ap.parse_args()
     data=json.loads((ROOT/'examples/demo.json').read_text(encoding='utf-8'));assert data['meta']['demo'] is True
     html=build(data)
+    axes=json.loads(html.split('<script id="report-data" type="application/json">')[1].split("</script>")[0])["persona"]["axes"]
     with tempfile.TemporaryDirectory() as td,sync_playwright() as p:
         exe=shutil.which('chromium');options={'headless':True,'args':['--no-sandbox']}
         if exe:options['executable_path']=exe
@@ -21,9 +22,10 @@ def main():
             assert q.locator('#report-content>section').count()==6
             glyphs=q.locator("svg.axis-letter")
             assert glyphs.count()==4
-            for index,axis in enumerate(data["persona"]["axes"]):
+            for index,axis in enumerate(axes):
                 g=glyphs.nth(index)
-                assert g.is_visible() and g.locator("stop").first.get_attribute("offset")==["","34%","67%","100%"][axis["support"]]
+                assert g.is_visible() and g.locator("stop").first.get_attribute("offset")==["","30%","57%","82%"][axis["support"]]
+                assert g.locator("linearGradient").get_attribute("gradientUnits")=="userSpaceOnUse"
                 assert "url(" in g.locator("text").evaluate("el=>getComputedStyle(el).fill")
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
             assert q.locator('.stat .value,.extreme .value').evaluate_all('(es)=>es.every(e=>e.scrollWidth<=e.clientWidth+1)'),w

@@ -76,26 +76,27 @@ if(intro)paragraph(lead,intro,'persona-line',{note:[d.persona.tagline&&d.persona
 respond(lead,notes.personality);
 if(d.persona.fallbackReason)paragraph(lead,d.persona.fallbackReason,'persona-reason');persona.append(lead);
 const palettes={EI:['#f5e8d4','#8b5928','内省与交流'],SN:['#eee3f4','#745489','联想与系统'],TF:['#e3eee5','#3f6b56','依据与逻辑'],JP:['#e2edf4','#3e6683','探索与章法']};
+const fillLevels=[0,30,57,82];
 function axisGlyph(axis,ink){
  const svg=(tag,attrs)=>{
   const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
   for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
   return el;
  };
- const id='confidence-'+axis.key,level=[0,34,67,100][axis.support]+'%';
+ const id='confidence-'+axis.key,level=fillLevels[axis.support]+'%';
  const glyph=svg('svg',{class:'axis-letter',viewBox:'0 0 64 64','data-level':axis.support});
- const gradient=svg('linearGradient',{id,x1:0,x2:0,y1:1,y2:0});
+ const gradient=svg('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:52,y2:15});
  for(const opacity of [1,.09])gradient.append(svg('stop',{offset:level,'stop-color':ink,'stop-opacity':opacity}));
- const text=svg('text',{x:32,y:52,'text-anchor':'middle',fill:'url(#'+id+') '+ink,stroke:ink,'stroke-width':1});
+ const text=svg('text',{x:32,y:52,'text-anchor':'middle',fill:'url(#'+id+') none',stroke:ink,'stroke-width':1});
  text.textContent=axis.letter;
  glyph.append(gradient,text);
  return glyph;
 }
 if(A(d.persona.axes).length){const side=E('div'),tabs=E('div','axis-tabs'),panels=[],buttons=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看四维依据');d.persona.axes.forEach((axis,i)=>{const panel=E('article','axis-panel');panel.id='axis-'+axis.key;append(panel,E('h4','',axis.title));paragraph(panel,axis.description,'axis-description',axis);const button=tabButton('', 'axis-tab-'+axis.key,panel);button.className='axis-tab';const colors=palettes[axis.key];button.style.setProperty('--letter-ink',colors[1]);const glyph=axisGlyph(axis,colors[1]);glyph.setAttribute('aria-hidden','true');append(button,glyph,E('small','',colors[2]));button.setAttribute('aria-label',axis.key+'：'+axis.letter+'，判断把握'+['','低','中','高'][axis.support]+'，查看依据');tabs.append(button);buttons.push(button);panels.push(panel)});const legend=E('div','confidence','判断把握');
 for(const [i,label] of ['低','中','高'].entries()){
- const sample=E('span');sample.style.setProperty('--level',(i+1)*33.34+'%');legend.append(sample,document.createTextNode(label))
+ const sample=E('span');sample.style.setProperty('--level',fillLevels[i+1]+'%');legend.append(sample,document.createTextNode(label))
 }
-info(legend,{note:'字母填得越满，判断越有把握。三档表示依据的充分程度。'});
+info(legend,{note:'填色越高，支持这个判断的个人记录越充分。最高档也保留空白，三档不代表测评概率。'});
 side.append(legend,tabs,...panels);persona.append(side);const select=bindTabs(tabs,buttons,panels,index=>{const c=palettes[d.persona.axes[index].key];pc.style.setProperty('--chapter-bg',c[0]);pc.style.setProperty('--chapter-ink',c[1]);persona.style.setProperty('--axis-ink',c[1])});const n=d.persona.axes.findIndex(x=>x.key==='SN');if(n>=0)select(n)}pc.append(persona);
 const facets=A(d.persona.facets);
 if(facets.length){

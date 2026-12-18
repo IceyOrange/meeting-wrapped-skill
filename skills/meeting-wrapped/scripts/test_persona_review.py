@@ -32,3 +32,10 @@ class TestReview(unittest.TestCase):
             result=calibrated(dict(axes=[a]))['axes'][0]
             self.assertEqual(result['support'],1)
             self.assertNotIn('choice',result['evidence'][0])
+
+    def test_uncoded_highs_and_duplicates(self):
+        axes=[dict(key=k,letter=k[0],support=3,evidence=[dict(kind='selfExpression')])
+              for k in ('EI','SN','TF','JP')]
+        self.assertEqual([a['support'] for a in calibrated(dict(axes=axes))['axes']],[1]*4)
+        repeated=[dict(event(i,scene='讨论' if i<3 else '复盘'),excerpt='同一句话') for i in (1,2,3)]
+        self.assertEqual(review(dict(key='EI',evidence=repeated)),('E',1))

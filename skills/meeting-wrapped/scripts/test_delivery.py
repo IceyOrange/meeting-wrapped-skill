@@ -29,3 +29,13 @@ class Delivery(unittest.TestCase):
         fs=self.data['persona']['facets']
         fs.append(fs[0])
         with self.assertRaisesRegex(ValueError,'Repeated scene'):build(self.data,todo_pages=self.page)
+
+    def test_editorial_review(self):
+        from verify_delivery import check_writing
+        check_writing(self.data)
+        self.data['meta']['demo']=False
+        with self.assertRaisesRegex(ValueError,'示例段落'):check_writing(self.data)
+        self.data['closing']['message']='新年快乐。'
+        with self.assertRaisesRegex(ValueError,'5 段'):check_writing(self.data)
+        self.data['closing']['message']='祝你开心。\n\n祝你开心。\n\n新年快乐。'
+        with self.assertRaisesRegex(ValueError,'重复段落'):check_writing(self.data)

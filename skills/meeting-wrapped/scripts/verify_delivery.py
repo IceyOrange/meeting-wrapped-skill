@@ -1,8 +1,32 @@
 """Check the actual file being handed off, without executing untrusted HTML."""
 import argparse
 import json
+import re
 from pathlib import Path
 from build_report import build
+
+
+def check_writing(data):
+    closing=data.get('closing',{})
+    fields=[closing.get(key,'').strip() for key in ('response','messageIntro','message')]
+    if not all(fields):
+        raise ValueError('06 缺少回忆、个人回应或新年祝愿，请按 writing-prompt.md 补写')
+    paragraphs=[p.strip() for field in fields for p in re.split(r'\n\s*\n',field) if p.strip()]
+    keys=[re.sub(r'[^\w]','',p) for p in paragraphs]
+    if len(set(keys))!=len(keys):
+        raise ValueError('06 有重复段落，请让后段接住前段的新信息')
+    if len(closing.get('sourceIds',[]))>=2 and len(paragraphs)<5:
+        raise ValueError('06 有多条素材，请写出 5 段以上的连贯来信，用空行分段')
+    if data['meta'].get('demo'):
+        return
+    for axis in data.get('persona',{}).get('axes',[]):
+        for evidence in axis['evidence']:
+            if evidence['kind'] not in ('teamContext','organizationBehavior') and not evidence.get('choice'):
+                raise ValueError(axis['key']+' 缺少逐条 choice，请依据本人表达复核')
+    for example in ('demo','interactive'):
+        sample=json.loads((Path(__file__).resolve().parents[1]/'examples'/(example+'.json')).read_text(encoding='utf-8'))
+        if any(len(key)>=18 and key in re.sub(r'[^\w]','',str(sample['closing'])) for key in keys):
+            raise ValueError('06 沿用了示例段落，请根据本人材料重写')
 
 
 def main():
@@ -12,6 +36,8 @@ def main():
     parser.add_argument('--todos',type=Path)
     args=parser.parse_args()
     data=json.loads(args.data.read_text(encoding='utf-8'))
+    try:check_writing(data)
+    except ValueError as exc:raise SystemExit(str(exc))
     pages=json.loads(args.todos.read_text(encoding='utf-8')) if args.todos else None
     if pages is None and not data['meta'].get('demo') and any(
             '待办' in m['label'] or m['label'] in ('行动项','完成数','标记完成','已完成') for m in data['metrics']):
