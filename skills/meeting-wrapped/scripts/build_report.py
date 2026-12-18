@@ -245,7 +245,8 @@ def reading_summary(data):
     lines.extend([overview['headline'],overview['description'],'01 我的会议人格',
                   (persona.get('code','')+' '+persona['name']).strip(),persona['tagline']])
     if persona.get('fallbackReason'):
-        lines.extend([persona['summary'],'未显示完整 MeetingBTI。'+persona['fallbackReason']])
+        slots='  ·  '.join(persona.get('known',{}).get(key,'/'.join(key)) for key in ('EI','SN','TF','JP'))
+        lines.extend(['MeetingBTI  '+slots,persona['summary'],persona['fallbackReason'],'请在浏览器打开，补充未确定的偏好。'])
     lines.append('02 我的节奏')
     lines.extend(m['label']+'  '+str(m['value'])+m.get('unit','') for m in data['metrics'])
     if data.get('topicSummary'):
@@ -255,10 +256,16 @@ def reading_summary(data):
         lines.append(topic['title'])
         for v in topic['steps']:
             lines.append(' · '.join(filter(None,[v['label'],v['text'],v.get('task')])))
-    lines.extend(['04 我的非主流',data['inspiration']['title'],'05 分享给我的好朋友'])
+    lines.extend(['04 我的非主流',data['inspiration']['title'],data['inspiration']['description']])
+    for entry in data['inspiration']['items']:
+        lines.extend([entry['title'],entry['description']])
+    lines.append('05 分享给我的好朋友')
     lines.extend(q['text'] for q in data.get('myQuotes',[])[:1])
     lines.extend(['用浏览器打开，可查看完整回顾和分享卡片。','06 to be continue',
-                  data.get('closing',{}).get('message','愿你一直保有好奇心。')])
+                  '亲爱的你，'])
+    closing=data.get('closing',{})
+    lines.extend(closing[k] for k in ('response','messageIntro') if closing.get(k))
+    lines.extend([closing.get('message','愿你一直保有好奇心。'),'一直听你说的 Moonix'])
     return '<article class="reading-summary">'+''.join('<p>'+escape(line)+'</p>' for line in lines)+'</article>'
 
 def build(data,full_fonts=False,logo=None,system_fonts=False):

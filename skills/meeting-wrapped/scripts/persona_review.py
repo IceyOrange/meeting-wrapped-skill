@@ -117,4 +117,4 @@ def prepare(persona):
     return dict(name='会议中的你',tagline='先看看有记录支持的习惯。' if kept else '从聊过的话题，回看你的会议。',
                 summary=' · '.join(a['letter']+' '+a['title'] for a in kept),
                 sourceIds=list(dict.fromkeys(i for a in kept for e in a['evidence'] for i in e['sourceIds'])),
-                fallbackReason=reason,facets=persona.get('facets',[]))
+                known={a['key']:a['letter'] for a in kept},fallbackReason=reason,facets=persona.get('facets',[]))

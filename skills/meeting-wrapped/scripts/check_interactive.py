@@ -24,10 +24,12 @@ def main():
             q.locator('[aria-label=下一句原话]').click()
             assert q.locator('.voice-line').inner_text().startswith(data['myQuotes'][1]['text'])
             q.locator('[aria-label=上一句原话]').click()
-            assert q.locator('.heat-calendar').count()==4
-            if w<600:q.locator('.heat-picker button').nth(1).click()
-            q.locator('.heat-calendar').nth(1).locator('button').nth(2).click()
-            assert '4 次开场' in q.locator('.heat-detail').nth(1).inner_text()
+            assert q.locator(".heat-labels span").all_text_contents()==["5月","6月","7月","8月"]
+            assert q.locator(".heat-strip button").count()==103
+            q.locator(".heat-strip [data-date='2026-06-09']").click()
+            assert "4 次开场" in q.locator(".heat-key").inner_text()
+            assert q.locator(".personal-letter p").count()>=5
+            assert q.locator(".egg-item").count()==2
             assert q.locator('.topic-turns li').count()==4
             assert q.locator("#rhythm + #themes").count()==1
             assert not q.locator("#milestones,#echoes").count()

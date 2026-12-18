@@ -81,3 +81,7 @@ python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
 新报告先按[本人证据与场景复核](skills/meeting-wrapped/references/speaker-and-personality.md)给每条个人表达标注 choice。构建器对照本人归属、会议场景和日期复核四维，自动调整填色。没有 choice 的旧报告保持原样。再从[16 型的 32 套文案](skills/meeting-wrapped/references/persona-copy.md)中选写贴合本人经历的一套。两种以上场景可用时可展开「换个场景看你」。这是会议行为解读，尚未通过独立人格测评验证。
 
 [互动样例](skills/meeting-wrapped/examples/interactive.json) 展示本人原话、不同场景、话题变化和回忆小题。使用构建示例时将 demo.json 换为 interactive.json。运行 scripts/check_interactive.py 检查交互。新报告缺少完整四维时，页面和静态摘要都保留原因。
+
+### 会议人格补全
+
+已有完整记录时直接展示四字母。缺少依据的维度逐个补充情境选择，已有证据保留。完成后更新分享卡，无需联网，刷新会重置选择。运行 `python skills/meeting-wrapped/scripts/check_completion.py` 检查全部 16 种结果及部分维度已知时的组合。
