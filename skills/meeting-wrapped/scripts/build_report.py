@@ -356,16 +356,72 @@ def reading_summary(data):
                   '亲爱的你，'])
     lines.extend(b['text'] for b in data['letterBlocks'])
     lines.append('一直听你说的 Moonix')
-    return '<article class="reading-summary">'+''.join('<p>'+escape(line)+'</p>' for line in lines)+'</article>'
+    # Preserve confidence information in viewers that disable JavaScript.
+    summary=[]
+    for line in lines:
+        summary.append('<p>'+escape(line)+'</p>')
+        for axis in persona['axes']:
+            if line.startswith(axis['letter']+'  判断把握 '):
+                value=axis['score']['fillPercent']
+                letter=escape(axis['letter'])
+                summary.append(f'<meter style="width:100%" min="0" max="100" value="{value}" aria-label="{letter} {value}%">{value}%</meter>')
+    return '<article class="reading-summary">'+''.join(summary)+'</article>'
+
+TASK_NAMES = {
+    '我的待办': ('我的待办','待办','待办数','行动项','待办数量','待办事项','待办总数','个人待办','代办','代办数','行动项数'),
+    '标记完成': ('标记完成','已完成','完成数','已完成数','已完成待办','标记完成数'),
+}
+
+def task_name(metric):
+    name = metric['label'].strip()
+    return next((k for k,names in TASK_NAMES.items() if name in names), None)
+
+
+def normalize_counts(data):
+    metrics,seen=[],{}
+    for m in data['metrics']:
+        key=task_name(m)
+        if not key:
+            metrics.append(m)
+            continue
+        value=str(m['value']).strip()
+        if not re.fullmatch('[0-9]+',value):
+            raise ValueError('Invalid task count')
+        if key in seen:
+            if seen[key]!=int(value):
+                raise ValueError('Conflicting task counts. Refetch full pages with --todos')
+            continue
+        seen[key]=int(value)
+        metrics.append(dict(m,label=key,value=str(int(value))))
+    if seen.get('我的待办')==0:
+        raise ValueError('Unverified zero todos. Provide --todos or omit both task metrics.')
+    if '标记完成' in seen and '我的待办' not in seen:
+        raise ValueError('Completion count needs task total')
+    return dict(data,metrics=metrics)
+
 
 def with_todos(data,pages):
     """Consume private unfiltered Moonix results. Never embed rows in HTML."""
+    def unpack(page):
+        while isinstance(page,dict) and 'action_items' not in page:
+            if page.get('isError'):
+                raise ValueError('Moonix task query failed')
+            if 'structuredContent' in page:page=page['structuredContent']
+            elif 'data' in page:page=page['data']
+            elif 'pages' in page:page=page['pages']
+            else:break
+        return page
+    pages=unpack(pages)
     if isinstance(pages,dict):pages=[pages]
+    if isinstance(pages,list):
+        pages=[unpack(p) for p in pages]
     if not isinstance(pages,list) or not pages:raise ValueError('Missing todo pages')
     seen={}
     for index,page in enumerate(pages):
         if not isinstance(page,dict) or not isinstance(page.get('action_items'),list):
             raise ValueError('Expected Moonix action_items')
+        if page.get('isError') or page.get('completed') is not None:
+            raise ValueError('Expected successful unfiltered task pages')
         if page.get('has_more') is not (index<len(pages)-1):
             raise ValueError('Incomplete todo pagination')
         for row in page['action_items']:
@@ -378,7 +434,9 @@ def with_todos(data,pages):
             seen[key]=row['completed']
     if any(type(p.get('total_count')) is not int or p['total_count']!=len(seen) for p in pages):
         raise ValueError('Todo total_count mismatch. Refetch all pages without completed filter')
-    metrics=[m for m in data['metrics'] if m['label'] not in ('我的待办','待办','待办数','行动项','待办数量','标记完成','已完成','完成数')]
+    if not seen and any(task_name(m) and re.search('[1-9]',str(m['value'])) for m in data['metrics']):
+        raise ValueError('Empty todo pages contradict positive counts. Refetch unfiltered pages')
+    metrics=[m for m in data['metrics'] if not task_name(m)]
     metrics.extend([dict(label='我的待办',value=str(len(seen)),caption='已采纳的个人待办，含已完成项。'),
                     dict(label='标记完成',value=str(sum(seen.values())),caption='按待办勾选状态统计。')])
     return dict(data,metrics=metrics)
@@ -387,8 +445,8 @@ def with_todos(data,pages):
 def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
     if todo_pages is not None:
         data=with_todos(data,todo_pages)
-    elif any(m['label'] in ('我的待办','待办','待办数','行动项','待办数量') and re.fullmatch('0+',str(m['value'])) for m in data['metrics']):
-        raise ValueError('Unverified zero todos. Provide --todos with complete unfiltered pages or omit both task metrics.')
+    else:
+        data=normalize_counts(data)
     logo_data=''
     if logo is None and (ROOT/'assets/brand/moonix.svg').exists():logo=ROOT/'assets/brand/moonix.svg'
     if logo:

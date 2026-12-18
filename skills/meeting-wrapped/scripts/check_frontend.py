@@ -24,9 +24,9 @@ def main():
             assert glyphs.count()==4
             for index,axis in enumerate(axes):
                 g=glyphs.nth(index)
-                assert g.is_visible() and g.locator("stop").first.get_attribute("offset")==(str(axis["score"]["fillPercent"]).removesuffix(".0")+"%" if axis.get("score") else "0%")
-                assert g.locator("linearGradient").get_attribute("gradientUnits")=="userSpaceOnUse"
-                assert "url(" in g.locator("text").evaluate("el=>getComputedStyle(el).fill")
+                assert g.is_visible() and g.get_attribute("data-fill")==(str(axis["score"]["fillPercent"]).removesuffix(".0")+"%" if axis.get("score") else "0%")
+                assert g.locator("path").count()==2
+                assert abs(float(g.locator("svg").get_attribute("y"))-(52-.4*axis["score"]["fillPercent"]))<1e-6
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
             assert q.locator('.stat .value,.extreme .value').evaluate_all('(es)=>es.every(e=>e.scrollWidth<=e.clientWidth+1)'),w
             assert q.locator('.share-code').first.inner_text()==data['persona']['code']

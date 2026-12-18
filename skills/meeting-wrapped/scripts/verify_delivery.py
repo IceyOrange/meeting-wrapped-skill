@@ -3,7 +3,7 @@ import argparse
 import json
 import re
 from pathlib import Path
-from build_report import build, letter_paragraphs
+from build_report import build, letter_paragraphs, task_name
 
 
 def check_writing(data):
@@ -40,7 +40,7 @@ def main():
     except ValueError as exc:raise SystemExit(str(exc))
     pages=json.loads(args.todos.read_text(encoding='utf-8')) if args.todos else None
     if pages is None and not data['meta'].get('demo') and any(
-            '待办' in m['label'] or m['label'] in ('行动项','完成数','标记完成','已完成') for m in data['metrics']):
+            task_name(m) for m in data['metrics']):
         raise SystemExit('Provide --todos for personal task counts or omit unverified metrics.')
     notes=data.get('reflections',{})
     invites=notes.get('invites',[])

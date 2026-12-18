@@ -16,6 +16,7 @@ with sync_playwright() as p:
     offline = browser.new_page(java_script_enabled=False, offline=True)
     offline.set_content(html)
     assert data['persona']['name'] in offline.locator('.reading-summary').inner_text()
+    assert offline.locator(".reading-summary meter").count()==4
     for width in [320, 390, 768, 1280]:
         page = browser.new_page(viewport=dict(width=width, height=820), offline=True, reduced_motion='reduce')
         page.set_content(html)

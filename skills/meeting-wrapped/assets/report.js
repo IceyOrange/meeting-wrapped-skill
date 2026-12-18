@@ -91,13 +91,24 @@ function axisGlyph(axis,ink){
   return el;
  };
  const height=axis.score.fillPercent;
- const id='confidence-'+axis.key,level=height+'%';
- const glyph=svg('svg',{class:'axis-letter',viewBox:'0 0 64 64','data-fill':level});
- const gradient=svg('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:52,y2:15});
- for(const opacity of [1,.09])gradient.append(svg('stop',{offset:level,'stop-color':ink,'stop-opacity':opacity}));
- const text=svg('text',{x:32,y:52,'text-anchor':'middle',fill:'url(#'+id+') none',stroke:ink,'stroke-width':1});
- text.textContent=axis.letter;
- glyph.append(gradient,text);
+ // Self-contained shapes share the same top and baseline, even in embedded viewers.
+ const paths={
+  E:'M17 12H48V20H26V28H46V36H26V44H48V52H17Z',
+  I:'M27 12H37V52H27Z',
+  S:'M48 24H39C38 17 26 17 26 23C26 29 49 26 49 40C49 56 16 56 15 39H24C25 47 39 46 39 41C39 35 16 38 16 24C16 8 47 8 48 24Z',
+  N:'M15 52V12H24L40 37V12H49V52H40L24 27V52Z',
+  T:'M14 12H50V20H37V52H27V20H14Z',
+  F:'M18 12H48V20H27V29H45V37H27V52H18Z',
+  J:'M37 12H47V38C47 57 16 57 16 38V35H25V38C25 46 37 46 37 38Z',
+  P:'M17 12H35C55 12 55 39 35 39H26V52H17ZM26 20V31H34C42 31 42 20 34 20Z'
+ };
+ const glyph=svg('svg',{class:'axis-letter',viewBox:'0 0 64 64','data-fill':height+'%'});
+ const title=svg('title',{});title.textContent=axis.letter;
+ const shape={d:paths[axis.letter],fill:ink,'fill-rule':'evenodd'};
+ const top=52-40*height/100;
+ const liquid=svg('svg',{y:top,width:64,height:64-top,overflow:'hidden'});
+ liquid.append(svg('path',{...shape,transform:'translate(0 '+(-top)+')'}));
+ glyph.append(title,svg('path',{...shape,'fill-opacity':.09,stroke:ink,'stroke-width':1}),liquid);
  return glyph;
 }
 {const side=E('div'),tabs=E('div','axis-tabs'),panels=[],buttons=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看四维依据');d.persona.axes.forEach((axis,i)=>{const panel=E('article','axis-panel');panel.id='axis-'+axis.key;append(panel,E('h4','',axis.title));paragraph(panel,axis.description,'axis-description',axis);const button=tabButton('', 'axis-tab-'+axis.key,panel);button.className='axis-tab';const colors=palettes[axis.key];button.style.setProperty('--letter-ink',colors[1]);const glyph=axisGlyph(axis,colors[1]);glyph.setAttribute('aria-hidden','true');append(button,glyph,E('span','axis-percent',percent(axis)),E('small','',colors[2]));button.setAttribute('aria-label',axis.key+'：'+axis.letter+'，判断把握'+percent(axis)+'，查看依据');tabs.append(button);buttons.push(button);panels.push(panel)});const legend=E('div','confidence','判断把握');
@@ -337,7 +348,7 @@ function duoStats(person){
 function duoPoster(person,index,compact,theme){
  const cv=E('canvas'),c=cv.getContext('2d'),W=compact?420:760;
  const [,paper,cream,accent,ink]=duoThemes[theme];
- const pad=compact?22:36,bodySize=compact?18:19,copyWidth=compact?376:425;
+ const pad=compact?22:36,bodySize=compact?21:25,copyWidth=W-pad*2;
  function font(size,face='sans'){c.font=size+'px "Wrapped '+face+'",sans-serif'}
  font(bodySize);
  const lines=[];let line='';
@@ -359,10 +370,10 @@ function duoPoster(person,index,compact,theme){
    lines.push(row);
   }
  }
- const stats=duoStats(person);
- const base=compact?267:302,step=compact?28:31;
+ const summary=person.stats?.seconds ? '彼此接话 '+person.stats.replies.toLocaleString('zh-CN')+' 次' : person.count;
+ const base=compact?218:236,step=compact?33:39;
  const metrics=base+(lines.length-1)*step+40;
- const H=metrics+24*(stats.length-1)+64;
+ const H=metrics+39;
  cv.width=W*3;cv.height=H*3;c.scale(3,3);
  function label(t,x,y,size,width,color=cream,face='sans'){
   font(size,face);
@@ -450,7 +461,7 @@ function duoPoster(person,index,compact,theme){
   if(theme===2)return tide(time,wind,lift,bend);
   c.fillStyle=ink;
   const angle=.54+.32*turn+.12*sin(time*.61),ca=cos(angle),sa=sin(angle);
-  const mid=compact?155:186;
+  const mid=compact?157:145;
   for(const [x,y,z,t,s,spread,size] of points){
    const clock=time*(.66+.19*spread+.13*cos(s));
    const drift=spread*(3+7*(spread-1));
@@ -466,7 +477,7 @@ function duoPoster(person,index,compact,theme){
    }
    const safe=Math.max(0,Math.min(1,(py-(compact?130:160))/34,(base-18-py)/34));
    const mask=Math.min(1,Math.max(0,(px/W-.59)*7))*Math.min(1,Math.max(0,((compact?base:metrics)-52-py)/40));
-   c.globalAlpha=(.61+.25*sin(t*3+clock*.55+pulse)+.14*cos(s))*Math.max(safe,mask,.035)/spread;
+   c.globalAlpha=(.61+.25*sin(t*3+clock*.55+pulse)+.14*cos(s))*Math.max(safe,mask*Math.max(0,Math.min(1,(base-py-16)/36)),.025)/spread;
    const d=size*(compact ? .78 : 1);
    c.fillRect(px,py,d,d);
 
@@ -476,11 +487,10 @@ function duoPoster(person,index,compact,theme){
  }
  const width=compact?244:437;
  label('我  ×  '+person.alias,pad,compact?34:49,compact?17:20,width,theme===2?cream:accent);
- label(person.duo||'聊到一起的人',pad,compact?86:117,compact?36:54,width,cream,'sans');
- label(person.topic?'常聊  /  '+person.topic:'',pad,compact?121:149,compact?15:16,width,theme===2?cream:accent);
+ label(person.duo||'聊到一起的人',pad,compact?83:107,compact?38:56,width,cream,'sans');
+ label(person.topic?'常聊  /  '+person.topic:'',pad,compact?117:145,compact?16:18,width,theme===2?cream:accent);
  lines.forEach((t,i)=>label(t,pad,base+i*step,bodySize,copyWidth,cream));
- stats.forEach((row,i)=>label(row,pad,metrics+i*24,i===2?17:15,W-2*pad,theme===2?cream:accent));
- label((d.meta.cutoff.match(/\d{4}/)?.[0]||'')+'  ·  数据来源于 Moonix',pad,H-21,compact?13:14,W-145,theme===2?cream:accent);
+ label(summary+'   ·   数据来源于 Moonix',pad,H-23,compact?15:16,W-145,theme===2?cream:accent);
  const logo=document.querySelector('.brand-logo');
  if(logo?.naturalWidth){c.save();c.drawImage(logo,W-pad-78,H-41,78,78*logo.naturalHeight/logo.naturalWidth);c.restore()}
  const type=E('canvas');type.width=cv.width;type.height=cv.height;
@@ -546,7 +556,8 @@ if(d.partners?.length){
   last=key;
   buttons.forEach((button,n)=>button.setAttribute('aria-pressed',String(n===theme)));
   card.style.background=duoThemes[theme][1];card.style.color=duoThemes[theme][2];
-  title.textContent=p.title;info(title,p);
+  title.textContent=p.title;
+  info(title,{...p,note:duoStats(p).join('\n')+(p.stats?.seconds?'\n只统计彼此直接接话的片段，重叠时间只算一次。':'')});
   shareIcon(share,'分享和'+p.alias+'的故事');
   preview.alt=['我和'+p.alias,p.duo,p.topic,p.dialogue?.map(r=>r.name+" "+r.text).join(" / ")||p.memory,...duoStats(p)].filter(Boolean).join(' · ');
   art?.cv.remove();art=null;elapsed=0;

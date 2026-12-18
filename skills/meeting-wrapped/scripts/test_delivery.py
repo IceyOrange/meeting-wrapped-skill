@@ -16,8 +16,25 @@ class Delivery(unittest.TestCase):
             with self.assertRaises(ValueError):with_todos(self.data,page)
 
     def test_verified_zero(self):
+        self.data['metrics'][3]['value']='0'
         data=with_todos(self.data,dict(self.page,action_items=[],total_count=0))
         self.assertEqual([m['value'] for m in data['metrics'][-2:]],['0','0'])
+
+    def test_aliases_and_conflicts(self):
+        self.data['metrics'][2].update(label=' 代办数 ',value='0')
+        self.data['metrics'][3].update(label='已完成数',value='1')
+        with self.assertRaisesRegex(ValueError,'contradict'):
+            with_todos(self.data,dict(self.page,action_items=[],total_count=0))
+        for wrapper in ('data','structuredContent','pages'):
+            result=with_todos(self.data,{wrapper:self.page})
+            self.assertEqual([(m['label'],m['value']) for m in result['metrics'][2:]],
+                             [('我的待办','1'),('标记完成','1')])
+
+    def test_query_errors_and_filters(self):
+        for bad in (dict(self.page,isError=True),dict(self.page,completed=False)):
+            with self.assertRaises(ValueError):with_todos(self.data,bad)
+        wrapped={'structuredContent':{'data':{'pages':[self.page]}}}
+        self.assertEqual(with_todos(self.data,wrapped)['metrics'][-2]['value'],'1')
 
     def test_overlap(self):
         pages=[dict(self.page,has_more=True,total_count=2),

@@ -22,10 +22,14 @@ def main():
             for letters in ['ESTJ','INFP']:
                 counts=[]
                 for level in [30,57,82,100]:
-                    page.evaluate("""([letters,n])=>document.querySelectorAll('svg.axis-letter').forEach((svg,i)=>{
-                      svg.querySelector('text').textContent=letters[i];
-                      svg.querySelectorAll('stop').forEach(s=>s.setAttribute('offset',n+'%'));
-                    })""",[letters,level])
+                    prefix,body=html.split('<script id="report-data" type="application/json">')
+                    raw,rest=body.split('</script>',1)
+                    data=json.loads(raw)
+                    for axis,letter in zip(data['persona']['axes'],letters):
+                        axis['letter']=letter
+                        axis['score']['fillPercent']=level
+                    page.set_content(prefix+'<script id="report-data" type="application/json">'+json.dumps(data)+'</script>'+rest)
+                    page.evaluate("document.fonts.ready")
                     pixels=[]
                     for glyph in page.locator('svg.axis-letter').all():
                         image=Image.open(io.BytesIO(glyph.screenshot())).convert('L')
@@ -38,14 +42,14 @@ def main():
                 sample=re.sub(r'"fillPercent":[0-9.]+','"fillPercent":80',html)
                 page.set_content(sample)
                 glyph=page.locator('.axis-letter').first
-                expected='77%' if not random_value else '83%'
+                expected='80%'
                 assert glyph.get_attribute('data-fill')==expected
                 page.locator('#axis-tab-TF').click()
                 assert glyph.get_attribute('data-fill')==expected
                 assert page.locator('.axis-percent').first.inner_text()=='80%'
             page.close()
         browser.close()
-    print('All eight glyphs retain visible headroom at high confidence on mobile and desktop.')
+    print('All eight glyphs show increasing fill at the specified levels on mobile and desktop.')
 
 
 if __name__=='__main__':main()
