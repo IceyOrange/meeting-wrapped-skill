@@ -13,7 +13,7 @@ def direction(rows):
     return (score > 0) - (score < 0)
 
 
-def review(axis):
+def review(axis, *, details=False):
     key = axis['key']
     meetings = {}
     excerpts = {}
@@ -57,6 +57,31 @@ def review(axis):
                   for s in counts if counts[s]==max(counts.values()))
     checks.extend(direction([x for x in rows if x[0] in group])
                   for group in (dates[:mid], dates[mid:]))
+    if details:
+        # Retain the same direction rule. Balance scenes before computing shares.
+        confirmed = bool(direction(direct))
+        basis = direct if confirmed else rows
+        scenes = defaultdict(list)
+        for _, scene, vote in basis:
+            scenes[scene].append(vote)
+        k = len(scenes)
+        margin = sum(Fraction(sum(v), len(v)) for v in scenes.values()) / k
+        # Kish effective size with weight 1 / (k * records in scene).
+        effective = k*k / sum(Fraction(1,len(v)) for v in scenes.values())
+        aligned = checks.count(sign)
+        stability = Fraction(len(checks)+aligned,2*len(checks))
+        reliability = Fraction(1,1 if confirmed else 2)
+        score = abs(margin) * effective/(effective+2) * stability * reliability
+        first = round(50*(1+margin),1)
+        return dict(version='scene-v1',letter=key[0 if sign>0 else 1],basis='direct' if confirmed else 'combined',
+                    records=len(basis),days=len(set(r[0] for r in basis)),
+                    scenes={name:{'records':len(v),'balance':sum(v)}
+                            for name,v in sorted(scenes.items())},
+                    shares={key[0]:float(first),key[1]:float(100-first)},
+                    effectiveRecords=round(float(effective),4),
+                    checks=dict(total=len(checks),aligned=aligned,reversed=checks.count(-sign)),
+                    fillPercent=min(99.9,float(round(100*score,1))))
+    # Legacy review() API only. The renderer uses details=True.
     supporting = [x for x in direct if x[2]==sign]
     level = 1
     if len(supporting)>=2 and direction(direct)==sign and -sign not in checks:
@@ -75,12 +100,13 @@ def calibrated(persona):
     for axis in axes:
         # Older reports supplied a self-assessed level, without coded choices.
         if not any('choice' in e for e in axis['evidence']):
-            result.append(dict(axis,support=1))
+            result.append(dict(axis,support=1,score=None))
             continue
-        letter, level = review(axis)
+        score = review(axis,details=True)
+        letter = score["letter"]
         if axis['letter'] != letter:
             raise ValueError(f"{axis['key']}: evidence favors {letter}; revisit copy and counterexamples")
-        result.append(dict(axis, support=level, evidence=[
+        result.append(dict(axis, support=1, score=score, evidence=[
             {k:v for k,v in e.items() if k!='choice'} for e in axis['evidence']]))
     return dict(persona, axes=result)
 
@@ -109,13 +135,12 @@ def prepare(persona):
             continue
         if any('choice' in e for e in a['evidence']):
             try:
-                letter, level = review(a)
+                letter = review(a,details=True)["letter"]
             except Unresolved as exc:
                 reasons.append('/'.join(key)+' '+str(exc))
                 continue
             if letter!=a['letter']:
                 raise ValueError(f'{key}: evidence favors {letter}; revisit copy and counterexamples')
-            a=dict(a,support=level)
         kept.append(a)
     if not reasons:
         out=dict(persona,axes=kept)

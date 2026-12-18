@@ -334,3 +334,4 @@ svg.axis-letter text{font:600 54px Arial,sans-serif}
 .save-preview{scroll-margin-block:90px}
 .save-preview img{user-select:auto;-webkit-user-select:auto;touch-action:auto}
 @media print{.save-preview,.report-save{display:none!important}}
+.axis-percent{display:block;font:600 13px/1.5 var(--sans);font-variant-numeric:tabular-nums;color:var(--letter-ink);margin:2px 0}

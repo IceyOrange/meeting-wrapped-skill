@@ -39,3 +39,20 @@ class TestReview(unittest.TestCase):
         self.assertEqual([a['support'] for a in calibrated(dict(axes=axes))['axes']],[1]*4)
         repeated=[dict(event(i,scene='讨论' if i<3 else '复盘'),excerpt='同一句话') for i in (1,2,3)]
         self.assertEqual(review(dict(key='EI',evidence=repeated)),('E',1))
+
+    def test_continuous_support(self):
+        def score(*e):
+            return review(dict(key='EI', evidence=e),details=True)
+        one=score(event(1))
+        self.assertEqual(one['shares'],{'E':100,'I':0})
+        self.assertEqual(one['fillPercent'],26.7)
+        self.assertEqual(one,score(*[event(1)]*5))
+        self.assertLess(score(event(1,kind='crossConversation'))['fillPercent'],one['fillPercent'])
+        rows=[event(1),event(2),event(3,'I'),event(4,scene='独处')]
+        mixed=score(*rows)
+        self.assertEqual(mixed['shares'],{'E':83.3,'I':16.7})
+        self.assertEqual(mixed,score(*reversed(rows)))
+        self.assertLess(mixed['fillPercent'],score(event(1),event(2),event(4,scene='独处'))['fillPercent'])
+        values=[score(*(event(j) for j in range(1,n+1)))['fillPercent'] for n in range(1,10)]
+        self.assertEqual(values, sorted(set(values)))
+        self.assertLess(max(values),100)

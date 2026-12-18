@@ -41,7 +41,7 @@ description: 基于单一用户的 Moonix 录音、摘要、原文、speaker 标
 
 没有 speaker 时，先找身份锚点，再结合具体经历和项目连续性、被称呼方式、提问路径、因果表达与修正习惯尝试跨对话归属。仅相同口头禅或职业话题不够，未知归属或冲突材料不冒充本人。
 
-新生成的四维报告必须按 [场景复核](references/speaker-and-personality.md#新报告必做的场景复核) 填写每条本人证据的 choice，并检索反例。构建会逐维复核方向和填色。旧版无 choice 的维度最多按低档显示。新报告须补充真实证据，不得给同一条话改日期、换场景凑档位。低中高填色为 30%、57%、82%，仅表示相对把握。判定后才用 [16 型文案库](references/persona-copy.md) 选写名称与短句。有不同场景的可靠素材时添加 persona.facets。
+新生成的四维报告必须按 [场景复核](references/speaker-and-personality.md#新报告必做的场景复核) 填写每条本人证据的 choice，并检索反例。构建会逐维复核方向和填色。不要填写 support 或自拟百分比。按 [逐维计分规则](references/speaker-and-personality.md#逐维百分比) 计算。构建时可加 `--scores scores.json` 导出不含原话的汇总。旧数据缺 choice 时不计算。判定后才用 [16 型文案库](references/persona-copy.md) 选写名称与短句。有不同场景的可靠素材时添加 persona.facets。
 
 逐维分析：E/I 看交流与独立思考的跨场景表达；S/N 看细节与关联/框架；T/F 看判断理由与人际取舍；J/P 看探索、收敛、计划和整理习惯。先考虑场景、角色和反例，不把发言少直接判 I、标记规整直接判 J，也不把完成待办数当人格分数。
 

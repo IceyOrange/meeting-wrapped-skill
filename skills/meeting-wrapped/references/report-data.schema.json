@@ -350,7 +350,6 @@
             "required": [
               "key",
               "letter",
-              "support",
               "title",
               "description",
               "evidence"

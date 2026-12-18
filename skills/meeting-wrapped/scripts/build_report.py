@@ -251,8 +251,9 @@ def reading_summary(data):
     if persona.get('fallbackReason'):
         lines.extend([persona['summary'],persona['fallbackReason']])
     for a in persona.get('axes',[]):
-        n=a['support']
-        lines.append(a['letter']+'  '+'●'*n+'○'*(3-n)+'  '+a['title'])
+        score=a.get('score')
+        label='判断把握 '+str(score['fillPercent'])+'%' if score else '未计算'
+        lines.append(a['letter']+'  '+label+'  '+a['title'])
     for f in persona.get('facets',[]):
         lines.append(f['label']+' · '+f['text'])
     lines.extend(['02 我的节奏',overview['caption']])
@@ -357,6 +358,8 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
     check_references(data);check_content_contract(data)
     data=dict(data,persona=calibrated(data["persona"]))
     persona=data['persona']
+    for axis in persona.get('axes',[]):
+        axis.pop('support',None)
     if persona.get('code'):
         code=persona['code']
         seen=set()
@@ -395,9 +398,17 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
     return html
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('data',type=Path);ap.add_argument('output',type=Path);ap.add_argument('--system-fonts',action='store_true',help='Lightweight offline mode with platform fonts');ap.add_argument('--logo',type=Path,help='Exact logo file; embedded without redrawing');ap.add_argument('--full-fonts',action='store_true',help='Skip optional fontTools subsetting');ap.add_argument('--todos',type=Path,help='Unfiltered moonix_list_my_todos response page or array of pages');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('data',type=Path);ap.add_argument('output',type=Path);ap.add_argument('--system-fonts',action='store_true',help='Lightweight offline mode with platform fonts');ap.add_argument('--logo',type=Path,help='Exact logo file; embedded without redrawing');ap.add_argument('--full-fonts',action='store_true',help='Skip optional fontTools subsetting');ap.add_argument('--todos',type=Path,help='Unfiltered moonix_list_my_todos response page or array of pages');ap.add_argument('--scores',type=Path,help='Write aggregate MeetingBTI scores without excerpts');args=ap.parse_args()
     try:
+        if args.scores and args.scores.resolve() in {x.resolve() for x in (args.data,args.output,args.todos) if x}:
+            raise ValueError('Choose a distinct path for --scores')
         result=build(json.loads(args.data.read_text(encoding='utf-8')),args.full_fonts,args.logo,args.system_fonts,json.loads(args.todos.read_text(encoding="utf-8")) if args.todos else None);args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(result,encoding='utf-8');print(str(args.output))
+        if args.scores:
+            payload=result.split('<script id="report-data" type="application/json">',1)[1].split('</script>',1)[0]
+            axes=json.loads(payload)['persona'].get('axes',[])
+            scores={a['key']:a.get('score') for a in axes}
+            args.scores.parent.mkdir(parents=True,exist_ok=True)
+            args.scores.write_text(json.dumps(scores,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     except (ValueError,OSError) as e:print('Build failed: '+str(e),file=sys.stderr);return 1
     return 0
 if __name__=='__main__':sys.exit(main())

@@ -24,7 +24,7 @@ def main():
             assert glyphs.count()==4
             for index,axis in enumerate(axes):
                 g=glyphs.nth(index)
-                assert g.is_visible() and g.locator("stop").first.get_attribute("offset")==["","30%","57%","82%"][axis["support"]]
+                assert g.is_visible() and g.locator("stop").first.get_attribute("offset")==(str(axis["score"]["fillPercent"]).removesuffix(".0")+"%" if axis.get("score") else "0%")
                 assert g.locator("linearGradient").get_attribute("gradientUnits")=="userSpaceOnUse"
                 assert "url(" in g.locator("text").evaluate("el=>getComputedStyle(el).fill")
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
