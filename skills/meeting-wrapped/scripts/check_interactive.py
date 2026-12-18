@@ -63,6 +63,7 @@ def main():
             first=img.get_attribute('src')
             dots=q.locator('.duo-colors button')
             assert dots.count()==3
+            assert dots.evaluate_all('els=>els.map(e=>e.title)')==['流墨','涟漪','潮汐']
             for n in (1,2):
                 dots.nth(n).click()
                 assert dots.nth(n).get_attribute('aria-pressed')=='true'

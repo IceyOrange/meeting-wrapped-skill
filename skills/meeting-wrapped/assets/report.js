@@ -316,8 +316,8 @@ function shareIcon(button,label){
 }
 const duoThemes=[
  ['流墨','#f6f6f6','#161616','#414141','#090909'],
- ['潮汐','#e3f4f1','#063937','#087e78','#007975'],
- ['星辰','#10142d','#fcf9ff','#b3a4ff','#dcd4ff']
+ ['涟漪','#e3f4f1','#063937','#087e78','#007975'],
+ ['潮汐','#f2f5f7','#090b0e','#415e80','#101c28']
 ];
 function duoPoster(person,index,compact,theme){
  const cv=E('canvas'),c=cv.getContext('2d'),W=compact?420:760;
@@ -345,7 +345,7 @@ function duoPoster(person,index,compact,theme){
  const random=()=>((seed=seed*16807%2147483647)/2147483647);
  const {cos,sin,PI}=Math,scale=compact ? .62 : 1;
  const points=[],kind=index%4;
- for(let i=0;i<(compact?6800:11500);i++){
+ for(let i=0;theme!==2&&i<(compact?6800:11500);i++){
   const t=random()*2*PI,s=random()*2*PI;
   const spread=1+random()**9*2.4;
   const r=spread*(23+13*cos(3*t));
@@ -359,6 +359,31 @@ function duoPoster(person,index,compact,theme){
  // Smoothly interpolate independent random targets, without a repeating timeline.
  const flows=Array.from({length:5},()=>[0,Math.random()*2-1]);
  let epoch=0;
+ // The same boundary clips both the water and the white glyphs.
+ function tide(time,wind,lift,bend){
+  const phase=time*.94+.17*sin(time*.53)+.13*lift;
+  const level=H*(.51+.485*cos(phase+1.04));
+  const surface=u=>level+scale*(
+   (32+8*bend)*sin(5.7*u+time*1.24+wind+index*.7)
+   +12*sin(11*u-time*.89+lift)+4*sin(24*u+2*time)+1.2*sin(61*u-time*3));
+  const water=new Path2D();
+  water.moveTo(0,H);
+  for(let x=0;x<=W;x++)water.lineTo(x,surface(x/W));
+  water.lineTo(W,H);water.closePath();
+  c.drawImage(type,0,0,W,H);
+  c.save();c.clip(water);
+  const sea=c.createLinearGradient(0,level-50,0,Math.max(level+60,H));
+  sea.addColorStop(0,'#1d3040');sea.addColorStop(.35,'#101c28');sea.addColorStop(1,'#060b10');
+  c.fillStyle=sea;c.fillRect(0,0,W,H);
+  c.fillStyle='#bed9ed';
+  for(const [u,v,speed,size] of foam){
+   const x=(u+time*speed)%1;
+   const depth=v*v*(44+22*cos(x*12-time+wind))+2;
+   c.globalAlpha=.48*(1-v)**2;
+   c.fillRect(x*W,surface(x)+scale*depth,size,size);
+  }
+  c.globalAlpha=1;c.drawImage(white,0,0,W,H);c.restore();
+ }
  function paint(time){
   const step=time/2.3;
   while(epoch<Math.floor(step)){
@@ -368,6 +393,7 @@ function duoPoster(person,index,compact,theme){
   const f=step-epoch,mix=f*f*(3-2*f);
   const [turn,bend,wind,lift,pulse]=flows.map(([a,b])=>a+(b-a)*mix);
   c.fillStyle=paper;c.fillRect(0,0,W,H);
+  if(theme===2)return tide(time,wind,lift,bend);
   c.fillStyle=ink;
   const angle=.54+.32*turn+.12*sin(time*.61),ca=cos(angle),sa=sin(angle);
   const mid=compact?155:186;
@@ -383,39 +409,36 @@ function duoPoster(person,index,compact,theme){
     px=W*u+scale*(10*sin(clock+s)+wind*12);
     py=mid+scale*(42+78*(v-.5)-104*u*u+45*sin(7*u+v*3-time*.83+bend+index)+
      28*sin(10*u-2*v+time*.45+turn)+drift*cos(clock+t)+lift*18);
-   }else if(theme===2){
-    const r=215*(t/(2*PI))**.8;
-    const theta=r*.024+Math.floor(s*3/PI)*PI/3+time*.15+turn*.3+index;
-    const vx=r*cos(theta)+drift*sin(clock+s)+wind*17;
-    const vy=r*sin(theta)*(.55+.14*bend)+drift*cos(clock+s);
-    px=W*.69+scale*(vx+.55*vy);
-    py=mid+scale*(vy-.47*vx+lift*17);
    }
    const safe=Math.max(0,Math.min(1,(py-(compact?130:160))/34,(base-18-py)/34));
    const mask=Math.min(1,Math.max(0,(px/W-.59)*7))*Math.min(1,Math.max(0,((compact?base:H)-52-py)/40));
    c.globalAlpha=(.61+.25*sin(t*3+clock*.55+pulse)+.14*cos(s))*Math.max(safe,mask,.035)/spread;
    const d=size*(compact ? .78 : 1);
    c.fillRect(px,py,d,d);
-   if(theme===2&&size>3.04&&spread<1.1){
-    const ray=d*(1.4+.8*sin(clock+t));
-    c.fillRect(px+d/2-.4,py-ray,.8,2*ray+d);
-    c.fillRect(px-ray,py+d/2-.4,2*ray+d,.8);
-   }
+
   }
   c.globalAlpha=1;
   c.drawImage(type,0,0,W,H);
  }
  const width=compact?244:437;
- label('我  ×  '+person.alias,pad,compact?34:49,compact?17:20,width,accent);
+ label('我  ×  '+person.alias,pad,compact?34:49,compact?17:20,width,theme===2?cream:accent);
  label(person.duo||'聊到一起的人',pad,compact?86:117,compact?36:54,width,cream,'sans');
- label(person.topic?'常聊  /  '+person.topic:person.count,pad,compact?121:149,compact?15:16,width,accent);
+ label(person.topic?'常聊  /  '+person.topic:person.count,pad,compact?121:149,compact?15:16,width,theme===2?cream:accent);
  lines.forEach((t,i)=>label(t,pad,base+i*step,bodySize,copyWidth,cream));
- label((d.meta.cutoff.match(/\d{4}/)?.[0]||'')+'  ·  '+(person.topic?person.count+'  ·  ':'')+'数据来源于 Moonix',pad,H-24,compact?13:14,W-145,accent);
+ label((d.meta.cutoff.match(/\d{4}/)?.[0]||'')+'  ·  '+(person.topic?person.count+'  ·  ':'')+'数据来源于 Moonix',pad,H-24,compact?13:14,W-145,theme===2?cream:accent);
  const logo=document.querySelector('.brand-logo');
- if(logo?.naturalWidth){c.save();if(theme===2)c.filter='invert(1)';c.drawImage(logo,W-pad-78,H-41,78,78*logo.naturalHeight/logo.naturalWidth);c.restore()}
+ if(logo?.naturalWidth){c.save();c.drawImage(logo,W-pad-78,H-41,78,78*logo.naturalHeight/logo.naturalWidth);c.restore()}
  const type=E('canvas');type.width=cv.width;type.height=cv.height;
  type.getContext('2d').drawImage(cv,0,0);
- paint(0);
+ let white,foam;
+ if(theme===2){
+  white=E('canvas');white.width=cv.width;white.height=cv.height;
+  const mask=white.getContext('2d');
+  mask.drawImage(type,0,0);mask.globalCompositeOperation='source-in';
+  mask.fillStyle='#fff';mask.fillRect(0,0,cv.width,cv.height);
+  foam=Array.from({length:Math.round(W*4)},()=>[random(),random(),.013+.035*random(),.5+1.4*random()]);
+ }
+ paint(theme===2&&matchMedia('(prefers-reduced-motion: reduce)').matches ? 1.22 : 0);
  return {cv,paint};
 }
 if(d.partners?.length){
