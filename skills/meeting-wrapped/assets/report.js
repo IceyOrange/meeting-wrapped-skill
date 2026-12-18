@@ -19,9 +19,13 @@ document.title=d.meta.title||'Meeting Wrapped';document.getElementById('report-d
 const notes=d.reflections||{},bridges=d.bridges||{};
 function respond(node,text){if(text)node.append(P(text,'kind-word'))}
 const hero=E('header','hero');
-hero.append(P(notes.hello||'嗨，见字如面。岁末了，想陪你回听几段声音。','greeting'));
+const greeting=E('div','greeting');
+for(const line of (notes.hello||'嗨，见字如面。\n岁末了，想陪你回听几段声音。').split(/\n+/)){
+ if(line.trim())greeting.append(P(line.trim()));
+}
+hero.append(greeting);
 append(hero,E('h1','',d.overview.headline));paragraph(hero,d.overview.description,'hero-description');const heroSurface=E('div','hero-surface'),heroNumber=E('div','hero-number');append(heroNumber,E('div','metric-label',d.overview.durationLabel));if(d.overview.hours!==undefined){const hn=E('strong','value',d.overview.hours);hn.append(E('span','unit','小时'));heroNumber.append(hn);if(d.overview.days!==undefined)heroNumber.append(P('凝固了约 '+d.overview.days+' 天的岁月。'))}else heroNumber.append(P('时长暂未提供，先从记录里的主题开始回看。'));paragraph(heroNumber,d.overview.caption,'meta hero-caption',d.overview);const wave=E('div','wave');wave.setAttribute('aria-hidden','true');[16,32,54,78,112,142,176,134,96,56,92,145,195,156,110,78,112,170,135,95,60,38].forEach(n=>{const x=E('span');x.style.setProperty('--h',n+'px');wave.append(x)});append(heroSurface,heroNumber,wave);append(hero,heroSurface,P(d.meta.range+' · '+d.meta.timezone,'scope'));root.append(hero);
-const pc=chapter('personality','我的会议人格','','purple'),persona=E('div','persona'),lead=E('div');lead.append(E('h3','',d.persona.name));
+const pc=chapter('personality','我的会议人格',bridges.personality,'purple'),persona=E('div','persona'),lead=E('div');lead.append(E('h3','',d.persona.name));
 const intro=d.persona.tagline||d.persona.summary;
 if(intro)paragraph(lead,intro,'persona-line',{note:[d.persona.tagline&&d.persona.summary,d.persona.note].filter(Boolean).join('\n'),sourceIds:d.persona.sourceIds});
 respond(lead,notes.personality);

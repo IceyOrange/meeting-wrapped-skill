@@ -248,9 +248,10 @@ def reading_summary(data):
     lines=['虚构演示数据'] if data['meta'].get('demo') else []
     notes=data.get('reflections',{})
     bridges=data.get('bridges',{})
-    lines.append(notes.get('hello','嗨，见字如面。岁末了，想陪你回听几段声音。'))
-    lines.extend([overview['headline'],overview['description'],'01 我的会议人格',
-                  (persona.get('code','')+' '+persona['name']).strip(),persona['tagline']])
+    lines.extend(notes.get('hello','嗨，见字如面。').splitlines())
+    lines.extend([overview['headline'],overview['description'],'01 我的会议人格'])
+    if bridges.get('personality'):lines.extend(bridges['personality'].splitlines())
+    lines.extend([(persona.get('code','')+' '+persona['name']).strip(),persona['tagline']])
     if notes.get('personality'):lines.append(notes['personality'])
     if persona.get('fallbackReason'):
         lines.extend([persona['summary'],persona['fallbackReason']])
@@ -260,26 +261,26 @@ def reading_summary(data):
     for f in persona.get('facets',[]):
         lines.append(f['label']+' · '+f['text'])
     lines.extend(['02 我的节奏',overview['caption']])
-    if bridges.get('rhythm'):lines.append(bridges['rhythm'])
+    if bridges.get('rhythm'):lines.extend(bridges['rhythm'].splitlines())
     lines.extend(m['label']+'  '+str(m['value'])+m.get('unit','') for m in data['metrics'])
     if data.get('topicSummary'):
         lines.append('聊过的话题  '+str(data['topicSummary']['count'])+' 种')
     if notes.get('rhythm'):lines.append(notes['rhythm'])
     lines.append('03 我的主旋律')
-    if bridges.get('themes'):lines.append(bridges['themes'])
+    if bridges.get('themes'):lines.extend(bridges['themes'].splitlines())
     for topic in data.get('progress',[]):
         lines.append(topic['title'])
         for v in topic['steps']:
             lines.append(' · '.join(filter(None,[v['label'],v['text'],v.get('task')])))
     if notes.get('themes'):lines.append(notes['themes'])
     lines.append('04 我的非主流')
-    if bridges.get('life'):lines.append(bridges['life'])
+    if bridges.get('life'):lines.extend(bridges['life'].splitlines())
     lines.extend([data['inspiration']['title'],data['inspiration']['description']])
     for entry in data['inspiration']['items']:
         lines.extend([entry['title'],entry['description']])
     if notes.get('life'):lines.append(notes['life'])
     lines.append('05 分享给我的好朋友')
-    if bridges.get('share'):lines.append(bridges['share'])
+    if bridges.get('share'):lines.extend(bridges['share'].splitlines())
     lines.extend(q['text'] for q in data.get('myQuotes',[])[:1])
     if notes.get('invites'):lines.append(notes['invites'][0])
     elif notes.get('invite'):lines.append(notes['invite'])
@@ -374,7 +375,7 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
     notes=dict(data.get('reflections',{}))
     if not notes.get('hello'):
         name='' if data['meta'].get('demo') else data['meta'].get('displayName','')
-        notes['hello']=('嗨，'+name+'。' if name else '嗨，见字如面。')+'岁末了，想陪你回听几段声音。'
+        notes['hello']=('嗨，'+name+'。' if name else '嗨，见字如面。')+'\n岁末了，想陪你回听几段声音。'
     if not data.get('myQuotes'):
         notes.pop('invites',None)
     data=dict(data,reflections=notes)

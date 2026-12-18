@@ -319,3 +319,10 @@ svg.axis-letter text{font:600 54px Arial,sans-serif}
  .share .share-invite{grid-column:1/-1;margin:0 0 20px}
  .share .share-metrics{margin-top:10px}
 }
+
+.hero .greeting{max-width:33em;margin:0 0 1.45em;color:#3c4938;font:400 clamp(16px,1.65vw,20px)/1.85 var(--serif)}
+.hero .greeting p{font:inherit;margin:0 0 .68em;text-wrap:pretty}
+.hero .greeting p:first-child{font-weight:600;color:#30452c}
+#report-content .section-head .deck{white-space:pre-line;max-width:36em;text-wrap:pretty;line-height:1.8;margin-top:5px}
+#report-content .section-head .chapter-index{grid-row:1;align-self:center}
+#report-content .section-head .deck{grid-column:1/-1;grid-row:2;margin-top:10px}

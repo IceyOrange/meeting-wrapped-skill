@@ -8,25 +8,26 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "personality": {"type":"string","minLength":1,"maxLength":120},
         "rhythm": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 48
+          "maxLength": 120
         },
         "themes": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 48
+          "maxLength": 120
         },
         "life": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 48
+          "maxLength": 120
         },
         "share": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 48
+          "maxLength": 120
         }
       }
     },
@@ -37,7 +38,7 @@
         "hello": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 48
+          "maxLength": 220
         },
         "personality": {
           "type": "string",
