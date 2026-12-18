@@ -63,6 +63,14 @@ def main():
             else:source.hover();assert q.locator('.note-panel').is_visible();q.keyboard.press('Escape')
             action=q.locator('#share-tab-1');action.tap() if mobile else action.click();assert q.locator('#share-panel-1').is_visible()
             action=q.locator('#share-tab-0');action.tap() if mobile else action.click()
+            if w<=640:
+                for tab in [1,0]:
+                    q.locator(f'#share-tab-{tab}').click()
+                    assert q.locator('.share:visible').evaluate("""el=>{
+                      const r=el.getBoundingClientRect(),m=el.querySelector('.motif svg').getBoundingClientRect();
+                      const quote=el.querySelector('.share-quote').getBoundingClientRect();
+                      return m.width>80 && m.top>r.top && m.bottom<=quote.top+1 && m.right<r.right && m.left>r.left
+                    }"""),w
             with q.expect_download() as dl:
                 action=q.locator('.share-toolbar>.action');action.tap() if mobile else action.click()
             def verify_png(download):
@@ -93,14 +101,14 @@ def main():
             assert q.locator('.share-swatch').count()==3
             assert q.locator('#share-panel-0 .share-vector,.share-art').count()==0
             old=q.locator('#share-panel-0 .share-quote').inner_text()
-            q.get_by_role('button',name='换一句已展示的金句').click()
+            q.get_by_role('button',name='再换一句').click()
             fresh=q.locator('#share-panel-0 .share-quote').inner_text()
-            assert fresh!=old and fresh==q.locator('select[aria-label="选择已展示的金句"]').input_value()
+            assert fresh!=old and not q.locator('.share-customize select').count()
             assert q.locator('#share-panel-0 .share-code').inner_text()==data['persona']['code']
             with q.expect_download() as cycled:q.locator('.share-toolbar>.action').click()
             verify_png(cycled.value)
-            q.locator('select[aria-label="选择已展示的金句"]').select_option(index=2)
-            selected=q.locator('select[aria-label="选择已展示的金句"]').input_value()
+            q.locator('.share-next').click()
+            selected=data['myQuotes'][2]['text']
             assert q.locator('#share-panel-0 .share-quote').inner_text()==selected
             with q.expect_download() as custom_dl:q.locator('.share-toolbar>.action').click()
             verify_png(custom_dl.value)
@@ -116,7 +124,7 @@ def main():
                 for dy in [10,20,30,40]:client.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':y-dy}]})
                 client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});q.wait_for_timeout(150);assert q.evaluate('scrollY')>before
             if args.update_reference and w in [375,1440]:
-                q.locator('select[aria-label="选择已展示的金句"]').evaluate('(e)=>{e.selectedIndex=0;e.dispatchEvent(new Event("change",{bubbles:true}))}');q.evaluate('scrollTo(0,0)');q.locator('#axis-tab-SN').evaluate('(e)=>e.click()');q.locator('#share-tab-0').evaluate('(e)=>e.click()');q.evaluate('document.activeElement?.blur()');q.locator('.feedback').evaluate_all('(es)=>es.forEach(e=>e.textContent="")');q.screenshot(path=str(ROOT/'examples'/('reference-mobile.png' if w==375 else 'reference-desktop.png')),full_page=True)
+                q.locator('.share-next').click();q.wait_for_timeout(450);q.evaluate('scrollTo(0,0)');q.locator('#axis-tab-SN').evaluate('(e)=>e.click()');q.locator('#share-tab-0').evaluate('(e)=>e.click()');q.evaluate('document.activeElement?.blur()');q.locator('.feedback').evaluate_all('(es)=>es.forEach(e=>e.textContent="")');q.screenshot(path=str(ROOT/'examples'/('reference-mobile.png' if w==375 else 'reference-desktop.png')),full_page=True)
             q.close()
         b.close()
     print('Passed: seven sizes, portrait/landscape, no remote requests, touch notes, tabs, active navigation and PNG dimensions and preview bytes. Chromium simulation; not physical-device/Safari coverage.')

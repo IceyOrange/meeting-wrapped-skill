@@ -300,3 +300,22 @@ svg.axis-letter text{font:600 54px Arial,sans-serif}
 .angle-controls button{font:inherit;font-size:14px;color:inherit;background:#ffffff91;border:0;border-radius:14px;min-height:44px;padding:0 16px;cursor:pointer}
 .angle-list>div{padding:14px 16px;background:#ffffff75;border-radius:15px}
 .hero-number .hero-caption{font-size:clamp(14px,1.6vw,17px);line-height:1.55}
+
+.hero .greeting{font:500 clamp(15px,2vw,19px)/1.6 var(--sans);color:#52674b;margin:0 0 14px}
+#report-content .kind-word{font:500 clamp(15px,1.7vw,18px)/1.7 var(--sans);color:var(--chapter-ink);margin:16px 0 8px;max-width:36em;text-wrap:pretty}
+.letter-wish{white-space:pre-line}
+.share .share-invite{grid-column:1;grid-row:5;font:500 clamp(14px,1.7vw,18px)/1.5 var(--sans);color:var(--share-accent);margin:4px 0 12px}
+.share-invite+.share-metrics{grid-row:6}
+.share-next{font-size:14px}
+@media(max-width:640px){
+ .share{grid-template-columns:minmax(0,56fr) minmax(0,44fr);row-gap:0;padding:clamp(17px,5vw,28px)}
+ .share .motif{position:static;grid-area:2/2/4/3;align-self:center;width:100%;margin:16px 0;overflow:visible}
+ .share .motif svg{width:100%;height:auto;max-width:100%;display:block}
+ .share .share-edition{margin:18px 0 7px;font-size:12px}
+ #share-panel-0 .card-heading,#share-panel-1 .card-heading{display:block;grid-column:1;width:100%;padding-right:6px}
+ #share-panel-0 .share-code{font-size:clamp(40px,12vw,64px)}
+ #share-panel-0 .share-caption{margin-top:8px;font-size:14px;line-height:1.5;text-wrap:pretty}
+ .share .share-quote{width:100%;margin:18px 0 12px;font-size:clamp(18px,5vw,23px);min-height:3em;text-wrap:pretty}
+ .share .share-invite{grid-column:1/-1;margin:0 0 20px}
+ .share .share-metrics{margin-top:10px}
+}

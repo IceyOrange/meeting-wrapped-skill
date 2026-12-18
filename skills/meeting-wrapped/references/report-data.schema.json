@@ -4,6 +4,42 @@
   "title": "Meeting Wrapped report data 1.6.0",
   "type": "object",
   "properties": {
+    "reflections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hello": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "personality": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "rhythm": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "themes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "life": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "invite": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        }
+      }
+    },
     "meta": {
       "type": "object",
       "properties": {

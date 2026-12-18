@@ -1,8 +1,8 @@
 {
   "version": "1.7.0",
   "sha256": {
-    "report.css": "aa9f59c5efe59b503349b2a584b36c1e43d5f56e226d0c69c1185e0a402214a9",
-    "report.js": "22a827e63dd9058b0b2219243f524bea05340f25a0dc5999a359a02ee60fd4dc",
+    "report.css": "a58b252cdeb1c95254a1eeb4bf4d0b44b62c7f3375fc72ea892958da464eb91a",
+    "report.js": "b4894508204109db352cc21925463b3e3a5e77b0478f3759aed9a767e387dadc",
     "report.template.html": "975b43a035be27f49e83e4df84b3ebe0d9c2d99469b3000367d18404d5a4e3ad",
     "fonts/wrapped-serif.woff": "3e1f9c9866839e143a4288cc168fdb4ba95e72617350b1cbd5f5576fa2db96ba",
     "fonts/wrapped-sans.woff": "fe9a8b24c7bb17808c7a07c1bb601b718051e59a39a52ebd4433c2cae88a458d",

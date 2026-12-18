@@ -16,10 +16,15 @@ function bindTabs(tablist,buttons,panels,onSelect){const select=index=>{buttons.
 function tabButton(label,id,panel){const b=E('button','',label);b.id=id;b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-controls',panel.id);panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',id);return b}
 if(d.meta.demo){const banner=P('虚构演示数据 · 仅用于检验版式，不代表任何真实用户','demo-banner');document.body.prepend(banner)}
 document.title=d.meta.title||'Meeting Wrapped';document.getElementById('report-date').textContent='截至 '+d.meta.cutoff;document.querySelector('.print').addEventListener('click',()=>print());
-const hero=E('header','hero');append(hero,E('h1','',d.overview.headline));paragraph(hero,d.overview.description,'hero-description');const heroSurface=E('div','hero-surface'),heroNumber=E('div','hero-number');append(heroNumber,E('div','metric-label',d.overview.durationLabel));if(d.overview.hours!==undefined){const hn=E('strong','value',d.overview.hours);hn.append(E('span','unit','小时'));heroNumber.append(hn);if(d.overview.days!==undefined)heroNumber.append(P('凝固了约 '+d.overview.days+' 天的岁月。'))}else heroNumber.append(P('时长暂未提供，先从记录里的主题开始回看。'));paragraph(heroNumber,d.overview.caption,'meta hero-caption',d.overview);const wave=E('div','wave');wave.setAttribute('aria-hidden','true');[16,32,54,78,112,142,176,134,96,56,92,145,195,156,110,78,112,170,135,95,60,38].forEach(n=>{const x=E('span');x.style.setProperty('--h',n+'px');wave.append(x)});append(heroSurface,heroNumber,wave);append(hero,heroSurface,P(d.meta.range+' · '+d.meta.timezone,'scope'));root.append(hero);
+const notes=d.reflections||{};
+function respond(node,text){if(text)node.append(P(text,'kind-word'))}
+const hero=E('header','hero');
+hero.append(P(notes.hello||'嗨，最近过得怎么样？陪你听听过去的声音吧。','greeting'));
+append(hero,E('h1','',d.overview.headline));paragraph(hero,d.overview.description,'hero-description');const heroSurface=E('div','hero-surface'),heroNumber=E('div','hero-number');append(heroNumber,E('div','metric-label',d.overview.durationLabel));if(d.overview.hours!==undefined){const hn=E('strong','value',d.overview.hours);hn.append(E('span','unit','小时'));heroNumber.append(hn);if(d.overview.days!==undefined)heroNumber.append(P('凝固了约 '+d.overview.days+' 天的岁月。'))}else heroNumber.append(P('时长暂未提供，先从记录里的主题开始回看。'));paragraph(heroNumber,d.overview.caption,'meta hero-caption',d.overview);const wave=E('div','wave');wave.setAttribute('aria-hidden','true');[16,32,54,78,112,142,176,134,96,56,92,145,195,156,110,78,112,170,135,95,60,38].forEach(n=>{const x=E('span');x.style.setProperty('--h',n+'px');wave.append(x)});append(heroSurface,heroNumber,wave);append(hero,heroSurface,P(d.meta.range+' · '+d.meta.timezone,'scope'));root.append(hero);
 const pc=chapter('personality','我的会议人格','','purple'),persona=E('div','persona'),lead=E('div');lead.append(E('h3','',d.persona.name));
 const intro=d.persona.tagline||d.persona.summary;
 if(intro)paragraph(lead,intro,'persona-line',{note:[d.persona.tagline&&d.persona.summary,d.persona.note].filter(Boolean).join('\n'),sourceIds:d.persona.sourceIds});
+respond(lead,notes.personality);
 if(d.persona.fallbackReason)paragraph(lead,d.persona.fallbackReason,'persona-reason');persona.append(lead);
 const palettes={EI:['#f5e8d4','#8b5928','内省与交流'],SN:['#eee3f4','#745489','联想与系统'],TF:['#e3eee5','#3f6b56','依据与逻辑'],JP:['#e2edf4','#3e6683','探索与章法']};
 function axisGlyph(axis,ink){
@@ -97,6 +102,7 @@ if(topics){
 }
 for(const m of d.metrics)if(![duration,audio,tasks,tasks&&done].includes(m))metric(grid,m);
 stats.id='stats';stats.append(grid);rhythm.append(stats);
+respond(rhythm,notes.rhythm||(Number(hours)>=24?'这么多声音，光是从头听一遍都要一整天。辛苦啦，今天挑喜欢的听就好。':'有些话说完就飘走了。还好，你留住了它们。'));
 function bars(host,items){const max=Math.max(0,...items.map(x=>x.value));items.forEach(m=>{const row=E('div','bar-row'),track=E('div','bar-track'),fill=E('div','bar-fill');fill.style.width=(max?m.value/max*100:0)+'%';track.append(fill);track.setAttribute('aria-hidden','true');const data=E('div','bar-data',m.value+(m.unit?' '+m.unit:''));if(m.caption)data.append(E('small','',m.caption));append(row,E('span','',m.label),track,data);host.append(row)})}
 function heatmap(panel,r){
  const dates=A(r.dailyStarts),months=new Map();
@@ -211,7 +217,7 @@ for(const t of A(d.progress)){
  }
  tg.append(a);
 }
-themes.append(tg);
+themes.append(tg);respond(themes,notes.themes);
 if(!tg.childElementCount)themes.append(P('当前记录还不足以归纳稳定的主题。','scope'));
 if(A(d.echoes).length){const s=append(E('aside','echoes'),E('h3','','想法的回声')),tabs=E('div','tabs'),buttons=[],panels=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看想法呼应');d.echoes.forEach((x,i)=>{const panel=E('article','echo-panel');panel.id='echo-panel-'+i;for(const [index,part] of [x.before,x.after].entries()){const block=append(E('div'),E('time','meta',part.date),E('h3','',part.title));paragraph(block,part.description,'',part);panel.append(block);if(index===0)panel.append(P('同一个问题，换了个入口','echo-bridge'))}const button=tabButton(x.label,'echo-tab-'+i,panel);tabs.append(button);buttons.push(button);panels.push(panel)});s.append(tabs,...panels);themes.append(s);bindTabs(tabs,buttons,panels)}
 if(A(d.recall).length&&d.themes.length){
@@ -245,7 +251,7 @@ if(A(d.recall).length&&d.themes.length){
  }
  ask(0);
 }
-const ins=chapter('inspiration','我的非主流','','amber'),egg=E('div','egg'),eggLead=append(E('div','egg-lead'),E('h3','',d.inspiration.title),P(d.inspiration.description)),eggItems=E('div','egg-stories');A(d.inspiration.items).forEach(x=>{const item=append(E('article','egg-item'),E('time','meta',x.date));const title=E('h4','',x.title);info(title,x);append(item,title,P(x.description));eggItems.append(item)});append(egg,eggLead,eggItems.childElementCount?eggItems:null);ins.append(egg);
+const ins=chapter('inspiration','我的非主流','','amber'),egg=E('div','egg'),eggLead=append(E('div','egg-lead'),E('h3','',d.inspiration.title),P(d.inspiration.description)),eggItems=E('div','egg-stories');A(d.inspiration.items).forEach(x=>{const item=append(E('article','egg-item'),E('time','meta',x.date));const title=E('h4','',x.title);info(title,x);append(item,title,P(x.description));eggItems.append(item)});append(egg,eggLead,eggItems.childElementCount?eggItems:null);ins.append(egg);respond(ins,notes.life);
 
 
 function shareFooter(){
@@ -316,13 +322,13 @@ const shareSection=chapter('share','分享给我的好朋友',''),toolbar=E('div
 code.textContent=x.code||x.headline||d.persona.name;
 heading.append(code);if(x.code||i)heading.append(panel.querySelector('.share-caption'));else panel.querySelector('.share-caption').remove();
 panel.insertBefore(heading,panel.querySelector('.share-quote'));
+if(!i&&notes.invite)panel.append(P(notes.invite,'share-invite'));
 metrics.append(shareFooter());panel.append(metrics);panel.append(E('span','motif'));const b=tabButton(x.label,'share-tab-'+i,panel);stabs.append(b);shareButtons.push(b);sharePanels.push(panel)});let shareIndex=0;append(toolbar,stabs,download);shareSection.append(toolbar,...sharePanels);const downloadStatus=P('','feedback');downloadStatus.classList.add('share-status');downloadStatus.setAttribute('role','status');shareSection.append(downloadStatus);
-const styles={forest:{label:'草木绿',bg:'#293e2b',ink:'#f3f3ea',accent:'#d8ef98',muted:'#d0dac6'},paper:{label:'纸白',bg:'#f4f0e7',ink:'#293e2b',accent:'#536b3e',muted:'#526148'},purple:{label:'暮紫',bg:'#e8dff0',ink:'#493653',accent:'#745489',muted:'#63516e'}};let styleKey='forest';const quotes=[...new Set(originals)];const savedQuotes=shareItems.map(()=>originals[0]||null);let selectedQuote=savedQuotes[0];const custom=E('div','share-customize'),quoteLabel=E('label','','我的原话'),quoteSelect=E('select'),swatches=E('div','share-swatches'),nextQuote=E('button','share-next');
-quoteSelect.setAttribute('aria-label','选择已展示的金句');quoteLabel.hidden=quotes.length<2;for(const text of quotes){const o=E('option','',text);o.value=text;quoteSelect.append(o)}if(selectedQuote)quoteSelect.value=selectedQuote;
+const styles={forest:{label:'草木绿',bg:'#293e2b',ink:'#f3f3ea',accent:'#d8ef98',muted:'#d0dac6'},paper:{label:'纸白',bg:'#f4f0e7',ink:'#293e2b',accent:'#536b3e',muted:'#526148'},purple:{label:'暮紫',bg:'#e8dff0',ink:'#493653',accent:'#745489',muted:'#63516e'}};let styleKey='forest';const quotes=[...new Set(originals)];const savedQuotes=shareItems.map(()=>originals[0]||null);let selectedQuote=savedQuotes[0];const custom=E('div','share-customize'),swatches=E('div','share-swatches'),nextQuote=E('button','share-next');
 swatches.setAttribute('role','group');swatches.setAttribute('aria-label','选择卡片配色');const colorButtons=[];
 for(const [key,v] of Object.entries(styles)){const b=E('button','share-swatch');b.type='button';b.setAttribute('aria-label',v.label);b.title=v.label+' · 换个颜色，看看月相';b.dataset.style=key;b.style.setProperty('--swatch',v.bg);b.append(E('span'));b.addEventListener('click',()=>{changeMoon(key);downloadStatus.textContent='已换成'+v.label+'。'});swatches.append(b);colorButtons.push(b)}
-nextQuote.type='button';nextQuote.setAttribute('aria-label','换一句已展示的金句');nextQuote.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a7.5 7.5 0 0 0-13-3L3 9m0-5v5h5M5 15a7.5 7.5 0 0 0 13 3l3-3m0 5v-5h-5"/></svg>';nextQuote.append(E('span','','换一句'));
-quoteLabel.append(quoteSelect);custom.append(quoteLabel,nextQuote,swatches);shareSection.append(custom);
+nextQuote.type='button';nextQuote.setAttribute('aria-label','再换一句');nextQuote.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a7.5 7.5 0 0 0-13-3L3 9m0-5v5h5M5 15a7.5 7.5 0 0 0 13 3l3-3m0 5v-5h-5"/></svg>';nextQuote.append(E('span','','再换一句'));
+custom.append(nextQuote,swatches);shareSection.append(custom);
 function fitQuotes(){
  for(const panel of sharePanels){
   const q=panel.querySelector('.share-quote');
@@ -342,12 +348,15 @@ panel.style.setProperty('--logo-filter',styleKey==='forest'?'invert(1)':'none');
 bindTabs(stabs,shareButtons,sharePanels,i=>{
  shareIndex=i;fitQuotes();
  selectedQuote=savedQuotes[i]||null;
- if(selectedQuote)quoteSelect.value=selectedQuote;
- else quoteSelect.selectedIndex=0;
 });
-const animateQuote=()=>sharePanels.forEach(panel=>{const q=panel.querySelector('.share-quote');if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&q.animate)q.animate([{opacity:.35,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:200,easing:'cubic-bezier(.16,1,.3,1)'})});
-quoteSelect.addEventListener('change',()=>{selectedQuote=quoteSelect.value||null;updateShare();animateQuote();downloadStatus.textContent='金句已更新，下载时会一起保存。'});
-nextQuote.hidden=quotes.length<2;nextQuote.addEventListener('click',()=>{const now=selectedQuote||shareItems[shareIndex].title,index=quotes.indexOf(now);selectedQuote=quotes[(index+1)%quotes.length];quoteSelect.value=selectedQuote;updateShare();animateQuote();downloadStatus.textContent='已换成另一句，下载时会一起保存。'});updateShare();
+function animateQuote(){
+ const q=sharePanels[shareIndex].querySelector('.share-quote');
+ if(!q.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ q.getAnimations?.().forEach(a=>a.cancel());
+ q.animate([{opacity:.24,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.25,1)'});
+ nextQuote.querySelector('svg').animate([{transform:'rotate(-100deg)'},{transform:'rotate(0deg)'}],{duration:380,easing:'ease-out'});
+}
+nextQuote.hidden=quotes.length<2;nextQuote.addEventListener('click',()=>{const now=selectedQuote||shareItems[shareIndex].title,index=quotes.indexOf(now);selectedQuote=quotes[(index+1)%quotes.length];updateShare();animateQuote();downloadStatus.textContent=selectedQuote});updateShare();
 
 // Wait for the palette itself to be visible on short screens.
 let hintObserver;
@@ -382,6 +391,7 @@ requestAnimationFrame(revealMoon);
 async function snapshotCard(panel){
  await document.fonts.ready;fitQuotes();
  cancelAnimationFrame(frame);paintMoon(phase);
+ panel.querySelector('.share-quote').getAnimations?.().forEach(a=>a.finish());
  const {width,height}=panel.getBoundingClientRect(),copy=panel.cloneNode(true);
  const nodes=[copy,...copy.querySelectorAll('*')];
  [panel,...panel.querySelectorAll('*')].forEach((node,i)=>{

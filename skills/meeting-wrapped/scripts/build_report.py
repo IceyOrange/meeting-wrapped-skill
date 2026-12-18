@@ -246,8 +246,11 @@ def reading_summary(data):
     """Remain readable if a viewer strips or blocks script execution."""
     overview,persona=data['overview'],data['persona']
     lines=['虚构演示数据'] if data['meta'].get('demo') else []
+    notes=data.get('reflections',{})
+    lines.append(notes.get('hello','嗨，最近过得怎么样？陪你听听过去的声音吧。'))
     lines.extend([overview['headline'],overview['description'],'01 我的会议人格',
                   (persona.get('code','')+' '+persona['name']).strip(),persona['tagline']])
+    if notes.get('personality'):lines.append(notes['personality'])
     if persona.get('fallbackReason'):
         lines.extend([persona['summary'],persona['fallbackReason']])
     for a in persona.get('axes',[]):
@@ -259,16 +262,20 @@ def reading_summary(data):
     lines.extend(m['label']+'  '+str(m['value'])+m.get('unit','') for m in data['metrics'])
     if data.get('topicSummary'):
         lines.append('聊过的话题  '+str(data['topicSummary']['count'])+' 种')
+    if notes.get('rhythm'):lines.append(notes['rhythm'])
     lines.append('03 我的主旋律')
     for topic in data.get('progress',[]):
         lines.append(topic['title'])
         for v in topic['steps']:
             lines.append(' · '.join(filter(None,[v['label'],v['text'],v.get('task')])))
+    if notes.get('themes'):lines.append(notes['themes'])
     lines.extend(['04 我的非主流',data['inspiration']['title'],data['inspiration']['description']])
     for entry in data['inspiration']['items']:
         lines.extend([entry['title'],entry['description']])
+    if notes.get('life'):lines.append(notes['life'])
     lines.append('05 分享给我的好朋友')
     lines.extend(q['text'] for q in data.get('myQuotes',[])[:1])
+    if notes.get('invite'):lines.append(notes['invite'])
     lines.extend(['用浏览器打开，可查看完整回顾和分享卡片。','06 to be continue',
                   '亲爱的你，'])
     closing=data.get('closing',{})
