@@ -1,6 +1,6 @@
 # Meeting Wrapped Skill · 1.7.0
 
-从单一用户的 Moonix 记录制作以本人表达为主的会议回顾。默认复用随包前端，输出离线可打开的单文件 HTML；不预设任何 MBTI，也不把团队背景当作个人表达。
+从单一用户的 Moonix 记录制作以本人表达为主的会议回顾。默认复用随包前端，输出离线网页、分享卡 PNG、逐章截图和 ZIP；不预设任何 MBTI，也不把团队背景当作个人表达。
 
 ## 安装与使用
 
@@ -15,9 +15,14 @@
 Agent 先按 [SKILL.md](skills/meeting-wrapped/SKILL.md) 获取与核实数据，按 [数据 Schema](skills/meeting-wrapped/references/report-data.schema.json) 准备私有输入，复用随包 HTML/CSS/JS，不从风格描述另写页面。
 
 ```bash
+python -m pip install fonttools playwright
+python -m playwright install chromium
 python skills/meeting-wrapped/scripts/build_report.py skills/meeting-wrapped/examples/demo.json /tmp/moonix-demo.html
+python skills/meeting-wrapped/scripts/verify_delivery.py skills/meeting-wrapped/examples/demo.json /tmp/moonix-demo.html
 # 真实报告：把 demo.json 换成私有工作区的 report-data.json。
 ```
+
+构建会同时生成 `moonix-demo.html`、`moonix-demo-images/` 和 `moonix-demo-bundle.zip`。图片目录含独立分享卡、开场及 01–06 六张完整章节截图。截图保留初始选项，展开和切换请用网页。ZIP 包含网页及这八张 PNG，验收脚本检查各文件是否齐全、一致。请为不同用户选择独立的私有输出目录。
 
 Python 3.9+；默认内嵌裁剪字体需要 fonttools。没有该包时可用 `--system-fonts`，使用设备字体且不联网。禁止静默内嵌整套字体，HTML 超4MiB会报错。不要通过删事实或截字绕过限制。
 
@@ -38,7 +43,7 @@ Python 3.9+；默认内嵌裁剪字体需要 fonttools。没有该包时可用 `
 - 保留原版草木绿、纸白、暮紫；轻量配色按钮和“换一句”在卡片下方。配置在卡片下方，PNG导出同步构图与选句。
 - 短 caption 与隐藏 note 分字段；正文避免术语与解释墙，重要分母可见，细则和多个来源合并到同一个 i。
 
-只需网页交付，不默认制作PDF。ChatGPT内置查看器不一定接受HTML或执行脚本，不能以浏览器测试通过冒充客户端真机兼容性。
+每次同时交付网页和图片，不默认制作 PDF。ChatGPT内置查看器不一定接受HTML或执行脚本，不能以浏览器测试通过冒充客户端真机兼容性。
 
 ## 身份与人格
 

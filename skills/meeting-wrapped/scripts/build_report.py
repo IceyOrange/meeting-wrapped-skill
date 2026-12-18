@@ -389,7 +389,16 @@ def main():
     try:
         if args.scores and args.scores.resolve() in {x.resolve() for x in (args.data,args.output,args.todos) if x}:
             raise ValueError('Choose a distinct path for --scores')
-        result=build(json.loads(args.data.read_text(encoding='utf-8')),args.full_fonts,args.logo,args.system_fonts,json.loads(args.todos.read_text(encoding="utf-8")) if args.todos else None);args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(result,encoding='utf-8');print(str(args.output))
+        from report_bundle import publish, paths, IMAGES
+        images, archive = paths(args.output)
+        if args.output.suffix.lower() not in ('.html','.htm'):
+            raise ValueError('Choose an HTML output file')
+        outputs = [args.output,archive,*(images/n for n in IMAGES)]
+        inputs = [args.data,args.todos,args.logo,args.scores]
+        if {p.resolve() for p in outputs} & {p.resolve() for p in inputs if p}:
+            raise ValueError('Bundle paths must be distinct from inputs and scores')
+        result=build(json.loads(args.data.read_text(encoding='utf-8')),args.full_fonts,args.logo,args.system_fonts,json.loads(args.todos.read_text(encoding="utf-8")) if args.todos else None)
+        publish(args.output,result)
         if args.scores:
             payload=result.split('<script id="report-data" type="application/json">',1)[1].split('</script>',1)[0]
             axes=json.loads(payload)['persona'].get('axes',[])

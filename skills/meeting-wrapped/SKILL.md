@@ -1,6 +1,6 @@
 ---
 name: meeting-wrapped
-description: 基于单一用户的 Moonix 录音、摘要、原文、speaker 标记与待办，生成以本人表达为主的会议回顾、MeetingBTI 与可分享单文件 HTML。默认复用随包前端，不自由重画。
+description: 基于单一用户的 Moonix 录音、摘要、原文、speaker 标记与待办，生成以本人表达为主的会议回顾、MeetingBTI 与单文件 HTML、分享卡 PNG 和分章截图。默认复用随包前端，不自由重画。
 ---
 
 # Meeting Wrapped · 1.7.0
@@ -33,7 +33,7 @@ description: 基于单一用户的 Moonix 录音、摘要、原文、speaker 标
 4. 按 [Speaker 与人格](references/speaker-and-personality.md) 识别本人，按 [本人表达与趣味](references/personal-voice-and-delight.md) 主动检索跨对话线索。先建立本人表达库，再做四维分析，不能用混合上下文摘要直接定型。
 5. 提炼几条主旋律及有依据的工作节点，保留本人和团队边界。个人思考单独少量呈现。
 6. 必须读 [前端视觉契约](references/frontend-spec.md)，按 `references/report-data.schema.json` 填数据，复用 `assets/report.template.html`、`report.css`、`report.js`，用 `scripts/build_report.py` 构建。不要只读风格描述从零重写页面。
-7. 运行 README 的构建、场景与浏览器检查。交付 HTML 网页；不默认制作 PDF。有现成预览通道可提供个人预览，不公开发布个人数据。必要时提供网页截图，不假称 ChatGPT 内置查看器一定执行 HTML。
+7. 运行 README 的构建、场景与浏览器检查。交付 HTML、分享卡、开场及六章 PNG 和完整 ZIP。不默认制作 PDF。有现成预览通道可提供个人预览，不公开发布个人数据。必要时提供网页截图，不假称 ChatGPT 内置查看器一定执行 HTML。
 
 ## 会议人格：主要分析用户说过的东西
 
@@ -86,6 +86,13 @@ description: 基于单一用户的 Moonix 录音、摘要、原文、speaker 标
 最多0—2处由真实话题触发的作者文案，例如确实聊到北京时一句“您猜怎么着儿”；不冒充用户原话或推断籍贯，不给严肃私密内容加玩笑。保留少量来源查看与分享配置交互，允许在主旋律末尾穿插一至两道回忆题。
 
 ## 交付与验收
+
+每次都运行 build_report.py 命令行并用 verify_delivery.py 验收。构建前检查 Python Playwright 和 Chromium。缺少时执行 `python -m pip install playwright` 和 `python -m playwright install chromium`。截图由脚本离线渲染，不需要用户打开网页或点击下载。
+
+- report.html 为独立可交互网页。
+- report-images/ 内必须有 8 张 PNG。Moonix-会议人格.png 为默认配色和原话的纯分享卡，00 是问候与总览，01 至 06 各保留完整章节的默认视图。05 含完整分享区，与单独的分享卡均须提供。
+- report-bundle.zip 只包含同次构建的网页与八张图片。不得加入原始数据、待办文件或内部评分文件。
+- 回复中直接提供网页、纯分享卡、每张截图和 ZIP 的附件或链接。逐张检查遮挡、空白和截断。缺图先修复并重跑，不得只发网页就声称完成。私有报告与截图只交给本人。
 
 内嵌随包 Logo/字体，保留许可；默认裁剪字体需要 fonttools，缺少时用明确的 `--system-fonts` 轻量模式。HTML 超4MiB报错，不静默嵌入整套字体或大段逐字稿。浏览器检查使用的引擎与真机未测范围如实说明。
 
@@ -167,5 +174,5 @@ description: 基于单一用户的 Moonix 录音、摘要、原文、speaker 标
 ### 保存与受限预览
 
 - 确保右上角可分别下载完整离线 HTML 和调用打印。报告含个人内容，不能自动上传或替用户分享。系统分享只响应用户明确点选。
-- 提供单文件 HTML。在宿主拦截下载、禁用脚本或用户反馈无法保存时，额外执行 `python scripts/export_cards.py report.html cards`，将默认分享卡 PNG 作为独立附件交付本人。只对本地刚构建的可信报告执行。需要 Playwright 和 Chromium，不生成 PDF。PNG 不含调整按钮，也不包含用户后来在页面更改的选项。
+- 独立分享卡反映生成时的默认内容。之后切换原话和配色，可在网页中重新保存。
 - 验收运行 `python scripts/check_save.py`。禁止把模拟点击等同于保存成功。

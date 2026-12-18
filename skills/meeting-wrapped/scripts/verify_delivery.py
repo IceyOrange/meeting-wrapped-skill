@@ -65,7 +65,9 @@ def main():
         return html.split('<script id="report-data" type="application/json">',1)[1].split('</script>',1)[0]
     if payload(actual)!=payload(expected):
         raise SystemExit('Data or calibration differs from the current build')
-    print('Verified bundled styles, renderer and report data.')
+    from report_bundle import verify
+    verify(args.html)
+    print('Verified HTML, share card, opening, six chapters and ZIP.')
 
 
 if __name__=='__main__':
