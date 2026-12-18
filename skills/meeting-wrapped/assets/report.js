@@ -322,12 +322,12 @@ const shareSection=chapter('share','分享给我的好朋友',bridges.share),too
 code.textContent=x.code||x.headline||d.persona.name;
 heading.append(code);if(x.code||i)heading.append(panel.querySelector('.share-caption'));else panel.querySelector('.share-caption').remove();
 panel.insertBefore(heading,panel.querySelector('.share-quote'));
-if(!i&&notes.invite)panel.append(P(notes.invite,'share-invite'));
+if(!i&&(notes.invite||notes.invites?.length))panel.append(P(notes.invites?.[0]||notes.invite,'share-invite'));
 metrics.append(shareFooter());panel.append(metrics);panel.append(E('span','motif'));const b=tabButton(x.label,'share-tab-'+i,panel);stabs.append(b);shareButtons.push(b);sharePanels.push(panel)});let shareIndex=0;append(toolbar,stabs,download);shareSection.append(toolbar,...sharePanels);const downloadStatus=P('','feedback');downloadStatus.classList.add('share-status');downloadStatus.setAttribute('role','status');shareSection.append(downloadStatus);
 const styles={forest:{label:'草木绿',bg:'#293e2b',ink:'#f3f3ea',accent:'#d8ef98',muted:'#d0dac6'},paper:{label:'纸白',bg:'#f4f0e7',ink:'#293e2b',accent:'#536b3e',muted:'#526148'},purple:{label:'暮紫',bg:'#e8dff0',ink:'#493653',accent:'#745489',muted:'#63516e'}};let styleKey='forest';const quotes=[...new Set(originals)];const savedQuotes=shareItems.map(()=>originals[0]||null);let selectedQuote=savedQuotes[0];const custom=E('div','share-customize'),swatches=E('div','share-swatches'),nextQuote=E('button','share-next');
 swatches.setAttribute('role','group');swatches.setAttribute('aria-label','选择卡片配色');const colorButtons=[];
 for(const [key,v] of Object.entries(styles)){const b=E('button','share-swatch');b.type='button';b.setAttribute('aria-label',v.label);b.title=v.label+' · 换个颜色，看看月相';b.dataset.style=key;b.style.setProperty('--swatch',v.bg);b.append(E('span'));b.addEventListener('click',()=>{changeMoon(key);downloadStatus.textContent='已换成'+v.label+'。'});swatches.append(b);colorButtons.push(b)}
-nextQuote.type='button';nextQuote.setAttribute('aria-label','再换一句');nextQuote.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a7.5 7.5 0 0 0-13-3L3 9m0-5v5h5M5 15a7.5 7.5 0 0 0 13 3l3-3m0 5v-5h-5"/></svg>';nextQuote.append(E('span','','再换一句'));
+nextQuote.type='button';nextQuote.setAttribute('aria-label','换一句描述');nextQuote.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a7.5 7.5 0 0 0-13-3L3 9m0-5v5h5M5 15a7.5 7.5 0 0 0 13 3l3-3m0 5v-5h-5"/></svg>';nextQuote.append(E('span','','换一句描述'));
 custom.append(nextQuote,swatches);shareSection.append(custom);
 function fitQuotes(){
  for(const panel of sharePanels){
@@ -344,7 +344,10 @@ function fitQuotes(){
 window.addEventListener('resize',fitQuotes);
 document.fonts.ready.then(fitQuotes);
 const updateShare=()=>{closePreview();savedQuotes[shareIndex]=selectedQuote;const c=styles[styleKey];colorButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===styleKey)));sharePanels.forEach((panel,i)=>{panel.dataset.style=styleKey;
-panel.style.setProperty('--logo-filter',styleKey==='forest'?'invert(1)':'none');panel.style.setProperty('--share-bg',c.bg);panel.style.setProperty('--share-ink',c.ink);panel.style.setProperty('--share-accent',c.accent);panel.style.setProperty('--share-muted',c.muted);panel.querySelector('.share-quote').textContent=savedQuotes[i]||shareItems[i].title});cancelAnimationFrame(frame);paintMoon(phase);fitQuotes()};
+panel.style.setProperty('--logo-filter',styleKey==='forest'?'invert(1)':'none');panel.style.setProperty('--share-bg',c.bg);panel.style.setProperty('--share-ink',c.ink);panel.style.setProperty('--share-accent',c.accent);panel.style.setProperty('--share-muted',c.muted);const text=savedQuotes[i]||shareItems[i].title;
+panel.querySelector('.share-quote').textContent=text;
+const invite=panel.querySelector('.share-invite');
+if(invite)invite.textContent=notes.invites?.[originals.indexOf(text)]||notes.invite||''});cancelAnimationFrame(frame);paintMoon(phase);fitQuotes()};
 bindTabs(stabs,shareButtons,sharePanels,i=>{
  shareIndex=i;fitQuotes();
  selectedQuote=savedQuotes[i]||null;
@@ -474,7 +477,9 @@ if(closing.quote)paragraph(letter,closing.quote.text,'letter-quote',closing.quot
 paragraph(letter,closing.response||'谢谢你给那些还没想清楚的事，留了一点慢慢想的时间。','',closing);
 if(closing.everyday)paragraph(letter,closing.everyday.text,'',closing.everyday);
 letter.append(P(closing.messageIntro||'有些答案可以慢慢等。走进新年时，你也可以轻装一点。'));
-letter.append(P(closing.message||'新年快乐。愿你有时间做喜欢的事，也有人愿意听你慢慢讲。','letter-wish'));
+for(const para of (closing.message||'新年快乐。愿你有时间做喜欢的事，也有人愿意听你慢慢讲。').split(/\n\s*\n/)){
+ if(para.trim())letter.append(P(para.trim(),'letter-wish'));
+}
 letter.append(P('一直听你说的 Moonix','signature'));end.append(letter);
 
 if(sources.size){const list=E('details','source-list');list.append(E('summary','','记录索引 · '+sources.size+' 条'));sources.forEach(x=>append(list,append(E('article'),E('time','meta',x.date),E('h4','',x.title),P(x.excerpt))));root.append(list)}

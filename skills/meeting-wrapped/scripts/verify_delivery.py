@@ -16,6 +16,20 @@ def main():
     if pages is None and not data['meta'].get('demo') and any(
             '待办' in m['label'] or m['label'] in ('行动项','完成数','标记完成','已完成') for m in data['metrics']):
         raise SystemExit('Provide --todos for personal task counts or omit unverified metrics.')
+    notes=data.get('reflections',{})
+    invites=notes.get('invites',[])
+    quotes=data.get('myQuotes',[])
+    if not notes.get('hello','').strip():
+        raise SystemExit('Write a personal greeting in reflections.hello')
+    if quotes and data['persona'].get('code') and len(invites)!=len(quotes):
+        raise SystemExit('Give every quote a matching personal invitation in reflections.invites')
+    if any(not t.strip() for t in invites) or len(set(t.strip() for t in invites))!=len(invites):
+        raise SystemExit('Write distinct, nonempty invitations')
+    if not data['meta'].get('demo'):
+        for example in ('demo','interactive'):
+            sample=json.loads((Path(__file__).resolve().parents[1]/'examples'/(example+'.json')).read_text(encoding='utf-8'))
+            if notes['hello']==sample['reflections']['hello'] or set(invites).intersection(sample['reflections']['invites']):
+                raise SystemExit('Replace demo greetings and invitations with original copy for this reader')
     expected=build(data,system_fonts=True,todo_pages=pages)
     actual=args.html.read_text(encoding='utf-8')
     for key in ['report.css','report.js']:

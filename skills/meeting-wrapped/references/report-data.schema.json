@@ -59,6 +59,11 @@
           "minLength": 1,
           "maxLength": 48
         },
+        "invites": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type":"string","minLength":1,"maxLength":24}
+        },
         "invite": {
           "type": "string",
           "minLength": 1,

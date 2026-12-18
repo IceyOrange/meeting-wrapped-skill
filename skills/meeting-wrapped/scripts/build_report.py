@@ -281,12 +281,14 @@ def reading_summary(data):
     lines.append('05 分享给我的好朋友')
     if bridges.get('share'):lines.append(bridges['share'])
     lines.extend(q['text'] for q in data.get('myQuotes',[])[:1])
-    if notes.get('invite'):lines.append(notes['invite'])
+    if notes.get('invites'):lines.append(notes['invites'][0])
+    elif notes.get('invite'):lines.append(notes['invite'])
     lines.extend(['用浏览器打开，可查看完整回顾和分享卡片。','06 to be continue',
                   '亲爱的你，'])
     closing=data.get('closing',{})
     lines.extend(closing[k] for k in ('response','messageIntro') if closing.get(k))
-    lines.extend([closing.get('message','新年快乐。愿你有时间做喜欢的事，也有人愿意听你慢慢讲。'),'一直听你说的 Moonix'])
+    lines.extend(closing.get('message','新年快乐。愿你有时间做喜欢的事，也有人愿意听你慢慢讲。').split('\n\n'))
+    lines.append('一直听你说的 Moonix')
     return '<article class="reading-summary">'+''.join('<p>'+escape(line)+'</p>' for line in lines)+'</article>'
 
 def with_todos(data,pages):
@@ -369,6 +371,13 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
         persona['name']=persona['name'] or '会议中的你'
     if data.get('myQuotes'):
         data['myQuotes']=[dict(text=q['text'],sourceIds=q['sourceIds']) for q in data['myQuotes']]
+    notes=dict(data.get('reflections',{}))
+    if not notes.get('hello'):
+        name='' if data['meta'].get('demo') else data['meta'].get('displayName','')
+        notes['hello']=('嗨，'+name+'。' if name else '嗨，见字如面。')+'岁末了，想陪你回听几段声音。'
+    if not data.get('myQuotes'):
+        notes.pop('invites',None)
+    data=dict(data,reflections=notes)
     summary=topic_summary(data)
     data={k:v for k,v in data.items() if k!='topicRecords'}
     if summary:

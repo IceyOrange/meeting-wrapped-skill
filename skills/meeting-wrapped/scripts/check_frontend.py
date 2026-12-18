@@ -101,8 +101,9 @@ def main():
             assert q.locator('.share-swatch').count()==3
             assert q.locator('#share-panel-0 .share-vector,.share-art').count()==0
             old=q.locator('#share-panel-0 .share-quote').inner_text()
-            q.get_by_role('button',name='再换一句').click()
+            q.get_by_role('button',name='换一句描述').click()
             fresh=q.locator('#share-panel-0 .share-quote').inner_text()
+            assert q.locator('#share-panel-0 .share-invite').inner_text()==data['reflections']['invites'][1]
             assert fresh!=old and not q.locator('.share-customize select').count()
             assert q.locator('#share-panel-0 .share-code').inner_text()==data['persona']['code']
             with q.expect_download() as cycled:q.locator('.share-toolbar>.action').click()
