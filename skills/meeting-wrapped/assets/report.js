@@ -246,18 +246,22 @@ function paintMoon(p){
 let moonSeen=false;
 function changeMoon(key){
  moonSeen=true;
+ stopColorHint();
  const choices=[.18,.32,.5,.72,.9,1].filter(v=>Math.abs(v-phase)>.38);
  const start=Number(sharePanels[shareIndex].querySelector('[data-phase]').dataset.phase);phase=choices[Math.floor(Math.random()*choices.length)];
  styleKey=key;updateShare();
  animateMoon(start);
 }
-function animateMoon(start){
+function animateMoon(start,preview=false){
  cancelAnimationFrame(frame);
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- const time=performance.now();
+ const time=performance.now(),duration=preview?2400:1450;
  function tick(now){
-  const t=Math.max(0,Math.min(1,(now-time)/1100));
-  paintMoon(t===1?phase:start+(phase-start)*(.5-.5*Math.cos(Math.PI*t)));
+  const t=Math.max(0,Math.min(1,(now-time)/duration));
+  const eased=.5-.5*Math.cos(Math.PI*t);
+  // Start at the visible crescent, then quietly return to it.
+  const value=preview?start+.22*Math.sin(Math.PI*t)**2:start+(phase-start)*eased;
+  paintMoon(t===1?phase:value);
   if(t<1)frame=requestAnimationFrame(tick)
  }
  tick(time)
@@ -297,7 +301,7 @@ metrics.append(shareFooter());panel.append(metrics);panel.append(E('span','motif
 const styles={forest:{label:'草木绿',bg:'#293e2b',ink:'#f3f3ea',accent:'#d8ef98',muted:'#d0dac6'},paper:{label:'纸白',bg:'#f4f0e7',ink:'#293e2b',accent:'#536b3e',muted:'#526148'},purple:{label:'暮紫',bg:'#e8dff0',ink:'#493653',accent:'#745489',muted:'#63516e'}};let styleKey='forest';const quotes=[...new Set(originals)];const savedQuotes=shareItems.map(()=>originals[0]||null);let selectedQuote=savedQuotes[0];const custom=E('div','share-customize'),quoteLabel=E('label','','我的原话'),quoteSelect=E('select'),swatches=E('div','share-swatches'),nextQuote=E('button','share-next');
 quoteSelect.setAttribute('aria-label','选择已展示的金句');quoteLabel.hidden=quotes.length<2;for(const text of quotes){const o=E('option','',text);o.value=text;quoteSelect.append(o)}if(selectedQuote)quoteSelect.value=selectedQuote;
 swatches.setAttribute('role','group');swatches.setAttribute('aria-label','选择卡片配色');const colorButtons=[];
-for(const [key,v] of Object.entries(styles)){const b=E('button','share-swatch');b.type='button';b.setAttribute('aria-label',v.label);b.title=v.label;b.dataset.style=key;b.style.setProperty('--swatch',v.bg);b.append(E('span'));b.addEventListener('click',()=>{changeMoon(key);downloadStatus.textContent='已换成'+v.label+'。'});swatches.append(b);colorButtons.push(b)}
+for(const [key,v] of Object.entries(styles)){const b=E('button','share-swatch');b.type='button';b.setAttribute('aria-label',v.label);b.title=v.label+' · 换个颜色，看看月相';b.dataset.style=key;b.style.setProperty('--swatch',v.bg);b.append(E('span'));b.addEventListener('click',()=>{changeMoon(key);downloadStatus.textContent='已换成'+v.label+'。'});swatches.append(b);colorButtons.push(b)}
 nextQuote.type='button';nextQuote.setAttribute('aria-label','换一句已展示的金句');nextQuote.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a7.5 7.5 0 0 0-13-3L3 9m0-5v5h5M5 15a7.5 7.5 0 0 0 13 3l3-3m0 5v-5h-5"/></svg>';nextQuote.append(E('span','','换一句'));
 quoteLabel.append(quoteSelect);custom.append(quoteLabel,nextQuote,swatches);shareSection.append(custom);
 function fitQuotes(){
@@ -326,6 +330,21 @@ const animateQuote=()=>sharePanels.forEach(panel=>{const q=panel.querySelector('
 quoteSelect.addEventListener('change',()=>{selectedQuote=quoteSelect.value||null;updateShare();animateQuote();downloadStatus.textContent='金句已更新，下载时会一起保存。'});
 nextQuote.hidden=quotes.length<2;nextQuote.addEventListener('click',()=>{const now=selectedQuote||shareItems[shareIndex].title,index=quotes.indexOf(now);selectedQuote=quotes[(index+1)%quotes.length];quoteSelect.value=selectedQuote;updateShare();animateQuote();downloadStatus.textContent='已换成另一句，下载时会一起保存。'});updateShare();
 
+// Wait for the palette itself to be visible on short screens.
+let hintObserver;
+function stopColorHint(){
+ hintObserver?.disconnect();
+ swatches.classList.remove('hint-colors');
+}
+if('IntersectionObserver' in window){
+ hintObserver=new IntersectionObserver(entries=>{
+  if(entries.some(e=>e.intersectionRatio>=.9)){
+   hintObserver.disconnect();
+   swatches.classList.add('hint-colors');
+  }
+ },{threshold:.9});
+ hintObserver.observe(swatches);
+}
 // Start when the card is actually in view, including embedded webviews.
 function revealMoon(){
  const rect=sharePanels[shareIndex].getBoundingClientRect();
@@ -334,7 +353,7 @@ function revealMoon(){
  window.removeEventListener('resize',revealMoon);
  if(moonSeen)return;
  moonSeen=true;
- animateMoon(1);
+ animateMoon(phase,true);
 }
 window.addEventListener('scroll',revealMoon,{passive:true});
 window.addEventListener('resize',revealMoon);

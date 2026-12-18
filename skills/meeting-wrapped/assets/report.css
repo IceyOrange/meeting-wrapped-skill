@@ -283,3 +283,13 @@ h1,h2,h3,h4,blockquote,.persona-line,.letter-response .letter-message,p{text-wra
  .share .motif{left:73%}
  #share-panel-0 .card-heading{grid-column:1/-1;width:74%}
 }
+
+@media (prefers-reduced-motion:no-preference){
+ .hint-colors .share-swatch span{animation:palette-hint 1.4s ease-in-out .65s 1}
+ .hint-colors .share-swatch:nth-child(2) span{animation-delay:.86s}
+ .hint-colors .share-swatch:nth-child(3) span{animation-delay:1.07s}
+ @keyframes palette-hint{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 0 transparent}
+  48%{transform:scale(1.13);box-shadow:0 0 0 5px rgba(92,103,90,.13)}
+ }
+}

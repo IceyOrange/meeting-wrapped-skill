@@ -20,11 +20,17 @@ def main():
                 .observe(moon,{childList:true});
               moon.parentElement.scrollIntoView({block:'center',behavior:'instant'});
             }""")
+            page.locator('.share-swatches').scroll_into_view_if_needed()
+            page.wait_for_selector('.hint-colors', timeout=3000)
+            animations = page.locator('.share-swatches').evaluate(
+                'el => el.getAnimations({subtree:true}).filter(a=>a.animationName==="palette-hint").length')
+            assert animations == (0 if motion == 'reduce' else 3)
             for style in [None, 'paper', 'paper', 'forest']:
                 if style:
                     page.evaluate('framesSeen.clear()')
                     page.locator(f'.share-swatch[data-style="{style}"]').click()
-                page.wait_for_timeout(1350)
+                    assert not page.locator('.hint-colors').count()
+                page.wait_for_timeout(1650 if style else 2600)
                 count = page.evaluate('framesSeen.size')
                 assert count <= 1 if motion == 'reduce' else count >= 4, (width, motion, style, count)
             page.close()
