@@ -987,6 +987,11 @@
             },
             "minItems": 1,
             "maxItems": 3
+          },
+          "eventExcerpt": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 160
           }
         },
         "required": [

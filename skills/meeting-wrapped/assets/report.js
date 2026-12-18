@@ -17,7 +17,7 @@ function tabButton(label,id,panel){const b=E('button','',label);b.id=id;b.type='
 if(d.meta.demo){const banner=P('虚构演示数据 · 仅用于检验版式，不代表任何真实用户','demo-banner');document.body.prepend(banner)}
 document.title=d.meta.title||'Meeting Wrapped';document.getElementById('report-date').textContent='截至 '+d.meta.cutoff;document.querySelector('.print').addEventListener('click',()=>print());
 const hero=E('header','hero');append(hero,E('h1','',d.overview.headline));paragraph(hero,d.overview.description,'hero-description');const heroSurface=E('div','hero-surface'),heroNumber=E('div','hero-number');append(heroNumber,E('div','metric-label',d.overview.durationLabel));if(d.overview.hours!==undefined){const hn=E('strong','value',d.overview.hours);hn.append(E('span','unit','小时'));heroNumber.append(hn);if(d.overview.days!==undefined)heroNumber.append(P('凝固了约 '+d.overview.days+' 天的岁月。'))}else heroNumber.append(P('时长暂未提供，先从记录里的主题开始回看。'));paragraph(heroNumber,d.overview.caption,'meta hero-caption',d.overview);const wave=E('div','wave');wave.setAttribute('aria-hidden','true');[16,32,54,78,112,142,176,134,96,56,92,145,195,156,110,78,112,170,135,95,60,38].forEach(n=>{const x=E('span');x.style.setProperty('--h',n+'px');wave.append(x)});append(heroSurface,heroNumber,wave);append(hero,heroSurface,P(d.meta.range+' · '+d.meta.timezone,'scope'));root.append(hero);
-const pc=chapter('personality','我的会议人格','','purple'),persona=E('div','persona'),lead=E('div');append(lead,E('h3','',d.persona.name),P(d.persona.tagline,'persona-line'));paragraph(lead,d.persona.summary,'persona-summary',{note:d.persona.note,sourceIds:d.persona.sourceIds});if(d.persona.fallbackReason)paragraph(lead,'MeetingBTI 还差几条线索。'+d.persona.fallbackReason,'persona-reason');persona.append(lead);
+const pc=chapter('personality','我的会议人格','','purple'),persona=E('div','persona'),lead=E('div');lead.append(E('h3','',d.persona.name));if(d.persona.tagline)lead.append(P(d.persona.tagline,'persona-line'));if(d.persona.summary)paragraph(lead,d.persona.summary,'persona-summary',{note:d.persona.note,sourceIds:d.persona.sourceIds});if(d.persona.fallbackReason)paragraph(lead,d.persona.fallbackReason,'persona-reason');persona.append(lead);
 const palettes={EI:['#f5e8d4','#8b5928','内省与交流'],SN:['#eee3f4','#745489','联想与系统'],TF:['#e3eee5','#3f6b56','依据与逻辑'],JP:['#e2edf4','#3e6683','探索与章法']};
 if(A(d.persona.axes).length){const side=E('div'),tabs=E('div','axis-tabs'),panels=[],buttons=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看四维依据');d.persona.axes.forEach((axis,i)=>{const panel=E('article','axis-panel');panel.id='axis-'+axis.key;append(panel,E('h4','',axis.title));paragraph(panel,axis.description,'axis-description',axis);const button=tabButton('', 'axis-tab-'+axis.key,panel);button.className='axis-tab';const colors=palettes[axis.key];button.style.setProperty('--letter-ink',colors[1]);const glyph=E('span','axis-letter',axis.letter);glyph.dataset.letter=axis.letter;glyph.style.setProperty('--fill',({1:34,2:67,3:100})[axis.support]+'%');glyph.setAttribute('aria-hidden','true');append(button,glyph,E('small','',colors[2]));button.setAttribute('aria-label',axis.key+'：'+axis.letter+'，查看依据');tabs.append(button);buttons.push(button);panels.push(panel)});const legend=E('div','confidence','判断把握');
 for(const [i,label] of ['低','中','高'].entries()){
@@ -85,8 +85,9 @@ function heatmap(panel,r){
  }
  const keys=[...months.keys()].sort();
  const monthIndex=k=>Number(k.slice(0,4))*12+Number(k.slice(-2));
- const span=keys.length?monthIndex(keys[keys.length-1])-monthIndex(keys[0])+1:r.months.length;
- if(r.monthBasis!=='startCount'||r.timeSampleCount<30||span<3)return false;
+ const monthNumbers=r.months.map(m=>parseInt(m.label,10));
+ const span=keys.length?monthIndex(keys[keys.length-1])-monthIndex(keys[0])+1:Math.max(...monthNumbers)-Math.min(...monthNumbers)+1;
+ if(r.monthBasis!=='startCount'||span<3)return false;
  const grid=E('div','heat-grid'),legend=E('div','heat-key'),readout=E('span');
  const max=Math.max(...(dates.length?dates.map(x=>x.count):r.months.map(x=>x.value)));
  const shade=n=>n?Math.ceil(n/max*4):0;
@@ -162,14 +163,14 @@ for(const t of A(d.progress)){
  const a=E('article','progress-topic'),intro=E('div','progress-intro');
  if(t.meetingCount!==undefined)intro.append(E('span','meta',t.meetingCount+' 条相关会议'));
  intro.append(E('h3','',t.title));
- if(t.description)paragraph(intro,t.description,'',t);
+ if(t.description&&t.description!==t.title)paragraph(intro,t.description,'',t);
  a.append(intro);
  if(t.steps.length){
   const list=E('ol','topic-turns');
   for(const step of t.steps){
    const row=E('li');row.append(E('strong','',step.label));
    paragraph(row,step.text,'',{sourceIds:step.sourceIds,note:[step.detail,step.note].filter(Boolean).join(' ')});
-   if(step.task)row.append(append(E('div','progress-task'),E('b','','关键任务'),E('span','',step.task)));
+   if(step.task&&step.task!==step.text)row.append(append(E('div','progress-task'),E('b','','关键任务'),E('span','',step.task)));
    list.append(row);
   }
   a.append(list);
@@ -186,7 +187,7 @@ if(A(d.recall).length&&d.themes.length){
  themes.append(game);
  function ask(index){
   const item=d.recall[index];
-  stage.replaceChildren(E('span','recall-step','回忆小题  '+(index+1)+' / '+d.recall.length),P(item.question,'recall-question'));feedback.replaceChildren();
+  stage.replaceChildren(E('span','recall-step',sources.get(item.sourceIds[0]).date+(d.recall.length>1?'　'+(index+1)+' / '+d.recall.length:'')),P(item.question,'recall-question'));feedback.replaceChildren();
   const options=E('div','recall-options');
   stage.append(options);
   item.options.forEach((label,i)=>{
@@ -369,49 +370,6 @@ download.addEventListener('click',async()=>{
  finally{clearTimeout(timer)}
 });
 
-// Never infer a missing preference from another speaker or from a default type.
-if(!d.persona.code){
- const prompts=[
-  ['EI','刚遇到一个没想透的问题，你更习惯怎么开始？','找人聊聊，边说边理清','先自己想一轮，再交流'],
-  ['SN','接手陌生的事情，你通常先看什么？','找个具体例子，看看怎么做','找出背后的规律，想想还能怎么做'],
-  ['TF','两个方案各有道理，什么更容易让你拍板？','哪一个更符合一致的判断标准','哪一个更照顾相关人的处境'],
-  ['JP','时间还充足，你通常怎么推进？','早点定下步骤，按计划推进','多试几种，留些调整空间']
- ];
- const answers={...d.persona.known},area=E('div','preference-panel'),slots=E('div','preference-slots'),turn=E('div');
- const missing=prompts.filter(([key])=>!answers[key]);
- const tiles=prompts.map(([key])=>{
-  const tile=E('strong','',answers[key]||key.split('').join('/'));
-  tile.style.background=palettes[key][0];tile.style.color=palettes[key][1];slots.append(tile);return tile;
- });
- turn.setAttribute('aria-live','polite');area.append(slots,turn);persona.append(area);
- const names={ISTJ:'细节校对员',ISFJ:'交接守护者',INFJ:'弦外音捕手',INTJ:'路线设计师',ISTP:'故障侦探',ISFP:'体验试吃员',INFP:'初衷收藏家',INTP:'前提侦探',ESTP:'现场实验员',ESFP:'场景还原师',ENFP:'灵感接力手',ENTP:'假设翻面手',ESTJ:'行动编排师',ESFJ:'协作接线员',ENFJ:'共识翻译官',ENTJ:'取舍掌舵人'};
- function askPreference(index){
-  turn.replaceChildren();
-  if(index===missing.length){
-   const code=prompts.map(([k])=>answers[k]).join('');
-   const caption=names[code];
-   lead.querySelector('h3').textContent=caption;
-   lead.querySelector('.persona-line').textContent='你的 MeetingBTI · '+code;
-   lead.querySelector('.persona-reason')?.remove();
-   turn.append(P((missing.length===4?'来自你的四个选择':'结合记录和你的选择')+' · 仅在本页生效','meta'));
-   const heading=sharePanels[0].querySelector('.card-heading');
-   heading.querySelector('.share-code').textContent=code;
-   heading.append(P(caption,'share-caption'));closePreview();
-   return;
-  }
-  const [key,question,...options]=missing[index];
-  turn.append(P('补充偏好 · '+(index+1)+' / '+missing.length,'meta'),E('h4','',question));
-  options.forEach((answer,i)=>{
-   const b=E('button','',answer);b.type='button';
-   b.onclick=()=>{
-    answers[key]=key[i];tiles[prompts.indexOf(missing[index])].textContent=key[i];
-    askPreference(index+1);
-   };
-   turn.append(b);
-  });
- }
- askPreference(0);
-}
 const end=chapter('closing','to be continue','','green');
 const letter=E('article','personal-letter'),closing=d.closing||{};
 letter.append(P('亲爱的'+(d.meta.demo?'你':d.meta.displayName||'你')+'，','salutation'));

@@ -245,8 +245,7 @@ def reading_summary(data):
     lines.extend([overview['headline'],overview['description'],'01 我的会议人格',
                   (persona.get('code','')+' '+persona['name']).strip(),persona['tagline']])
     if persona.get('fallbackReason'):
-        slots='  ·  '.join(persona.get('known',{}).get(key,'/'.join(key)) for key in ('EI','SN','TF','JP'))
-        lines.extend(['MeetingBTI  '+slots,persona['summary'],persona['fallbackReason'],'请在浏览器打开，补充未确定的偏好。'])
+        lines.extend([persona['summary'],persona['fallbackReason']])
     lines.append('02 我的节奏')
     lines.extend(m['label']+'  '+str(m['value'])+m.get('unit','') for m in data['metrics'])
     if data.get('topicSummary'):
@@ -281,9 +280,19 @@ def build(data,full_fonts=False,logo=None,system_fonts=False):
                                     fallbackReason='这份报告没有提供可核对的个人发言分析。'))
     validate(data,schema,schema)
     sources={s['id']:s for s in data['sources']}
+    memories=[]
     for q in data.get('recall',[]):
         if len(set(x.strip() for x in q['options']))!=len(q['options']) or q['answer']>=len(q['options']):
             raise ValueError('Recall options must be distinct and include the answer')
+        # Only play memories with a dated, verbatim piece of supporting context.
+        source=sources.get(q['sourceIds'][0],{})
+        proof=q.get('eventExcerpt','').strip()
+        if not proof:
+            continue
+        if not source.get('date') or proof not in source.get('excerpt','') or q['options'][q['answer']] not in proof:
+            raise ValueError('Recall answer must occur in the dated source excerpt')
+        memories.append({k:v for k,v in q.items() if k!='eventExcerpt'})
+    data=dict(data,recall=memories)
     for q in data.get('myQuotes',[]):
         if not q['text'].strip() or q['text'] not in sources.get(q['sourceIds'][0],{}).get('excerpt',''):
             raise ValueError('Personal quote must match the cited source excerpt')
@@ -296,6 +305,16 @@ def build(data,full_fonts=False,logo=None,system_fonts=False):
     data=dict(data,persona=prepare(data['persona']))
     check_references(data);check_content_contract(data)
     data=dict(data,persona=calibrated(data["persona"]))
+    persona=data['persona']
+    if persona.get('code'):
+        code=persona['code']
+        seen=set()
+        for field in ('name','tagline','summary'):
+            text=re.sub(r'(?i)(?:你的\s*)?(?:MeetingBTI\s*[·：:｜-]?\s*)?\b'+code+r'\b','',persona[field]).strip(' ·：:｜—-')
+            key=re.sub(r'[\s。！？!?,，.]','',text)
+            persona[field]='' if key in seen else text
+            seen.add(key)
+        persona['name']=persona['name'] or '会议中的你'
     if data.get('myQuotes'):
         data['myQuotes']=[dict(text=q['text'],sourceIds=q['sourceIds']) for q in data['myQuotes']]
     summary=topic_summary(data)

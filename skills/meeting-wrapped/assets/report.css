@@ -264,9 +264,3 @@ h1,h2,h3,h4,blockquote,.persona-line,.letter-response .letter-message,p{text-wra
  #report-content .voice-line{font-size:17px}
  #report-content .egg{gap:16px}
 }
-.preference-panel{min-width:0}
-.preference-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:20px}
-.preference-slots strong{padding:16px 0;border-radius:14px;text-align:center;font-size:clamp(20px,3vw,32px);box-shadow:inset 0 0 0 1px #fff9}
-.preference-panel h4{font-size:17px;line-height:1.6;margin:4px 0 12px}
-.preference-panel button{display:block;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:12px;background:#fffd;color:#423451;text-align:left;font:inherit;padding:12px;cursor:pointer}
-.preference-panel button:hover{background:#fff}

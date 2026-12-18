@@ -71,3 +71,13 @@ class InteractiveTests(unittest.TestCase):
         days.append(days[0])
         with self.assertRaisesRegex(ValueError,'Duplicate dailyStarts'):
             self.render()
+
+    def test_recall_needs_source_match(self):
+        self.data['recall'][0]['eventExcerpt']='这次讨论并没有说过这段话。'
+        with self.assertRaisesRegex(ValueError,'dated source'):
+            self.render()
+
+    def test_no_recall_without_evidence(self):
+        for q in self.data['recall']:
+            q.pop('eventExcerpt')
+        self.assertIn('"recall":[]',self.render())

@@ -82,6 +82,6 @@ python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
 
 [互动样例](skills/meeting-wrapped/examples/interactive.json) 展示本人原话、不同场景、话题变化和回忆小题。使用构建示例时将 demo.json 换为 interactive.json。运行 scripts/check_interactive.py 检查交互。新报告缺少完整四维时，页面和静态摘要都保留原因。
 
-### 会议人格补全
+### 直接展示会议人格
 
-已有完整记录时直接展示四字母。缺少依据的维度逐个补充情境选择，已有证据保留。完成后更新分享卡，无需联网，刷新会重置选择。运行 `python skills/meeting-wrapped/scripts/check_completion.py` 检查全部 16 种结果及部分维度已知时的组合。
+01 根据个人表达直接展示结果，不提供补答或手动改型。按月视图根据首尾自然月跨度切换，满三个自然月使用热力图。03 的回忆题需要带日期的来源和能核对答案的 eventExcerpt。运行 `python skills/meeting-wrapped/scripts/check_completion.py` 检查人格与月视图边界。
