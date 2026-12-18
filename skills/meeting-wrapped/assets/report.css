@@ -264,3 +264,12 @@ h1,h2,h3,h4,blockquote,.persona-line,.letter-response .letter-message,p{text-wra
  #report-content .voice-line{font-size:17px}
  #report-content .egg{gap:16px}
 }
+
+#rhythm .longest-recording{margin:16px 0 24px;border-radius:16px;background:#244e63;color:white}
+#rhythm .longest-recording summary{display:grid;grid-template-columns:1fr 34px;align-items:center;gap:14px;padding:17px 20px;font:600 clamp(17px,1.7vw,21px)/1.5 var(--sans);text-wrap:balance;color:inherit}
+.longest-recording summary::-webkit-details-marker{display:none}
+#rhythm .longest-recording summary:after{display:grid;place-items:center;width:34px;height:34px;margin:0;border-radius:50%;background:#d8ef98;color:#183947;font:500 22px/1 var(--sans)}
+#rhythm .longest-recording summary:focus-visible{outline:3px solid #2b7156;outline-offset:4px;border-radius:16px}
+#rhythm .longest-answer{color:#203d4b;background:#f9fcfd;padding:18px 20px;border-radius:0 0 16px 16px}
+#rhythm .longest-value{font-weight:600;overflow-wrap:anywhere}
+@media(max-width:480px){#rhythm .longest-recording summary{padding:14px 16px;gap:10px}}
