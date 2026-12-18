@@ -48,9 +48,8 @@ class InteractiveTests(unittest.TestCase):
     def test_progress(self):
         report=group_progress(self.data)
         self.assertEqual(len(report['progress'][0]['steps']),2)
-        self.assertEqual(report['echoes'],[])
-        self.data['echoes'][0]['after']['sourceIds']=['demo-3']
-        self.assertEqual(len(group_progress(self.data)['echoes']),1)
+        self.data['echoes']=[{'title':'obsolete-echo'}]
+        self.assertNotIn('obsolete-echo',build(self.data,system_fonts=True))
 
     def test_legacy_milestones(self):
         for m in self.data['milestones']:

@@ -223,7 +223,6 @@ for(const t of A(d.progress)){
 }
 themes.append(tg);respond(themes,notes.themes);
 if(!tg.childElementCount)themes.append(P('当前记录还不足以归纳稳定的主题。','scope'));
-if(A(d.echoes).length){const s=append(E('aside','echoes'),E('h3','','想法的回声')),tabs=E('div','tabs'),buttons=[],panels=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看想法呼应');d.echoes.forEach((x,i)=>{const panel=E('article','echo-panel');panel.id='echo-panel-'+i;for(const [index,part] of [x.before,x.after].entries()){const block=append(E('div'),E('time','meta',part.date),E('h3','',part.title));paragraph(block,part.description,'',part);panel.append(block);if(index===0)panel.append(P('同一个问题，换了个入口','echo-bridge'))}const button=tabButton(x.label,'echo-tab-'+i,panel);tabs.append(button);buttons.push(button);panels.push(panel)});s.append(tabs,...panels);themes.append(s);bindTabs(tabs,buttons,panels)}
 if(A(d.recall).length&&d.themes.length){
  const game=E('aside','recall'),stage=E('div'),feedback=E('div');
  feedback.setAttribute('aria-live','polite');
@@ -255,7 +254,7 @@ if(A(d.recall).length&&d.themes.length){
  }
  ask(0);
 }
-const ins=chapter('inspiration','我的非主流',bridges.life,'amber'),egg=E('div','egg'),eggLead=append(E('div','egg-lead'),E('h3','',d.inspiration.title),P(d.inspiration.description)),eggItems=E('div','egg-stories');A(d.inspiration.items).forEach(x=>{const item=append(E('article','egg-item'),E('time','meta',x.date));const title=E('h4','',x.title);info(title,x);append(item,title,P(x.description));eggItems.append(item)});append(egg,eggLead,eggItems.childElementCount?eggItems:null);ins.append(egg);respond(ins,notes.life);
+const ins=chapter('inspiration','我的碎碎念',bridges.life,'amber'),egg=E('div','egg'),eggLead=append(E('div','egg-lead'),E('h3','',d.inspiration.title),P(d.inspiration.description)),eggItems=E('div','egg-stories');A(d.inspiration.items).forEach(x=>{const item=append(E('article','egg-item'),E('time','meta',x.date));const title=E('h4','',x.title);info(title,x);append(item,title,P(x.description));eggItems.append(item)});append(egg,eggLead,eggItems.childElementCount?eggItems:null);ins.append(egg);respond(ins,notes.life);
 
 
 function shareFooter(){

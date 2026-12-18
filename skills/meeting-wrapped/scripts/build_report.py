@@ -235,12 +235,7 @@ def group_progress(data):
     for t in topics:
         if all(re.fullmatch(r'\d{4}\.\d{2}\.\d{2}',stamp(v)) for v in t['steps']):
             t['steps'].sort(key=stamp)
-    scopes=[set(t.get('sourceIds',[])).union(*(v['sourceIds'] for v in t['steps'])) for t in topics if t.get('description')]
-    def distinct(e):
-        pair=set(e['before'].get('sourceIds',[])+e['after'].get('sourceIds',[]))
-        return bool(pair) and not any(pair<=scope for scope in scopes)
-    return dict(data,progress=topics,echoes=[e for e in data.get('echoes',[]) if distinct(e)])
-
+    return dict(data,progress=topics)
 
 def reading_summary(data):
     """Remain readable if a viewer strips or blocks script execution."""
@@ -273,7 +268,7 @@ def reading_summary(data):
         for v in topic['steps']:
             lines.append(' · '.join(filter(None,[v['label'],v['text'],v.get('task')])))
     if notes.get('themes'):lines.append(notes['themes'])
-    lines.append('04 我的非主流')
+    lines.append('04 我的碎碎念')
     if bridges.get('life'):lines.extend(bridges['life'].splitlines())
     lines.extend([data['inspiration']['title'],data['inspiration']['description']])
     for entry in data['inspiration']['items']:
@@ -333,6 +328,7 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
     if not data.get('persona'):
         data=dict(data,persona=dict(name='会议中的你',tagline='回看讨论里的选择。',summary='',
                                     fallbackReason='这份报告没有提供可核对的个人发言分析。'))
+    data={k:v for k,v in data.items() if k!='echoes'}  # Accept older reports.
     validate(data,schema,schema)
     sources={s['id']:s for s in data['sources']}
     memories=[]

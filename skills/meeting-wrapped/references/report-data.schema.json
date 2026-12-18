@@ -738,29 +738,6 @@
         "additionalProperties": false
       }
     },
-    "echoes": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "label": {
-            "type": "string"
-          },
-          "before": {
-            "$ref": "#/$defs/part"
-          },
-          "after": {
-            "$ref": "#/$defs/part"
-          }
-        },
-        "required": [
-          "label",
-          "before",
-          "after"
-        ],
-        "additionalProperties": false
-      }
-    },
     "inspiration": {
       "type": "object",
       "properties": {

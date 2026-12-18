@@ -17,12 +17,12 @@ def main():
    name,tagline=library[x['persona']['code']][i:i+2]
    x['persona'].update(name=name,tagline=tagline,facets=[dict(label='讨论时',text='先把问题说清楚。',sourceIds=['demo-1']),dict(label='验证时',text='用一个任务试试原型。',sourceIds=['demo-2'])])
    cases.append(('type-'+''.join(letters)+str(i),copy.deepcopy(x)))
- for key in ['milestones','rhythm','echoes','closing','share']:
+ for key in ['milestones','rhythm','closing','share']:
   x=copy.deepcopy(data);x.pop(key)
   cases.append(('without-'+key,x))
  x=copy.deepcopy(data);x['persona'].pop('axes');x['persona'].pop('code');x['persona']['fallbackReason']='仅有外部材料，缺少可确认的本人发言或个人文字，尚不能完成四维分析。';cases.append(('explicit-fallback',x))
  x=copy.deepcopy(x)
- for key in ['milestones','rhythm','extremes','extremesScope','speaking','echoes','questions','quiz','closing','share']:x.pop(key,None)
+ for key in ['milestones','rhythm','extremes','extremesScope','speaking','questions','quiz','closing','share']:x.pop(key,None)
  x.pop('myQuotes',None);x.pop('topicRecords',None);x['themes']=[];x['sources']=[];x['inspiration']['items']=[];x['overview'].pop('hours');x['overview'].pop('days');x['persona'].pop('sourceIds',None)
  x['persona'].pop('facets',None)
  cases.append(('minimal',x))

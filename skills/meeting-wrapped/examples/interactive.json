@@ -593,46 +593,6 @@
       ]
     }
   ],
-  "echoes": [
-    {
-      "label": "整理与查找",
-      "before": {
-        "date": "07.08",
-        "title": "先把反馈放在一起。",
-        "description": "虚构提案：把同一主题的信息连起来。",
-        "sourceIds": [
-          "demo-1"
-        ]
-      },
-      "after": {
-        "date": "08.05",
-        "title": "需要时，能不能找到它？",
-        "description": "虚构原型讨论：用检索任务检查整理方式。",
-        "sourceIds": [
-          "demo-2"
-        ]
-      }
-    },
-    {
-      "label": "表达与场景",
-      "before": {
-        "date": "07.15",
-        "title": "让别人听懂这个想法。",
-        "description": "虚构内容讨论关注说明方式。",
-        "sourceIds": [
-          "demo-3"
-        ]
-      },
-      "after": {
-        "date": "08.05",
-        "title": "把它放进一个真实任务。",
-        "description": "虚构讨论用具体任务验证表达。",
-        "sourceIds": [
-          "demo-2"
-        ]
-      }
-    }
-  ],
   "inspiration": {
     "title": "散步时的问号，咖啡里的两秒",
     "description": "同一条随记里，还有一个从散步路上带回来的念头。",
