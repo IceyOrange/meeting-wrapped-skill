@@ -1,4 +1,5 @@
 """Check painted pixels, including the all-high case. Needs Pillow and Playwright."""
+import re
 import io
 import json
 import shutil
@@ -32,6 +33,16 @@ def main():
                     counts.append(pixels)
                 for letter,series in zip(letters,zip(*counts)):
                     assert all(a<b for a,b in zip(series,series[1:])),(width,letter,series)
+            for random_value in [0,0.99999]:
+                page.evaluate('''r=>{Math.random=()=>r}''', random_value)
+                sample=re.sub(r'"fillPercent":[0-9.]+','"fillPercent":80',html)
+                page.set_content(sample)
+                glyph=page.locator('.axis-letter').first
+                expected='77%' if not random_value else '83%'
+                assert glyph.get_attribute('data-fill')==expected
+                page.locator('#axis-tab-TF').click()
+                assert glyph.get_attribute('data-fill')==expected
+                assert page.locator('.axis-percent').first.inner_text()=='80%'
             page.close()
         browser.close()
     print('All eight glyphs retain visible headroom at high confidence on mobile and desktop.')
