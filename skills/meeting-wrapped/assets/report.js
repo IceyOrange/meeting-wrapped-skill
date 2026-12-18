@@ -598,12 +598,10 @@ download.addEventListener('click',async()=>{
 const end=chapter('closing','to be continue','','green');
 const letter=E('article','personal-letter'),closing=d.closing||{};
 letter.append(P('亲爱的'+(d.meta.demo?'你':d.meta.displayName||'你')+'，','salutation'));
-if(closing.quote)paragraph(letter,closing.quote.text,'letter-quote',closing.quote);
-paragraph(letter,closing.response||'谢谢你给那些还没想清楚的事，留了一点慢慢想的时间。','',closing);
-if(closing.everyday)paragraph(letter,closing.everyday.text,'',closing.everyday);
-letter.append(P(closing.messageIntro||'有些答案可以慢慢等。走进新年时，你也可以轻装一点。'));
-for(const para of (closing.message||'新年快乐。愿你有时间做喜欢的事，也有人愿意听你慢慢讲。').split(/\n\s*\n/)){
- if(para.trim())letter.append(P(para.trim(),'letter-wish'));
+for(const block of d.letterBlocks){
+ const source=block.field==='response'?closing:closing[block.field];
+ const cls=block.field==='quote'?'letter-quote':block.field==='message'?'letter-wish':'';
+ paragraph(letter,block.text,cls,block.last&&typeof source==='object'?source:null);
 }
 letter.append(P('一直听你说的 Moonix','signature'));end.append(letter);
 

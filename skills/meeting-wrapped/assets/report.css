@@ -254,7 +254,7 @@ h1,h2,h3,h4,blockquote,.persona-line,.letter-response .letter-message,p{text-wra
 .egg-stories{display:grid;gap:12px}
 #report-content .egg-stories .egg-item{border:0;background:#fffaf0;border-radius:18px;padding:18px;margin:0}
 .personal-letter{max-width:38em;margin:0 auto;color:#34392c;font:400 clamp(17px,1.6vw,20px)/1.95 var(--serif);overflow-wrap:anywhere}
-.personal-letter p{font:inherit;margin:0 0 1em;text-wrap:pretty}
+.personal-letter p{font:inherit;margin:0 0 1em;white-space:normal;line-break:strict;word-break:normal;overflow-wrap:anywhere;text-wrap:pretty}
 .personal-letter .salutation{font-weight:600}
 .personal-letter .signature{text-align:right;font-size:.92em;margin:1.6em 0 0;color:#575d42}
 @media(max-width:600px){
@@ -303,7 +303,6 @@ svg.axis-letter text{font:600 54px Arial,sans-serif}
 
 .hero .greeting{font:500 clamp(15px,2vw,19px)/1.6 var(--sans);color:#52674b;margin:0 0 14px}
 #report-content .kind-word{font:500 clamp(15px,1.7vw,18px)/1.7 var(--sans);color:var(--chapter-ink);margin:16px 0 8px;max-width:36em;text-wrap:pretty}
-.letter-wish{white-space:pre-line}
 .share .share-invite{grid-column:1;grid-row:5;font:500 clamp(14px,1.7vw,18px)/1.5 var(--sans);color:var(--share-accent);margin:4px 0 12px}
 .share-invite+.share-metrics{grid-row:6}
 .share-next{font-size:14px}

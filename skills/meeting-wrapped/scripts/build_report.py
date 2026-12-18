@@ -261,6 +261,34 @@ def companion_card(pair,sources):
                 count=f'一起开了 {len(dates)} 场会',sourceIds=list(dates))
 
 
+def letter_paragraphs(text):
+    """Blank lines delimit paragraphs. A single line break is a soft wrap."""
+    text=re.sub(r'\\r\\n|\\[rn]|<br\s*/?>|\r\n?|\u2028','\n',text,flags=re.I)
+    text=text.replace('\u2029','\n\n').replace('\u200b','').replace('\ufeff','')
+    result=[]
+    for block in re.split(r'\n\s*\n',text):
+        block=block.strip()
+        if not block:
+            continue
+        # Keep word boundaries in English without adding spaces in Chinese.
+        block=re.sub(r'(?<=[A-Za-z0-9,.!?])[^\S\n]*\n[^\S\n]*(?=[A-Za-z0-9])',' ',block)
+        result.append(re.sub(r'[^\S\n]*\n[^\S\n]*','',block))
+    return result
+
+
+def letter_blocks(closing):
+    blocks=[]
+    for field,default in [('quote',''),('response','谢谢你给那些还没想清楚的事，留了一点慢慢想的时间。'),
+                          ('everyday',''),('messageIntro','有些答案可以慢慢等。走进新年时，你也可以轻装一点。'),
+                          ('message','新年快乐。愿你有时间做喜欢的事，也有人愿意听你慢慢讲。')]:
+        value=closing.get(field)
+        text=value.get('text') if isinstance(value,dict) else value
+        parts=letter_paragraphs(text or default)
+        for i,part in enumerate(parts):
+            blocks.append(dict(field=field,text=part,last=i==len(parts)-1))
+    return blocks
+
+
 def reading_summary(data):
     """Remain readable if a viewer strips or blocks script execution."""
     overview,persona=data['overview'],data['persona']
@@ -301,9 +329,7 @@ def reading_summary(data):
     elif notes.get('invite'):lines.append(notes['invite'])
     lines.extend(['用浏览器打开，可查看完整回顾和分享卡片。','06 to be continue',
                   '亲爱的你，'])
-    closing=data.get('closing',{})
-    lines.extend(closing[k] for k in ('response','messageIntro') if closing.get(k))
-    lines.extend(closing.get('message','新年快乐。愿你有时间做喜欢的事，也有人愿意听你慢慢讲。').split('\n\n'))
+    lines.extend(b['text'] for b in data['letterBlocks'])
     lines.append('一直听你说的 Moonix')
     return '<article class="reading-summary">'+''.join('<p>'+escape(line)+'</p>' for line in lines)+'</article>'
 
@@ -413,6 +439,7 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
         data['topicSummary']=summary
     data['metrics']=[dict(m,value=data['overview']['hours'],unit='小时') if m['label']=='累计音频时长' and 'hours' in data['overview'] else m for m in data['metrics']]
     data=group_progress(data)
+    data['letterBlocks']=letter_blocks(data.get('closing',{}))
     fallback=reading_summary(data)
     css=(ROOT/'assets/report.css').read_text(encoding='utf-8');js=(ROOT/'assets/report.js').read_text(encoding='utf-8');template=(ROOT/'assets/report.template.html').read_text(encoding='utf-8')
     payload=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('&','\\u0026').replace('<','\\u003c').replace('>','\\u003e').replace('\u2028','\\u2028').replace('\u2029','\\u2029')

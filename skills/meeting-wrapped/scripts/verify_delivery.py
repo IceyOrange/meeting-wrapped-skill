@@ -3,15 +3,15 @@ import argparse
 import json
 import re
 from pathlib import Path
-from build_report import build
+from build_report import build, letter_paragraphs
 
 
 def check_writing(data):
     closing=data.get('closing',{})
     fields=[closing.get(key,'').strip() for key in ('response','messageIntro','message')]
-    if not all(fields):
+    if not all(letter_paragraphs(field) for field in fields):
         raise ValueError('06 缺少回忆、个人回应或新年祝愿，请按 writing-prompt.md 补写')
-    paragraphs=[p.strip() for field in fields for p in re.split(r'\n\s*\n',field) if p.strip()]
+    paragraphs=[p for field in fields for p in letter_paragraphs(field)]
     keys=[re.sub(r'[^\w]','',p) for p in paragraphs]
     if len(set(keys))!=len(keys):
         raise ValueError('06 有重复段落，请让后段接住前段的新信息')
