@@ -65,7 +65,17 @@ def main():
             assert img.get_attribute('src')!=first
             assert data['companions'][3]['alias'] in img.get_attribute('alt')
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            live=q.locator('.duo-live')
+            live.scroll_into_view_if_needed()
+            if w==390:
+                q.emulate_media(reduced_motion='no-preference')
+                q.wait_for_function("document.querySelector('.duo-live').toDataURL()!==document.querySelector('.duo-art').src")
+                q.emulate_media(reduced_motion='reduce')
+                still=live.evaluate('e=>e.toDataURL()')
+                q.wait_for_timeout(200)
+                assert still==live.evaluate('e=>e.toDataURL()')
             q.locator('.partner-share').click()
+            assert live.evaluate('e=>e.toDataURL()')==img.get_attribute('src')
             assert q.locator('.duo-dialog img').get_attribute('src')==img.get_attribute('src')
             assert q.locator('.duo-dialog').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
             with q.expect_download() as dl:q.locator('.duo-dialog a').click()

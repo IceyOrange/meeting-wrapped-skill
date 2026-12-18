@@ -335,45 +335,53 @@ function duoPoster(person,index,compact){
   while(c.measureText(t).width>width&&size>11)font(--size,face);
   c.fillStyle=color;c.fillText(t,x,y,width);
  }
- // Two voices share one continuous field of ink.
- let seed=51+index;
+ // Seeded projections of knotted ribbons. Preserve each particle's orbit across frames.
+ let seed=7123+index*101;
  const random=()=>((seed=seed*16807%2147483647)/2147483647);
- const pitch=compact?2.65:3.15;
- const phase=(index%5)*.12;
- const depth=compact?252:289;
- c.fillStyle='#f6f6f6';c.fillRect(0,0,W,H);
- for(let x=0;x<W;x+=pitch){
-  const u=x/W;
-  const a=.765+.065*Math.cos(6*u+phase)-.63*Math.exp(-((u-.85)**2)/.025);
-  const b=.92-.16*Math.sin(6*u+1+phase)-.59*u;
-  for(let y=0;y<H;y+=pitch){
-   const v=y/depth;
-   const ink=(z,f)=>z<0?0:Math.exp(-z*f)*(.72+.26*Math.cos(26*Math.sqrt(z)));
-   const density=Math.max(ink(v-a,4),ink(v-b,5),Math.min(1,(v-.68+.18*u)*4.4));
-   if(density<=0)continue;
-   const value=Math.min(1,density+(.5-random())*.17*(1-density));
-   const dark=value>.53;
-   if(dark){c.fillStyle='#101010';c.fillRect(x,y,pitch+.35,pitch+.35)}
-   const dot=pitch*Math.sqrt(dark?1-value:value);
-   c.fillStyle=dark?'#f6f6f6':'#101010';
-   c.fillRect(x+(pitch-dot)/2,y+(pitch-dot)/2,dot,dot);
+ const {cos,sin,PI}=Math,scale=compact ? .62 : 1;
+ const points=[],kind=index%4;
+ for(let i=0;i<(compact?6800:11500);i++){
+  const t=random()*2*PI,s=random()*2*PI;
+  const spread=1+random()**9*2.4;
+  const r=spread*(23+13*cos(3*t));
+  const radius=108+45*cos(3*t)+r*cos(s);
+  let x=radius*cos(2*t),y=radius*sin(2*t),z=57*sin(3*t)+r*sin(s);
+  if(kind===1){x=174*cos(t)+r*cos(s);y=94*sin(2*t)+r*sin(s);z=77*sin(t)}
+  if(kind===2){x=(129+r*cos(s))*cos(t);y=(129+r*cos(s))*sin(t);z=80*sin(4*t)+r*sin(s)}
+  if(kind===3){x=150*sin(3*t)+r*cos(s);y=108*cos(2*t)+r*sin(s);z=96*cos(t)}
+  points.push([x,y,z,t,s,spread,.95+random()**3*2.1]);
+ }
+ function paint(time){
+  c.fillStyle='#f6f6f6';c.fillRect(0,0,W,H);
+  c.fillStyle='#090909';
+  const angle=.54+.32*sin(time*.64),ca=cos(angle),sa=sin(angle);
+  for(const [x,y,z,t,s,spread,size] of points){
+   const drift=spread*(3+7*(spread-1));
+   const h=y*ca-z*sa+drift*cos(time+s);
+   const l=x+drift*sin(time*.86+t+s)+15*sin(time+2*t);
+   const px=W*.69+scale*(1.36*l+.52*h);
+   const py=(compact?155:186)+scale*(.89*h-.42*l);
+   const safe=Math.max(0,Math.min(1,(py-(compact?130:160))/34,(base-18-py)/34));
+   const mask=Math.min(1,Math.max(0,(px/W-.59)*7))*Math.min(1,Math.max(0,((compact?base:H)-52-py)/40));
+   c.globalAlpha=(.61+.25*sin(t*3+time*.55)+.14*cos(s))*Math.max(safe,mask,.035)/spread;
+   const d=size*(compact ? .78 : 1);
+   c.fillRect(px,py,d,d);
   }
+  c.globalAlpha=1;
+  c.drawImage(type,0,0,W,H);
  }
- const paper=c.getImageData(0,0,cv.width,cv.height),pixels=paper.data;
- for(let i=0;i<pixels.length;i+=4){
-  const gray=pixels[i]+(random()-.5)*16;
-  pixels[i]=pixels[i+1]=pixels[i+2]=gray;
- }
- c.putImageData(paper,0,0);
  const width=compact?244:437;
  label('我  ×  '+person.alias,pad,compact?34:49,compact?17:20,width,accent);
  label(person.duo||'聊到一起的人',pad,compact?86:117,compact?36:54,width,cream,'sans');
  label(person.topic?'常聊  /  '+person.topic:person.count,pad,compact?121:149,compact?15:16,width,accent);
- lines.forEach((t,i)=>label(t,pad,base+i*step,bodySize,copyWidth,'#fff'));
- label((d.meta.cutoff.match(/\d{4}/)?.[0]||'')+'  ·  '+(person.topic?person.count+'  ·  ':'')+'数据来源于 Moonix',pad,H-24,compact?13:14,W-145,'#eee');
+ lines.forEach((t,i)=>label(t,pad,base+i*step,bodySize,copyWidth,'#181818'));
+ label((d.meta.cutoff.match(/\d{4}/)?.[0]||'')+'  ·  '+(person.topic?person.count+'  ·  ':'')+'数据来源于 Moonix',pad,H-24,compact?13:14,W-145,'#555');
  const logo=document.querySelector('.brand-logo');
- if(logo?.naturalWidth){c.save();c.filter="invert(1)";c.drawImage(logo,W-pad-78,H-41,78,78*logo.naturalHeight/logo.naturalWidth);c.restore()}
- return cv.toDataURL('image/png');
+ if(logo?.naturalWidth){c.save();c.drawImage(logo,W-pad-78,H-41,78,78*logo.naturalHeight/logo.naturalWidth);c.restore()}
+ const type=E('canvas');type.width=cv.width;type.height=cv.height;
+ type.getContext('2d').drawImage(cv,0,0);
+ paint(0);
+ return {cv,paint};
 }
 if(d.partners?.length){
  const people=d.partners,card=E('aside','companion'),head=E('div','companion-head');
@@ -385,7 +393,23 @@ if(d.partners?.length){
  modal.setAttribute('aria-label','双人分享卡');document.body.append(modal);
  close.onclick=()=>modal.close();
  append(modal,append(E('div','duo-tools'),close),actions,status);
- let last='';
+ let last='',art,visible=false,frame,previous=0,elapsed=0;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function tick(now){
+  if(now-previous>=40){
+   elapsed+=Math.min(65,now-previous)/1900;previous=now;
+   art.paint(elapsed);
+  }
+  frame=requestAnimationFrame(tick);
+ }
+ function sync(){
+  cancelAnimationFrame(frame);
+  if(visible&&art&&!modal.open&&!reduced.matches&&!document.hidden)frame=requestAnimationFrame(tick);
+ }
+ if(window.IntersectionObserver)new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(card);
+ reduced.addEventListener?.('change',sync);
+ document.addEventListener('visibilitychange',sync);
+ modal.onclose=sync;
  function render(force=false){
   const i=picker.selectedIndex,p=people[i],compact=card.clientWidth<570,key=i+'-'+compact;
   if(!force&&last===key)return;
@@ -393,14 +417,22 @@ if(d.partners?.length){
   title.textContent=p.title;info(title,p);
   shareIcon(share,'分享和'+p.alias+'的故事');
   preview.alt=['我和'+p.alias,p.duo,p.topic,p.memory,p.count].filter(Boolean).join(' · ');
-  try{preview.src=duoPoster(p,i,compact)}catch{preview.removeAttribute('src')}
+  art?.cv.remove();art=null;elapsed=0;
+  try{
+   art=duoPoster(p,i,compact);
+   preview.src=art.cv.toDataURL();
+   art.cv.className='duo-live';art.cv.setAttribute('aria-hidden','true');
+   card.append(art.cv);
+  }catch{preview.removeAttribute('src')}
+  sync();
  }
  picker.onchange=()=>render();
  render();document.fonts.ready.then(()=>render(true));
  if(window.ResizeObserver)new ResizeObserver(()=>render()).observe(card);
  share.onclick=()=>{
+  if(art)preview.src=art.cv.toDataURL();
   const url=preview.getAttribute('src');
-  actions.replaceChildren();image.remove();modal.showModal();
+  actions.replaceChildren();image.remove();modal.showModal();sync();
   if(!url){status.textContent='请在系统浏览器中打开网页后保存。';return}
   const link=E('a','','保存图片');
   image.src=url;image.alt=preview.alt;actions.before(image);
