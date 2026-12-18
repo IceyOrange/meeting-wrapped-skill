@@ -4,6 +4,62 @@
   "title": "Meeting Wrapped report data 1.6.0",
   "type": "object",
   "properties": {
+    "companion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "alias": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "memory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "meetings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sourceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "turns": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "markedTurns": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "selfMarked": {
+                "type": "boolean"
+              },
+              "partnerMarked": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "sourceId",
+              "turns",
+              "markedTurns",
+              "selfMarked",
+              "partnerMarked"
+            ]
+          }
+        }
+      },
+      "required": [
+        "alias",
+        "memory",
+        "meetings"
+      ]
+    },
     "reflections": {
       "type": "object",
       "additionalProperties": false,

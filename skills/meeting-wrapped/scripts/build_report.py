@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build a deterministic offline report using Python 3.9+; never fetch fonts or data."""
+from datetime import date
 from html import escape
 import argparse,base64,io,json,math,re,sys
 from pathlib import Path
@@ -235,6 +236,31 @@ def group_progress(data):
             t['steps'].sort(key=stamp)
     return dict(data,progress=topics)
 
+def companion_card(pair,sources):
+    """Count only distinct, reliably attributed meetings with the same person."""
+    if not pair:
+        return None
+    alias, memory = pair['alias'].strip(), pair['memory'].strip()
+    if not memory or not alias or re.fullmatch(r'(?:speaker|发言人|说话人|未知|匿名|我|本人)[ _-]*[0-9]*',alias,re.I):
+        return None
+    dates = {}
+    for m in pair['meetings']:
+        sid = m['sourceId']
+        day = sources.get(sid,{}).get('date','').strip().replace('.','-').replace('/','-')
+        try:
+            day = date.fromisoformat(day[:10])
+        except ValueError:
+            continue
+        if not m['selfMarked'] or not m['partnerMarked']:
+            continue
+        if 2 <= m['markedTurns'] <= m['turns'] and 10*m['markedTurns'] >= 7*m['turns']:
+            dates[sid] = day
+    if len(dates)<3 or len(set(dates.values()))<2:
+        return None
+    return dict(title='和你一起的人',alias=alias,memory=memory,
+                count=f'一起开了 {len(dates)} 场会',sourceIds=list(dates))
+
+
 def reading_summary(data):
     """Remain readable if a viewer strips or blocks script execution."""
     overview,persona=data['overview'],data['persona']
@@ -260,6 +286,9 @@ def reading_summary(data):
         for v in topic['steps']:
             lines.append(' · '.join(filter(None,[v['label'],v['text'],v.get('task')])))
     if notes.get('themes'):lines.append(notes['themes'])
+    if 'partner' in data:
+        card=data['partner']
+        lines.extend([card['title'],card['alias']+' · '+card['count'],card['memory']])
     lines.append('04 我的碎碎念')
     lines.extend([data['inspiration']['title'],data['inspiration']['description']])
     for entry in data['inspiration']['items']:
@@ -320,6 +349,8 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
         data['share']={k:v for k,v in data['share'].items() if k not in ('workTitle','workCaption')}
     validate(data,schema,schema)
     sources={s['id']:s for s in data['sources']}
+    partner=companion_card(data.pop('companion',None),sources)
+    if partner:data['partner']=partner
     memories=[]
     for q in data.get('recall',[]):
         if len(set(x.strip() for x in q['options']))!=len(q['options']) or q['answer']>=len(q['options']):

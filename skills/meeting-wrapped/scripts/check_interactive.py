@@ -51,6 +51,13 @@ def main():
             options.first.click()
             assert q.locator('.recall .info').count()==1
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            assert q.locator('#themes > .companion:last-child').is_visible()
+            assert q.locator('.companion .info').count()==1
+            assert not q.locator('#share .companion').count()
+            q.set_content(build({k:v for k,v in data.items() if k!='companion'},system_fonts=True))
+            assert q.locator('#closing').is_visible()
+            assert not q.locator('.companion').count()
+            assert '和你一起的人' not in q.locator('body').inner_text()
             q.close()
         b.close()
     print('Context, quotes, topic turns and recall passed at three widths.')

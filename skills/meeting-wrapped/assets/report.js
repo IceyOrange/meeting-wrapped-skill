@@ -305,6 +305,16 @@ if(A(d.recall).length&&d.themes.length){
  }
  ask(0);
 }
+if(d.partner){
+ const person=d.partner,card=E('aside','companion'),head=E('div','companion-head');
+ const title=E('h3','',person.title);
+ info(title,person);
+ append(head,title,E('span','meta',person.count));
+ const memory=P(person.memory);
+ memory.prepend(E('strong','',person.alias+'  ·  '));
+ append(card,head,memory);
+ themes.append(card);
+}
 const ins=chapter('inspiration','我的碎碎念','','amber'),egg=E('div','egg'),eggLead=append(E('div','egg-lead'),E('h3','',d.inspiration.title),P(d.inspiration.description)),eggItems=E('div','egg-stories');A(d.inspiration.items).forEach(x=>{const item=append(E('article','egg-item'),E('time','meta',x.date));const title=E('h4','',x.title);info(title,x);append(item,title,P(x.description));eggItems.append(item)});append(egg,eggLead,eggItems.childElementCount?eggItems:null);ins.append(egg);respond(ins,notes.life);
 
 

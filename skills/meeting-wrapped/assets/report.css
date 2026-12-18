@@ -347,3 +347,9 @@ svg.axis-letter text{font:600 54px Arial,sans-serif}
  .chapter-nav a{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){.chapter-nav{transition:none}}
+
+#themes .companion{margin-top:20px;padding:clamp(18px,3vw,30px);background:#ffffff94;border-radius:22px;overflow-wrap:anywhere}
+.companion-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+#themes .companion h3{font:700 20px/1.45 var(--sans);margin:0;color:inherit}
+#themes .companion p{font:400 16px/1.7 var(--sans);margin:8px 0 0}
+#themes .companion strong{color:var(--chapter-ink)}

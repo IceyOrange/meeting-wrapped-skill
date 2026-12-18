@@ -743,5 +743,32 @@
       "你挑一道难题，我带秒表来。",
       "选不出来？走，两个都试试。"
     ]
+  },
+  "companion": {
+    "alias": "小满",
+    "memory": "七月一起琢磨怎么给反馈分类，八月又一起试了试，哪一版找起来更快。",
+    "meetings": [
+      {
+        "sourceId": "demo-1",
+        "turns": 20,
+        "markedTurns": 15,
+        "selfMarked": true,
+        "partnerMarked": true
+      },
+      {
+        "sourceId": "demo-2",
+        "turns": 20,
+        "markedTurns": 16,
+        "selfMarked": true,
+        "partnerMarked": true
+      },
+      {
+        "sourceId": "demo-3",
+        "turns": 20,
+        "markedTurns": 17,
+        "selfMarked": true,
+        "partnerMarked": true
+      }
+    ]
   }
 }
