@@ -2,8 +2,8 @@
   "version": "1.7.0",
   "sha256": {
     "canon.mp3": "eccb1294641aa60bc353c11997046307a4473300e018ded3c036a49dbe90fd90",
-    "report.css": "b9271f09d3e77a900cf8a775e555de1ccbb0c09f5277d8ed589890374da9f862",
-    "report.js": "4741e90653893a7c68569d8565f74df09752979aaf23bb2eee1b6e97c5210798",
+    "report.css": "db95786383c2f65ec0bb0489f72c133b146ec4707f63b2426b5b2c9652c4c9dd",
+    "report.js": "7b8e5c002d1dd0a0ee68b73a72903755b0f3cd4875a4f4def1194c288883b5d1",
     "report.template.html": "6f46e7ab4f4a89ec3228f4a1fe6a4c15d0e428a11b76f4de4fb868cf92cb1733",
     "fonts/wrapped-serif.woff": "3e1f9c9866839e143a4288cc168fdb4ba95e72617350b1cbd5f5576fa2db96ba",
     "fonts/wrapped-sans.woff": "fe9a8b24c7bb17808c7a07c1bb601b718051e59a39a52ebd4433c2cae88a458d",
