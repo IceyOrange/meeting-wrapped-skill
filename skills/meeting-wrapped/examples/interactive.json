@@ -793,6 +793,8 @@
       "meetings": [
         {
           "sourceId": "demo-1",
+          "meetingSeconds": 3600,
+          "exchange": {"replies":10,"characters":1040,"words":637,"seconds":331},
           "turns": 20,
           "markedTurns": 15,
           "selfMarked": true,
@@ -800,6 +802,8 @@
         },
         {
           "sourceId": "demo-2",
+          "meetingSeconds": 2700,
+          "exchange": {"replies":7,"characters":729,"words":448,"seconds":235},
           "turns": 20,
           "markedTurns": 16,
           "selfMarked": true,
@@ -807,6 +811,8 @@
         },
         {
           "sourceId": "demo-3",
+          "meetingSeconds": 4200,
+          "exchange": {"replies":9,"characters":944,"words":574,"seconds":299},
           "turns": 20,
           "markedTurns": 17,
           "selfMarked": true,
@@ -822,6 +828,8 @@
       "meetings": [
         {
           "sourceId": "demo-1",
+          "meetingSeconds": 3600,
+          "exchange": {"replies":7,"characters":737,"words":448,"seconds":235},
           "turns": 20,
           "markedTurns": 15,
           "selfMarked": true,
@@ -829,6 +837,8 @@
         },
         {
           "sourceId": "demo-2",
+          "meetingSeconds": 2700,
+          "exchange": {"replies":5,"characters":527,"words":322,"seconds":171},
           "turns": 20,
           "markedTurns": 16,
           "selfMarked": true,
@@ -836,6 +846,8 @@
         },
         {
           "sourceId": "demo-3",
+          "meetingSeconds": 4200,
+          "exchange": {"replies":4,"characters":439,"words":259,"seconds":139},
           "turns": 20,
           "markedTurns": 17,
           "selfMarked": true,
@@ -851,6 +863,8 @@
       "meetings": [
         {
           "sourceId": "demo-1",
+          "meetingSeconds": 3600,
+          "exchange": {"replies":3,"characters":333,"words":196,"seconds":107},
           "turns": 20,
           "markedTurns": 15,
           "selfMarked": true,
@@ -858,6 +872,8 @@
         },
         {
           "sourceId": "demo-2",
+          "meetingSeconds": 2700,
+          "exchange": {"replies":4,"characters":426,"words":259,"seconds":139},
           "turns": 20,
           "markedTurns": 16,
           "selfMarked": true,
@@ -865,6 +881,8 @@
         },
         {
           "sourceId": "demo-3",
+          "meetingSeconds": 4200,
+          "exchange": {"replies":5,"characters":540,"words":322,"seconds":171},
           "turns": 20,
           "markedTurns": 17,
           "selfMarked": true,

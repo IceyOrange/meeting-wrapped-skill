@@ -42,6 +42,16 @@ class Companion(unittest.TestCase):
             changed=dict(pair,dialogue=dict(pair['dialogue'],**patch))
             self.assertIsNone(companion_card(changed,sources)['dialogue'])
 
+    def test_rank_by_exchange_and_separate_meeting_time(self):
+        data=json.loads((ROOT/'examples/interactive.json').read_text())
+        data['companions'].reverse()
+        del data['companions'][0]['meetings'][0]['exchange']
+        html=build(data,system_fonts=True)
+        people=json.loads(html.split('<script id="report-data" type="application/json">')[1].split('</script>')[0])['partners']
+        self.assertEqual([x['stats'].get('replies') for x in people],[35,26,16,None])
+        self.assertEqual(people[-1]['stats'],{'shared':10500})
+        self.assertEqual(people[0]['stats']['seconds'],1620)
+
     def test_dates(self):
         for source in self.data['sources']:
             source['date']='2026.07.08'

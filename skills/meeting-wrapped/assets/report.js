@@ -330,9 +330,17 @@ const duoThemes=[
  ['涟漪','#e3f4f1','#063937','#087e78','#007975'],
  ['潮汐','#f2f5f7','#090b0e','#415e80','#101c28']
 ];
+function duoTime(seconds){
+ if(seconds<60)return [String(Math.max(1,Math.round(seconds))),'秒'];
+ const minutes=Math.round(seconds/60);
+ const result=[];
+ if(minutes>=60)result.push(String(Math.floor(minutes/60)),'小时');
+ if(minutes%60)result.push(String(minutes%60),'分钟');
+ return result;
+}
 function duoStats(person){
  const {shared,seconds,replies,words,characters}=person.stats||{};
- const duration=s=>s<60?Math.ceil(s)+' 秒':[Math.floor(s/3600)+' 小时',Math.floor(s%3600/60)+' 分钟'].filter(x=>!x.startsWith('0 ')).join(' ');
+ const duration=s=>duoTime(s).join(' ');
  const totals=[person.count];
  if(shared)totals.push('会议共 '+duration(shared));
  const detail=[];
@@ -370,8 +378,7 @@ function duoPoster(person,index,compact,theme){
    lines.push(row);
   }
  }
- const summary=person.stats?.seconds ? '彼此接话 '+person.stats.replies.toLocaleString('zh-CN')+' 次' : person.count;
- const base=compact?218:236,step=compact?33:39;
+ const base=(compact?254:299)-(person.topic?0:32),step=compact?33:39;
  const metrics=base+(lines.length-1)*step+40;
  const H=metrics+39;
  cv.width=W*3;cv.height=H*3;c.scale(3,3);
@@ -475,9 +482,9 @@ function duoPoster(person,index,compact,theme){
     py=mid+scale*(42+78*(v-.5)-104*u*u+45*sin(7*u+v*3-time*.83+bend+index)+
      28*sin(10*u-2*v+time*.45+turn)+drift*cos(clock+t)+lift*18);
    }
-   const safe=Math.max(0,Math.min(1,(py-(compact?130:160))/34,(base-18-py)/34));
+   const safe=Math.max(0,1-Math.abs(py-(compact?125:151))/30);
    const mask=Math.min(1,Math.max(0,(px/W-.59)*7))*Math.min(1,Math.max(0,((compact?base:metrics)-52-py)/40));
-   c.globalAlpha=(.61+.25*sin(t*3+clock*.55+pulse)+.14*cos(s))*Math.max(safe,mask*Math.max(0,Math.min(1,(base-py-16)/36)),.025)/spread;
+   c.globalAlpha=(.61+.25*sin(t*3+clock*.55+pulse)+.14*cos(s))*Math.max(safe*.32,mask*Math.max(0,Math.min(1,(base-py-16)/36)),.025)/spread;
    const d=size*(compact ? .78 : 1);
    c.fillRect(px,py,d,d);
 
@@ -485,12 +492,38 @@ function duoPoster(person,index,compact,theme){
   c.globalAlpha=1;
   c.drawImage(type,0,0,W,H);
  }
- const width=compact?244:437;
- label('我  ×  '+person.alias,pad,compact?34:49,compact?17:20,width,theme===2?cream:accent);
- label(person.duo||'聊到一起的人',pad,compact?83:107,compact?38:56,width,cream,'sans');
- label(person.topic?'常聊  /  '+person.topic:'',pad,compact?117:145,compact?16:18,width,theme===2?cream:accent);
+ const muted=theme===2?cream:accent;
+ const intro='这段时间，我的聊天搭子是'+person.alias+'。';
+ label(intro,pad,compact?34:43,compact?21:26,copyWidth,cream);
+ const {replies,seconds,shared}=person.stats;
+ const clock=seconds||shared;
+ const number=seconds?replies:person.sourceIds.length;
+ const parts=[[seconds?'彼此接话':'一起开了',false],[number.toLocaleString('zh-CN'),true],[seconds?'次':'场会',false]];
+ if(clock){
+  parts.push([seconds?'，聊了':'，会议共',false]);
+  duoTime(clock).forEach((token,i)=>parts.push([token,i%2===0]));
+ }
+ // Shrink the entire sentence together so counts keep their emphasis.
+ const gap=compact?4:6;
+ const sizes=parts.map(([,big])=>big?(compact?43:55):(compact?18:22));
+ const natural=parts.reduce((sum,[text],i)=>{font(sizes[i]);return sum+c.measureText(text).width+gap},0);
+ c.save();c.translate(pad,compact?93:116);
+ const fit=Math.min(1,copyWidth/natural);c.scale(fit,fit);
+ let x=0;
+ parts.forEach(([text,big],i)=>{
+  if(text.startsWith('，'))x-=gap;
+  font(sizes[i]);c.fillStyle=big?cream:muted;c.fillText(text,x,0);x+=c.measureText(text).width+gap;
+ });
+ c.restore();
+ const award=compact?164:204;
+ const lead='你们获封';
+ font(compact?16:19);
+ const inset=c.measureText(lead).width+(compact?12:17);
+ label(lead,pad,award-3,compact?16:19,inset,muted);
+ label(person.duo||'默契搭档',pad+inset,award,compact?36:51,copyWidth-inset,cream,'serif');
+ if(person.topic)label('常聊  /  '+person.topic,pad,award+34,compact?16:18,copyWidth,muted);
  lines.forEach((t,i)=>label(t,pad,base+i*step,bodySize,copyWidth,cream));
- label(summary+'   ·   数据来源于 Moonix',pad,H-23,compact?15:16,W-145,theme===2?cream:accent);
+ label('数据来源于 Moonix',pad,H-23,compact?15:16,W-145,muted);
  const logo=document.querySelector('.brand-logo');
  if(logo?.naturalWidth){c.save();c.drawImage(logo,W-pad-78,H-41,78,78*logo.naturalHeight/logo.naturalWidth);c.restore()}
  const type=E('canvas');type.width=cv.width;type.height=cv.height;
@@ -559,7 +592,7 @@ if(d.partners?.length){
   title.textContent=p.title;
   info(title,{...p,note:duoStats(p).join('\n')+(p.stats?.seconds?'\n只统计彼此直接接话的片段，重叠时间只算一次。':'')});
   shareIcon(share,'分享和'+p.alias+'的故事');
-  preview.alt=['我和'+p.alias,p.duo,p.topic,p.dialogue?.map(r=>r.name+" "+r.text).join(" / ")||p.memory,...duoStats(p)].filter(Boolean).join(' · ');
+  preview.alt=['我的聊天搭子'+p.alias,...duoStats(p),'你们获封'+(p.duo||'默契搭档'),p.topic,p.dialogue?.map(r=>r.name+" "+r.text).join(" / ")||p.memory].filter(Boolean).join(' · ');
   art?.cv.remove();art=null;elapsed=0;
   try{
    art=duoPoster(p,i,compact,theme);

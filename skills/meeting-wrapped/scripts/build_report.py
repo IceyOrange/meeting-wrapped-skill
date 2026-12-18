@@ -475,7 +475,7 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
             if key not in people or len(person['sourceIds'])>len(people[key]['sourceIds']):
                 people[key]=person
     if people:
-        data['partners']=sorted(people.values(),key=lambda p:-len(p['sourceIds']))
+        data['partners']=sorted(people.values(),key=lambda p:(-p['stats'].get('replies',0),-len(p['sourceIds'])))
     memories=[]
     for q in data.get('recall',[]):
         if len(set(x.strip() for x in q['options']))!=len(q['options']) or q['answer']>=len(q['options']):
