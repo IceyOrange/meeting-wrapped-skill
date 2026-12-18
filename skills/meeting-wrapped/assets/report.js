@@ -656,7 +656,12 @@ async function startMusic(){
 function retryMusic(e){
  if(automatic&&music.paused&&!toggle.contains(e.target)&&e.isTrusted)startMusic();
 }
-document.addEventListener('click',retryMusic,true);
+for(const event of ['touchend','click','keydown']){
+ document.addEventListener(event,retryMusic,{capture:true,passive:true});
+}
+document.addEventListener('WeixinJSBridgeReady',()=>{
+ if(automatic&&music.paused)startMusic();
+},{once:true});
 toggle.onclick=()=>{
  automatic=false;
  if(music.paused)startMusic();else music.pause();

@@ -11,11 +11,13 @@ with sync_playwright() as pw:
         page.set_default_timeout(5000)
         page.set_content(Path(sys.argv[1]).read_text(encoding='utf-8'))
         page.wait_for_selector('.music')
+        assert page.eval_on_selector('#canon','a=>a.autoplay && a.loop && !a.muted && a.volume>0')
         if not allowed:
             page.wait_for_timeout(400)
             if page.eval_on_selector('#canon','a=>a.paused'):
                 page.locator('.hero h1').click()
         page.wait_for_function('document.querySelector("#canon").currentTime>0.1')
+        assert page.locator('.music').get_attribute('aria-pressed')=='true'
         page.locator('.music').click()
         page.wait_for_function('document.querySelector("#canon").paused')
         page.locator('.hero h1').click()
