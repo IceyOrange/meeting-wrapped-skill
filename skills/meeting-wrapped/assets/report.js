@@ -239,7 +239,10 @@ if(day&&(r.startExtremes||A(r.hourlyStarts).length)){
  day.insertBefore(typePanel,day.firstChild)
 }
 section.append(tabs);
-if(r.longestRecording){const x=r.longestRecording,details=E('details','longest-recording'),summary=E('summary','','你还记得你录制最长的一次是哪一次吗？'),hours=Math.floor(x.seconds/3600),minutes=Math.floor(x.seconds%3600/60),length=hours?hours+' 小时'+(minutes?' '+minutes+' 分':''):minutes?minutes+' 分':Math.round(x.seconds)+' 秒';details.append(summary);const answer=E('div','longest-answer');paragraph(answer,length+' · '+x.title,'longest-value',x);paragraph(answer,x.seconds>18000?'这段超过五小时，可能忘了结束，也可能真的聊了很久。':x.seconds>14400?'这一段确实很长。可能聊得投入，也值得确认有没有忘记结束。':x.seconds>=1200?'这次聊得酣畅淋漓。':'短短一段，也把重点留住了。','longest-reaction');answer.append(E('time','meta',x.date));details.append(answer);section.append(details)}view.append(...panels);section.append(view);if(buttons.length)bindTabs(tabs,buttons,panels);}
+if(r.longestRecording){const x=r.longestRecording,details=E('details','longest-recording'),summary=E('summary','','你还记得你录制最长的一次是哪一次吗？'),hours=Math.floor(x.seconds/3600),minutes=Math.floor(x.seconds%3600/60),length=hours?hours+' 小时'+(minutes?' '+minutes+' 分':''):minutes?minutes+' 分':Math.round(x.seconds)+' 秒';details.append(summary);const answer=E('div','longest-answer');paragraph(answer,length+' · '+x.title,'longest-value',x);const caution=x.seconds>14400?'录音超过四小时，可能有一段忘了结束。':'';
+const reaction=[x.reflection,caution].filter(Boolean).join(' ');
+if(reaction)paragraph(answer,reaction,'longest-reaction');
+answer.append(E('time','meta',x.date));details.append(answer);section.append(details)}view.append(...panels);section.append(view);if(buttons.length)bindTabs(tabs,buttons,panels);}
 
 function scheduleTitle(r){
  const counts=A(r.hourlyStarts),peak=Math.max(...counts);
@@ -305,22 +308,99 @@ if(A(d.recall).length&&d.themes.length){
  }
  ask(0);
 }
+function shareIcon(button,label){
+ button.type='button';
+ button.title=label;
+ button.setAttribute('aria-label',label);
+ button.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-5 5 5-5 5 5M6 11H4v10h16V11h-2"/></svg>';
+}
+function duoPoster(person){
+ const cv=E('canvas');cv.width=1080;cv.height=1350;
+ const c=cv.getContext('2d'),ink='#252447',paper='#fff6df';
+ c.scale(3,3);
+ c.fillStyle=ink;c.fillRect(0,0,360,450);
+ const font=(size,face='sans')=>{c.font=size+'px "Wrapped '+face+'",sans-serif'};
+ function label(t,x,y,size,width,face='sans'){
+  font(size,face);
+  while(c.measureText(t).width>width&&size>10)font(--size,face);
+  c.fillStyle=paper;c.fillText(t,x,y);
+ }
+ label((d.meta.cutoff.match(/\d{4}/)?.[0]||'')+'   /   我们的对话',23,35,12,190);
+ const logo=document.querySelector('.brand-logo');
+ if(logo?.naturalWidth){c.save();c.filter='brightness(0) invert(1)';c.drawImage(logo,266,21,70,70*logo.naturalHeight/logo.naturalWidth);c.restore()}
+ label('我  ×  '+person.alias,23,85,32,310,'serif');
+ label(person.topic?'常聊的事  ·  '+person.topic:person.count,24,112,14,308);
+ // Two moons sharing an orbit.
+ c.save();c.translate(180,203);c.rotate(-.16);
+ c.strokeStyle='#e5ddff80';c.lineWidth=.8;c.beginPath();c.ellipse(0,0,156,40,0,0,Math.PI*2);c.stroke();
+ for(const side of [-1,1]){
+  c.save();c.translate(side*49,0);
+  const grad=c.createRadialGradient(-18,-26,3,0,0,64);
+  grad.addColorStop(0,side<0?'#fff9db':'#f2f0ff');grad.addColorStop(1,side<0?'#edb45c':'#a597ee');
+  c.fillStyle=grad;c.beginPath();c.arc(0,0,58,0,7);c.fill();
+  c.fillStyle=ink;
+  for(const dx of [-6,6]){c.beginPath();c.ellipse(-side*24+dx,-2,2,5,0,0,7);c.fill()}
+  c.strokeStyle=ink;c.lineWidth=1.6;c.beginPath();c.arc(-side*24,6,6,.2,Math.PI-.2);c.stroke();c.restore();
+ }
+ for(const [x,y,r] of [[-128,-43,7],[108,49,6],[28,-65,4],[-144,20,3],[136,-29,4]]){
+  c.fillStyle=paper;c.beginPath();for(let i=0;i<8;i++){let a=i*Math.PI/4,k=i%2?r*.26:r;c.lineTo(x+k*Math.cos(a),y+k*Math.sin(a))}c.fill();
+ }
+ c.restore();
+ label(person.duo||'我们聊到一起的事',23,309,24,314,'serif');
+ const lines=[];
+ font(15);let line='';
+ for(const ch of person.memory){
+  if(c.measureText(line+ch).width>292&&!/[，。？！、；”]/.test(ch)){lines.push(line);line=''}
+  line+=ch;
+ }
+ lines.push(line);
+ lines.forEach((t,i)=>label(t,24,336+i*21,15,312));
+ label('数据来源于 Moonix',24,432,10,175);
+ label(person.count,240,432,10,98);
+ return cv.toDataURL('image/png');
+}
 if(d.partners?.length){
  const people=d.partners,card=E('aside','companion'),head=E('div','companion-head');
- append(head,E('h3','',people[0].title));
- card.append(head);
- const more=E('details','companion-more');
+ head.append(E('h3','',people[0].title));card.append(head);
+ const more=E('details','companion-more'),modal=E('dialog','duo-dialog');
+ modal.setAttribute('aria-label','双人分享卡');
+ document.body.append(modal);
+ const close=E('button','','关闭'),picker=E('select'),preview=E('img'),actions=E('div','duo-actions'),status=P('','meta');
+ picker.setAttribute('aria-label','选择搭档');
+ picker.hidden=people.length<2;
+ close.onclick=()=>modal.close();
+ append(modal,append(E('div','duo-tools'),picker,close),actions,status);
+ function showPerson(i){
+  picker.selectedIndex=i;
+  const person=people[i];
+  actions.replaceChildren();preview.removeAttribute('src');
+  try{
+   const url=duoPoster(person),link=E('a','','保存图片');
+   preview.src=url;actions.before(preview);preview.alt='我和'+person.alias+' · '+person.memory;
+   link.href=url;link.download='Moonix-duo-'+(i+1)+'.png';actions.append(link);
+   status.textContent='也可以长按图片保存';
+   const blob=new Blob([Uint8Array.from(atob(url.split(',')[1]),ch=>ch.charCodeAt(0))],{type:'image/png'});
+   fileOptions(actions,blob,link.download,status);
+  }catch{status.textContent='当前窗口无法绘制图片，请用系统浏览器打开网页。'}
+ }
+ picker.onchange=()=>showPerson(picker.selectedIndex);
  if(people.length>3){
   const summary=E('summary','', '还有 '+(people.length-3)+' 位同行的人');
   more.append(summary);
   more.ontoggle=()=>{summary.textContent=more.open?'收起':'还有 '+(people.length-3)+' 位同行的人'};
  }
  people.forEach((person,i)=>{
-  const row=E('div','partner-row'),label=E('div','partner-label');
+  picker.add(new Option(person.alias,String(i)));
+  const row=E('div','partner-row'),label=E('div','partner-label'),share=E('button','partner-share');
   const count=E('span','meta',person.count);
   info(count,person);
   append(label,E('strong','',person.alias),count);
-  append(row,label,P(person.memory));
+  const story=E('div');
+  if(person.duo)story.append(E('strong','',person.duo));
+  story.append(P(person.memory));
+  shareIcon(share,'分享和'+person.alias+'的故事');
+  share.onclick=()=>{showPerson(i);modal.showModal()};
+  append(row,label,story,share);
   (i<3?card:more).append(row);
  });
  if(people.length>3)card.append(more);
@@ -399,12 +479,12 @@ code.textContent=x.code||d.persona.name;
 heading.append(code);if(x.code||i)heading.append(panel.querySelector('.share-caption'));else panel.querySelector('.share-caption').remove();
 panel.insertBefore(heading,panel.querySelector('.share-quote'));
 if(!i&&(notes.invite||notes.invites?.length))panel.append(P(notes.invites?.[0]||notes.invite,'share-invite'));
-metrics.append(shareFooter());panel.append(metrics);panel.append(E('span','motif'));sharePanels.push(panel)});const shareIndex=0;toolbar.append(download);shareSection.append(toolbar,...sharePanels);const downloadStatus=P('','feedback');downloadStatus.classList.add('share-status');downloadStatus.setAttribute('role','status');shareSection.append(downloadStatus);
+metrics.append(shareFooter());panel.append(metrics);panel.append(E('span','motif'));sharePanels.push(panel)});const shareIndex=0;shareIcon(download,'下载分享卡');toolbar.append(download);shareSection.append(...sharePanels);const downloadStatus=P('','feedback');downloadStatus.classList.add('share-status');downloadStatus.setAttribute('role','status');shareSection.append(downloadStatus);
 const styles={forest:{label:'草木绿',bg:'#293e2b',ink:'#f3f3ea',accent:'#d8ef98',muted:'#d0dac6'},paper:{label:'纸白',bg:'#f4f0e7',ink:'#293e2b',accent:'#536b3e',muted:'#526148'},purple:{label:'暮紫',bg:'#e8dff0',ink:'#493653',accent:'#745489',muted:'#63516e'}};let styleKey='forest';const quotes=[...new Set(originals)];const savedQuotes=shareItems.map(()=>originals[0]||null);let selectedQuote=savedQuotes[0];const custom=E('div','share-customize'),swatches=E('div','share-swatches'),nextQuote=E('button','share-next');
 swatches.setAttribute('role','group');swatches.setAttribute('aria-label','选择卡片配色');const colorButtons=[];
 for(const [key,v] of Object.entries(styles)){const b=E('button','share-swatch');b.type='button';b.setAttribute('aria-label',v.label);b.title=v.label+' · 换个颜色，看看月相';b.dataset.style=key;b.style.setProperty('--swatch',v.bg);b.append(E('span'));b.addEventListener('click',()=>{changeMoon(key);downloadStatus.textContent='已换成'+v.label+'。'});swatches.append(b);colorButtons.push(b)}
 nextQuote.type='button';nextQuote.setAttribute('aria-label','换一句描述');nextQuote.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a7.5 7.5 0 0 0-13-3L3 9m0-5v5h5M5 15a7.5 7.5 0 0 0 13 3l3-3m0 5v-5h-5"/></svg>';nextQuote.append(E('span','','换一句描述'));
-custom.append(nextQuote,swatches);shareSection.append(custom);
+custom.append(nextQuote,swatches);const shareHead=shareSection.querySelector('.section-head');shareHead.append(custom,toolbar);
 function fitQuotes(){
  for(const panel of sharePanels){
   const q=panel.querySelector('.share-quote');
@@ -550,7 +630,7 @@ download.addEventListener('click',async()=>{
  const box=E('div','save-preview'),status=E('span','','正在生成 PNG…'),close=E('button','','关闭');
  status.setAttribute('role','status');close.type='button';
  close.onclick=()=>{closePreview();download.focus()};
- box.append(close,status);toolbar.after(box);
+ box.append(close,status);shareHead.after(box);
  const hint='请右键或长按图片保存。若没有保存选项，用系统浏览器打开 HTML。';
  let timer;
  try{
@@ -596,7 +676,7 @@ download.addEventListener('click',async()=>{
  finally{clearTimeout(timer)}
 });
 
-const end=chapter('closing','to be continue','','green');
+const end=chapter('closing','To be continued','','green');
 const letter=E('article','personal-letter'),closing=d.closing||{};
 letter.append(P('亲爱的'+(d.meta.demo?'你':d.meta.displayName||'你')+'，','salutation'));
 for(const block of d.letterBlocks){

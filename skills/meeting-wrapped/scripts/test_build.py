@@ -54,6 +54,12 @@ class ContractTests(unittest.TestCase):
     def test_large_html_is_rejected_without_truncation(self):
         with patch('build_report.font_face',return_value='x'*(4*1024*1024)):
             with self.assertRaisesRegex(ValueError,'exceeds 4 MiB'):build(self.demo)
+    def test_longest_needs_its_own_source(self):
+        bad=copy.deepcopy(self.demo)
+        bad['rhythm']['longestRecording']['detailExcerpt']='没有出现过的细节'
+        with self.assertRaisesRegex(ValueError,'Longest recording'):
+            build(bad,system_fonts=True)
+
     def test_hourly_totals_and_longest_duration(self):
         bad=copy.deepcopy(self.demo);bad['rhythm']['hourlyStarts'][0]+=1
         with self.assertRaisesRegex(ValueError,'hourlyStarts'):check_content_contract(bad)

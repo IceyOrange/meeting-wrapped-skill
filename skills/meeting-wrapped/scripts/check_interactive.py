@@ -21,7 +21,7 @@ def main():
             old=angles.all_text_contents()
             q.locator('.persona-facets .angle-next').click()
             assert set(old)!=set(angles.all_text_contents())
-            assert q.locator('section h2').all_text_contents()==['我的会议人格','我的节奏','我的主旋律','我的碎碎念','分享给我的好朋友','to be continue']
+            assert q.locator('section h2').all_text_contents()==['我的会议人格','我的节奏','我的主旋律','我的碎碎念','分享给我的好朋友','To be continued']
             assert q.locator('.greeting p').all_text_contents()==data['reflections']['hello'].splitlines()
             assert not q.locator('.section-head .deck').count()
             seen=old+angles.all_text_contents()
@@ -60,9 +60,25 @@ def main():
             assert q.locator('.partner-row:visible').count()==4
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert not q.locator('#share .companion').count()
+            q.locator('.partner-share').nth(1).click()
+            picker=q.locator('.duo-dialog select')
+            assert picker.input_value()=='1'
+            img=q.locator('.duo-dialog img')
+            first=img.get_attribute('src')
+            picker.select_option('3')
+            assert img.get_attribute('src')!=first
+            assert data['companions'][3]['alias'] in img.get_attribute('alt')
+            assert q.locator('.duo-dialog').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+            with q.expect_download() as dl:q.locator('.duo-dialog a').click()
+            import base64
+            assert dl.value.path().read_bytes()==base64.b64decode(img.get_attribute('src').split(',')[1])
+            q.keyboard.press('Escape')
+            assert not q.locator('.duo-dialog').is_visible()
+            q.locator('.longest-recording summary').click()
+            assert data['rhythm']['longestRecording']['reflection'] in q.locator('.longest-reaction').inner_text()
             q.set_content(build({k:v for k,v in data.items() if k not in ('companion','companions')},system_fonts=True))
             assert q.locator('#closing').is_visible()
-            assert not q.locator('.companion').count()
+            assert not q.locator('.companion,.duo-dialog,.partner-share').count()
             assert '和你一起的人' not in q.locator('body').inner_text()
             q.close()
         b.close()

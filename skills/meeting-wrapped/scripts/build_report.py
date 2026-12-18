@@ -257,7 +257,7 @@ def companion_card(pair,sources):
             dates[sid] = day
     if len(dates)<3 or len(set(dates.values()))<2:
         return None
-    return dict(title='和你一起的人',alias=alias,memory=memory,
+    return dict(title='和你一起的人',alias=alias,memory=memory,topic=pair.get('topic',''),duo=pair.get('duo',''),
                 count=f'一起开了 {len(dates)} 场会',sourceIds=list(dates))
 
 
@@ -327,7 +327,7 @@ def reading_summary(data):
     lines.extend(q['text'] for q in data.get('myQuotes',[])[:1])
     if notes.get('invites'):lines.append(notes['invites'][0])
     elif notes.get('invite'):lines.append(notes['invite'])
-    lines.extend(['用浏览器打开，可查看完整回顾和分享卡片。','06 to be continue',
+    lines.extend(['用浏览器打开，可查看完整回顾和分享卡片。','06 To be continued',
                   '亲爱的你，'])
     lines.extend(b['text'] for b in data['letterBlocks'])
     lines.append('一直听你说的 Moonix')
@@ -376,6 +376,11 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
         data['share']={k:v for k,v in data['share'].items() if k not in ('workTitle','workCaption')}
     validate(data,schema,schema)
     sources={s['id']:s for s in data['sources']}
+    longest=data.get('rhythm',{}).get('longestRecording',{})
+    if longest.get('reflection'):
+        proof=longest.get('detailExcerpt','').strip()
+        if not proof or not any(proof in sources.get(sid,{}).get('excerpt','') for sid in longest.get('sourceIds',[])):
+            raise ValueError('Longest recording needs a verbatim detail from its own source')
     pairs=data.pop('companions',[])
     if 'companion' in data:
         pairs=[*pairs,data.pop('companion')]

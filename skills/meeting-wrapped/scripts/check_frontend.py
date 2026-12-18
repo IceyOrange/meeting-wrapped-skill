@@ -51,7 +51,7 @@ def main():
             assert q.locator('#rhythm-dayparts .time-mark').count()==2
             assert q.locator('#rhythm-dayparts .info').count()==5
             q.locator('.longest-recording summary').click();assert q.locator('.longest-answer').is_visible()
-            assert q.locator('.share-customize').evaluate('(e)=>!!e.previousElementSibling?.classList.contains("feedback")')
+            assert q.locator('.share-customize').evaluate('(e)=>!!e.closest(".section-head")')
             assert q.locator('.share-logo').first.evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgba(0, 0, 0, 0)'
             colors=[]
             for key in ['EI','SN','TF','JP']:

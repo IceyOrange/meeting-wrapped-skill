@@ -416,7 +416,9 @@
       "sourceIds": [
         "demo-1"
       ],
-      "note": "虚构演示，比较有时长的音频。"
+      "note": "虚构演示，比较有时长的音频。",
+      "reflection": "聊的是反馈该怎么分，你却先替以后找不到它的人问了一句。那一个多小时，也许就能换来别人少翻几页。",
+      "detailExcerpt": "从要找什么推回去"
     },
     "hourlyStarts": [
       0,
@@ -747,7 +749,7 @@
   "companions": [
     {
       "alias": "阿澈",
-      "memory": "聊到产品介绍时，你们把故事的开头留给了那个遇到麻烦的人。",
+      "memory": "我一开口就想讲功能，阿澈总问谁会用。聊着聊着，说明书就有了主角。",
       "meetings": [
         {
           "sourceId": "demo-1",
@@ -770,11 +772,13 @@
           "selfMarked": true,
           "partnerMarked": true
         }
-      ]
+      ],
+      "topic": "产品介绍",
+      "duo": "开场白研究所"
     },
     {
       "alias": "小乔",
-      "memory": "你们挑了同一条反馈，约好各自找一遍，再碰头比比用时。",
+      "memory": "我说这版好找，小乔就把秒表掏出来了。我们俩的分歧，通常以一场计时赛收尾。",
       "meetings": [
         {
           "sourceId": "demo-1",
@@ -797,11 +801,13 @@
           "selfMarked": true,
           "partnerMarked": true
         }
-      ]
+      ],
+      "topic": "原型怎么选",
+      "duo": "秒表搭档"
     },
     {
       "alias": "南星",
-      "memory": "从怎么给反馈取名字，聊到过些日子还能不能一眼认出来。",
+      "memory": "我负责起名字，南星负责假装忘记。能让人想起来的那个，才算过关。",
       "meetings": [
         {
           "sourceId": "demo-1",
@@ -824,11 +830,13 @@
           "selfMarked": true,
           "partnerMarked": true
         }
-      ]
+      ],
+      "topic": "给反馈起名字",
+      "duo": "人间搜索框"
     },
     {
       "alias": "小满",
-      "memory": "七月一起琢磨怎么给反馈分类，八月又一起试了试，哪一版找起来更快。",
+      "memory": "小满拿出一条难分的反馈，我就反问下次会怎么找。我们靠互相出题，把事情想明白。",
       "meetings": [
         {
           "sourceId": "demo-1",
@@ -851,7 +859,9 @@
           "selfMarked": true,
           "partnerMarked": true
         }
-      ]
+      ],
+      "topic": "反馈分类",
+      "duo": "反向出题人"
     }
   ],
   "voiceExtras": [
