@@ -15,7 +15,52 @@ function metric(host,m){const a=E('article','stat'),label=E('span','meta',plain(
 function bindTabs(tablist,buttons,panels,onSelect){const select=index=>{buttons.forEach((b,i)=>{b.setAttribute('aria-selected',String(i===index));b.tabIndex=i===index?0:-1;panels[i].hidden=i!==index});onSelect?.(index)};buttons.forEach((b,i)=>{b.addEventListener('click',()=>select(i));b.addEventListener('keydown',ev=>{let n;if(ev.key==='ArrowRight')n=(i+1)%buttons.length;else if(ev.key==='ArrowLeft')n=(i+buttons.length-1)%buttons.length;else if(ev.key==='Home')n=0;else if(ev.key==='End')n=buttons.length-1;if(n!==undefined){ev.preventDefault();select(n);buttons[n].focus()}})});select(0);return select}
 function tabButton(label,id,panel){const b=E('button','',label);b.id=id;b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-controls',panel.id);panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',id);return b}
 if(d.meta.demo){const banner=P('虚构演示数据 · 仅用于检验版式，不代表任何真实用户','demo-banner');document.body.prepend(banner)}
-document.title=d.meta.title||'Meeting Wrapped';document.getElementById('report-date').textContent='截至 '+d.meta.cutoff;document.querySelector('.print').addEventListener('click',()=>print());
+document.title=d.meta.title||'Meeting Wrapped';document.getElementById('report-date').textContent='截至 '+d.meta.cutoff;
+// Capture the unrendered report once. Do not serialize UI state or open dialogs.
+const original='<!doctype html>\n'+document.documentElement.outerHTML;
+const printButton=document.querySelector('.print');
+function fileOptions(host,blob,name,status){
+ function add(label,run){
+  const b=E('button','',label);b.type='button';
+  b.onclick=async()=>{
+   try{await run()}catch(e){status.textContent=e.name==='AbortError'?'已取消。':'当前窗口限制了这项操作，请试试旁边的保存方式。'}
+  };
+  host.append(b);
+ }
+ if(window.showSaveFilePicker)add('另存为',async()=>{
+  const handle=await window.showSaveFilePicker({suggestedName:name});
+  const stream=await handle.createWritable();
+  await stream.write(blob);await stream.close();status.textContent='已保存 '+name;
+ });
+ try{
+  const file=new File([blob],name,{type:blob.type});
+  if(navigator.share&&navigator.canShare?.({files:[file]}))
+   add('系统分享',()=>navigator.share({files:[file]}));
+ }catch{}
+}
+printButton.onclick=()=>{
+ const old=document.querySelector('.report-save');
+ if(old){old.querySelector('button').click();return}
+ const panel=E('aside','report-save'),close=E('button','','关闭'),actions=E('div','save-actions');
+ const status=P('保存的网页含个人记录。若没有弹出打印窗口，请在系统浏览器中打开原文件。');
+ status.setAttribute('role','status');
+ panel.append(close,E('strong','','保存完整回顾'),actions,status);
+ printButton.closest('.masthead').after(panel);
+ const printNow=E('button','','打印报告');
+ printNow.onclick=()=>{
+  status.textContent='如果没有出现打印窗口，请用系统浏览器打开原文件，再从菜单选择打印。';
+  try{window.print()}catch{}
+ };
+ const blob=new Blob([original],{type:'text/html'}),link=E('a','','下载网页');
+ link.download='Moonix-回顾.html';
+ let url;
+ try{link.href=url=URL.createObjectURL(blob)}catch{link.href='data:text/html;charset=utf-8,'+encodeURIComponent(original)}
+ link.onclick=()=>status.textContent='若下载没有开始，可试试另存为，或在原附件菜单中保存网页。';
+ actions.append(link,printNow);fileOptions(actions,blob,link.download,status);
+ close.onclick=()=>{panel.remove();if(url)setTimeout(()=>URL.revokeObjectURL(url),60000);printButton.focus()};
+ close.focus();
+};
+
 const notes=d.reflections||{},bridges=d.bridges||{};
 function respond(node,text){if(text)node.append(P(text,'kind-word'))}
 const hero=E('header','hero');
@@ -352,7 +397,7 @@ panel.querySelector('.share-quote').textContent=text;
 const invite=panel.querySelector('.share-invite');
 if(invite)invite.textContent=notes.invites?.[originals.indexOf(text)]||notes.invite||''});cancelAnimationFrame(frame);paintMoon(phase);fitQuotes()};
 bindTabs(stabs,shareButtons,sharePanels,i=>{
- shareIndex=i;fitQuotes();
+ closePreview();shareIndex=i;fitQuotes();
  selectedQuote=savedQuotes[i]||null;
 });
 function animateQuote(){
@@ -420,8 +465,54 @@ async function snapshotCard(panel){
   image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(data);
  });
  canvas.getContext('2d').drawImage(image,0,0);
+ if(!canvas.getContext('2d').getImageData(canvas.width>>1,canvas.height>>1,1,1).data[3])throw Error('Empty image');
  const png=canvas.toDataURL('image/png');
  if(!png.startsWith('data:image/png'))throw Error();
+ return png;
+}
+// WebViews can block SVG foreignObject or return a transparent bitmap.
+// Reuse the live layout's line boxes and SVG path without serializing HTML.
+function paintCard(panel){
+ const rect=panel.getBoundingClientRect(),canvas=document.createElement('canvas');
+ canvas.width=Math.round(rect.width*3);canvas.height=Math.round(rect.height*3);
+ const ctx=canvas.getContext('2d'),style=getComputedStyle(panel);
+ ctx.scale(3,3);
+ if(ctx.roundRect){ctx.beginPath();ctx.roundRect(0,0,rect.width,rect.height,parseFloat(style.borderRadius)||0);ctx.clip()}
+ ctx.fillStyle=style.backgroundColor;ctx.fillRect(0,0,rect.width,rect.height);
+ const moon=panel.querySelector('.motif'),group=moon.querySelector('g'),matrix=group.getScreenCTM();
+ const bounds=moon.getBoundingClientRect();
+ ctx.save();ctx.beginPath();ctx.rect(bounds.left-rect.left,bounds.top-rect.top,bounds.width,bounds.height);ctx.clip();
+ ctx.transform(matrix.a,matrix.b,matrix.c,matrix.d,matrix.e-rect.left,matrix.f-rect.top);
+ const gradient=ctx.createLinearGradient(0,-24,0,24);
+ for(const stop of moon.querySelectorAll('stop')){
+  const opacity=Number(stop.getAttribute('stop-opacity')??1);
+  gradient.addColorStop(stop.offset.baseVal,stop.getAttribute('stop-color')+Math.round(opacity*255).toString(16).padStart(2,'0'));
+ }
+ ctx.fillStyle=gradient;ctx.globalAlpha=.15;ctx.beginPath();ctx.arc(0,0,24,0,2*Math.PI);ctx.fill();
+ ctx.globalAlpha=1;ctx.fill(new Path2D(group.querySelector('path').getAttribute('d')));ctx.restore();
+ const logo=panel.querySelector('.share-logo');
+ if(logo?.naturalWidth){
+  const r=logo.getBoundingClientRect();
+  ctx.save();ctx.filter=getComputedStyle(logo).filter;
+  ctx.drawImage(logo,r.left-rect.left,r.top-rect.top,r.width,r.height);ctx.restore();
+ }
+ const walker=document.createTreeWalker(panel,NodeFilter.SHOW_TEXT),range=document.createRange();
+ let node;
+ while((node=walker.nextNode())){
+  const el=node.parentElement;
+  if(el.closest('button,svg,[hidden]')||!node.data.trim())continue;
+  const css=getComputedStyle(el);
+  ctx.font=css.fontWeight+' '+css.fontSize+' '+css.fontFamily;
+  ctx.fillStyle=css.color;ctx.textBaseline='middle';
+  let i=0;
+  for(const ch of node.data){
+   range.setStart(node,i);i+=ch.length;range.setEnd(node,i);
+   const r=range.getBoundingClientRect();
+   if(r.width&&ch.trim())ctx.fillText(ch,r.left-rect.left,r.top-rect.top+r.height/2);
+  }
+ }
+ const png=canvas.toDataURL('image/png');
+ if(!png.startsWith('data:image/png'))throw Error('PNG unavailable');
  return png;
 }
 function closePreview(){
@@ -438,9 +529,14 @@ download.addEventListener('click',async()=>{
  const hint='请右键或长按图片保存。若没有保存选项，用系统浏览器打开 HTML。';
  let timer;
  try{
-  const png=await Promise.race([snapshotCard(sharePanels[shareIndex]),new Promise((_,reject)=>{
-   timer=setTimeout(()=>reject(Error('timeout')),8000);
-  })]);
+  const panel=sharePanels[shareIndex];
+  let png;
+  try{png=await Promise.race([snapshotCard(panel),new Promise((_,reject)=>{
+   timer=setTimeout(()=>reject(Error('timeout')),3500);
+  })])}catch{
+   if(!box.isConnected)return;
+   png=paintCard(panel);
+  }
   if(!box.isConnected)return;
   const link=E('a','','保存 PNG'),preview=new Image();
   link.download='Moonix-'+shareItems[shareIndex].label+'.png';
@@ -459,17 +555,19 @@ download.addEventListener('click',async()=>{
    };
    actions.append(button);
   }
-  if(window.showSaveFilePicker)option('另存为',async()=>{
-   const file=await window.showSaveFilePicker({suggestedName:link.download,types:[{description:'PNG',accept:{'image/png':['.png']}}]});
-   const stream=await file.createWritable();
-   await stream.write(blob);await stream.close();status.textContent='图片已保存。';
-  });
+  fileOptions(actions,blob,link.download,status);
+  link.onclick=()=>{status.textContent='若未开始下载，可长按或右键保存下方图片。'};
   if(window.ClipboardItem&&navigator.clipboard?.write)option('复制图片',async()=>{
    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
    status.textContent='图片已复制，可以直接粘贴。';
   });
   try{link.click()}catch{status.textContent=hint}
- }catch{status.textContent='当前窗口无法生成图片。请用系统浏览器打开 HTML，或截取下方卡片。'}
+  box.scrollIntoView({block:'nearest'});
+ }catch{
+  if(!box.isConnected)return;
+  status.textContent='当前窗口限制了图片导出。下方已显示完整卡片，可直接截图。';
+  sharePanels[shareIndex].scrollIntoView({block:'center'});
+ }
  finally{clearTimeout(timer)}
 });
 

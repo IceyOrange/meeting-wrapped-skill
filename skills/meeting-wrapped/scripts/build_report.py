@@ -390,7 +390,7 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
     html=re.sub(r'\{\{('+'|'.join(values)+r')\}\}',lambda m:values[m[1]],template)
     if logo_data:html=html.replace('<a class="brand" href="#top">moonix</a>','<a class="brand" href="#top"><img class="brand-logo" alt="Moonix" src="'+logo_data+'"></a>')
     license_text=(ROOT/'assets/fonts/OFL.txt').read_text(encoding='utf-8').replace('</','<\\/')
-    html=html.replace('</body>','<script type="text/plain" id="font-license">'+license_text+'</script></body>')
+    html=html.replace('<script id="report-data"', '<script type="text/plain" id="font-license">'+license_text+'</script><script id="report-data"',1)
     if len(html.encode('utf-8'))>4*1024*1024:raise ValueError('HTML exceeds 4 MiB; use subset/system fonts and concise source excerpts. Do not silently truncate user facts.')
     return html
 

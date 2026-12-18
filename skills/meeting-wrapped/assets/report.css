@@ -326,3 +326,11 @@ svg.axis-letter text{font:600 54px Arial,sans-serif}
 #report-content .section-head .deck{white-space:pre-line;max-width:36em;text-wrap:pretty;line-height:1.8;margin-top:5px}
 #report-content .section-head .chapter-index{grid-row:1;align-self:center}
 #report-content .section-head .deck{grid-column:1/-1;grid-row:2;margin-top:10px}
+.report-save{background:#edf1e7;color:#203923;border-radius:16px;padding:18px;margin:10px auto;font-size:15px}
+.report-save>button{float:right}
+.report-save p{font-size:13px;margin:8px 0 0;line-height:1.6}
+.report-save .save-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.report-save button,.report-save a,.save-preview .save-actions :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;background:#fff;border:0;border-radius:12px;color:inherit;cursor:pointer;text-decoration:none;font:inherit}
+.save-preview{scroll-margin-block:90px}
+.save-preview img{user-select:auto;-webkit-user-select:auto;touch-action:auto}
+@media print{.save-preview,.report-save{display:none!important}}
