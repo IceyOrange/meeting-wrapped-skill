@@ -23,17 +23,12 @@ with sync_playwright() as p:
         assert page.locator('#stats .stat').count()==3
         assert '123456' in page.locator('#share-panel-0 .share-metrics').inner_text()
         assert '标记完成' not in page.locator('#share-panel-0 .share-metrics').inner_text()
-        for tab in [0,1]:
-            page.locator('#share-tab-'+str(tab)).click()
-            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
-            assert page.locator('.share:visible').evaluate('e=>e.scrollWidth<=e.clientWidth+1'), width
-        page.locator('#share-tab-0').click()
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+        assert page.locator('.share:visible').evaluate('e=>e.scrollWidth<=e.clientWidth+1'), width
         page.locator('.share-toolbar .action').focus()
         page.locator('.share-next').click()
         chosen=page.locator('#share-panel-0 .share-quote').inner_text()
-        page.locator('#share-tab-1').click()
-        assert page.locator('#share-panel-1 .share-quote').inner_text()==data['myQuotes'][0]['text']
-        page.locator('#share-tab-0').click()
+        page.locator('.share-swatch[data-style=paper]').click()
         assert page.locator('#share-panel-0 .share-quote').inner_text()==chosen
         with page.expect_download() as result:
             page.locator('.share-toolbar .action').evaluate('e=>e.click()')

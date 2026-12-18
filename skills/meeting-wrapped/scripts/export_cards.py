@@ -20,14 +20,10 @@ def main():
         page.evaluate('document.fonts.ready')
         page.add_style_tag(content='.chapter-nav,.share .info,.skip{visibility:hidden!important}')
         page.locator('#share-panel-0').wait_for(timeout=5000)
-        for i,label in enumerate(['会议人格','会议高光']):
-            tab=page.locator('#share-tab-'+str(i))
-            if not tab.count():continue
-            tab.click()
-            card=page.locator('#share-panel-'+str(i))
-            path=args.output/('Moonix-'+label+'.png')
-            card.screenshot(path=str(path),omit_background=True,animations='disabled')
-            print(path)
+        card=page.locator('#share-panel-0')
+        path=args.output/('Moonix-会议人格.png')
+        card.screenshot(path=str(path),omit_background=True,animations='disabled')
+        print(path)
         browser.close()
 
 

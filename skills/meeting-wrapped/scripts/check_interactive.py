@@ -23,7 +23,7 @@ def main():
             assert set(old)!=set(angles.all_text_contents())
             assert q.locator('section h2').all_text_contents()==['我的会议人格','我的节奏','我的主旋律','我的碎碎念','分享给我的好朋友','to be continue']
             assert q.locator('.greeting p').all_text_contents()==data['reflections']['hello'].splitlines()
-            assert q.locator('.section-head .deck').all_text_contents()==[data['bridges'][key] for key in ('personality','rhythm','themes','life','share')]
+            assert not q.locator('.section-head .deck').count()
             seen=old+angles.all_text_contents()
             q.locator('.persona-facets .angle-next').click()
             seen.extend(angles.all_text_contents())

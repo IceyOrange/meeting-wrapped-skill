@@ -59,7 +59,7 @@
 @media(max-width:600px){.share{padding:28px 24px}.share-code{font-size:66px;margin:25px 0 9px}.share .share-quote{font-size:25px;line-height:1.7;min-height:3.4em}.share-edition{margin:15px 0 13px;font-size:12px}.share-metrics{margin-top:27px;gap:24px 37px}.share-foot{margin-top:27px}.share-customize{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px}.share-customize label{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}.share-customize select{max-width:none;min-height:44px;font-size:14px}.share-next{justify-self:start}.share-swatches{justify-self:end}}
 @media(prefers-reduced-motion:reduce){.share,.share-swatch span{transition:none}}
 @media print{.share-customize{display:none!important}}
-.share-toolbar{max-width:760px;margin-inline:auto}
+.share-toolbar{justify-content:flex-end;max-width:760px;margin-inline:auto}
 .share-status{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .share .info{color:var(--share-muted,#d0dac6)}
 /* Compact card typography */

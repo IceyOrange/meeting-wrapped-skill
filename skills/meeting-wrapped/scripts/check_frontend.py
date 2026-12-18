@@ -63,16 +63,13 @@ def main():
                 source.tap();q.wait_for_timeout(250);note=q.locator('.touch-sheet');assert note.is_visible();r=note.bounding_box();assert r['x']>=0 and r['y']>=0 and r['y']+r['height']<=h+1
                 note.locator('button').tap();assert note.is_hidden()
             else:source.hover();assert q.locator('.note-panel').is_visible();q.keyboard.press('Escape')
-            action=q.locator('#share-tab-1');action.tap() if mobile else action.click();assert q.locator('#share-panel-1').is_visible()
-            action=q.locator('#share-tab-0');action.tap() if mobile else action.click()
+            assert q.locator('.share').count()==1 and not q.locator('#share [role=tab]').count()
             if w<=640:
-                for tab in [1,0]:
-                    q.locator(f'#share-tab-{tab}').click()
-                    assert q.locator('.share:visible').evaluate("""el=>{
-                      const r=el.getBoundingClientRect(),m=el.querySelector('.motif svg').getBoundingClientRect();
-                      const quote=el.querySelector('.share-quote').getBoundingClientRect();
-                      return m.width>80 && m.top>r.top && m.bottom<=quote.top+1 && m.right<r.right && m.left>r.left
-                    }"""),w
+                assert q.locator('.share:visible').evaluate("""el=>{
+                  const r=el.getBoundingClientRect(),m=el.querySelector('.motif svg').getBoundingClientRect();
+                  const quote=el.querySelector('.share-quote').getBoundingClientRect();
+                  return m.width>80 && m.top>r.top && m.bottom<=quote.top+1 && m.right<r.right && m.left>r.left
+                }"""),w
             with q.expect_download() as dl:
                 action=q.locator('.share-toolbar>.action');action.tap() if mobile else action.click()
             def verify_png(download):
@@ -115,10 +112,6 @@ def main():
             assert q.locator('#share-panel-0 .share-quote').inner_text()==selected
             with q.expect_download() as custom_dl:q.locator('.share-toolbar>.action').click()
             verify_png(custom_dl.value)
-            q.locator('#share-tab-1').click()
-            with q.expect_download() as highlight:q.locator('.share-toolbar>.action').click()
-            verify_png(highlight.value)
-            q.locator('#share-tab-0').click()
             # Active chapter follows page scroll; no script-driven page jump is allowed.
             q.locator('#themes').evaluate('(e)=>scrollTo(0,e.getBoundingClientRect().top+scrollY-90)');q.wait_for_function('document.querySelector(".chapter-nav [aria-current]")?.hash==="#themes"')
             if w==375:
@@ -127,7 +120,7 @@ def main():
                 for dy in [10,20,30,40]:client.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':y-dy}]})
                 client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});q.wait_for_timeout(150);assert q.evaluate('scrollY')>before
             if args.update_reference and w in [375,1440]:
-                q.locator('.share-next').click();q.wait_for_timeout(450);q.evaluate('scrollTo(0,0)');q.locator('#axis-tab-SN').evaluate('(e)=>e.click()');q.locator('#share-tab-0').evaluate('(e)=>e.click()');q.evaluate('document.activeElement?.blur()');q.locator('.feedback').evaluate_all('(es)=>es.forEach(e=>e.textContent="")');q.screenshot(path=str(ROOT/'examples'/('reference-mobile.png' if w==375 else 'reference-desktop.png')),full_page=True)
+                q.locator('.share-next').click();q.wait_for_timeout(450);q.evaluate('scrollTo(0,0)');q.locator('#axis-tab-SN').evaluate('(e)=>e.click()');q.evaluate('document.activeElement?.blur()');q.locator('.feedback').evaluate_all('(es)=>es.forEach(e=>e.textContent="")');q.screenshot(path=str(ROOT/'examples'/('reference-mobile.png' if w==375 else 'reference-desktop.png')),full_page=True)
             q.close()
         b.close()
     print('Passed: seven sizes, portrait/landscape, no remote requests, touch notes, tabs, active navigation and PNG dimensions and preview bytes. Chromium simulation; not physical-device/Safari coverage.')

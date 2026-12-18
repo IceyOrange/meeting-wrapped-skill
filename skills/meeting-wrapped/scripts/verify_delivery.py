@@ -47,9 +47,6 @@ def main():
     quotes=data.get('myQuotes',[])
     if len([line for line in notes.get('hello','').splitlines() if line.strip()])<3:
         raise SystemExit('Separate salutation, greeting and reason for writing in reflections.hello')
-    for key in ('personality','rhythm','themes','life','share'):
-        if not data.get('bridges',{}).get(key,'').strip():
-            raise SystemExit('Missing chapter transition: bridges.'+key)
     if quotes and data['persona'].get('code') and len(invites)!=len(quotes):
         raise SystemExit('Give every quote a matching personal invitation in reflections.invites')
     if any(not t.strip() for t in invites) or len(set(t.strip() for t in invites))!=len(invites):

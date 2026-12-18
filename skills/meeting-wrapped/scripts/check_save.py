@@ -35,7 +35,7 @@ def main():
             page.get_by_text('系统分享',exact=True).click()
             assert page.evaluate('window.shared.type')=='image/png'
             assert page.evaluate('window.shared.size')==len(base64.b64decode(img.get_attribute('src').split(',')[1]))
-            page.locator('#share-tab-1').click()
+            page.locator('.share-swatch[data-style=purple]').click()
             assert not img.count()
             page.evaluate("()=>{HTMLCanvasElement.prototype.toDataURL=()=>{throw Error('blocked')}}")
             page.locator('.share-toolbar>.action').click()
