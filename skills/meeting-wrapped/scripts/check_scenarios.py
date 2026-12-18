@@ -25,9 +25,15 @@ def main():
  for key in ['milestones','rhythm','extremes','extremesScope','speaking','echoes','questions','quiz','closing','share']:x.pop(key,None)
  x.pop('myQuotes',None);x.pop('topicRecords',None);x['themes']=[];x['sources']=[];x['inspiration']['items']=[];x['overview'].pop('hours');x['overview'].pop('days');x['persona'].pop('sourceIds',None)
  cases.append(('minimal',x))
- for label,early,late in [('夜猫子型','01:30','12:00'),('朝九晚六型','09:00','18:30'),('早鸟开场型','06:30','17:00'),('晚间开场型','12:00','21:00'),('自己的节奏型','11:00','15:00')]:
+ for label,hours in [('午后开场型',{1:1,13:4,23:1}),('夜猫子型',{1:3,23:2,12:1}),('清晨开场型',{7:6}),('多个开场高峰',{1:3,13:3}),('开场时间',{})]:
   x=copy.deepcopy(data)
-  x['rhythm']['startExtremes'].update(earliest=early,latest=late);x['rhythm'].pop('hourlyStarts',None)
+  r=x['rhythm']
+  if hours:
+   r['hourlyStarts']=[hours.get(i,0) for i in range(24)]
+   r['startExtremes'].update(earliest=f'{min(hours):02}:00',latest=f'{max(hours):02}:30')
+   for i,bucket in enumerate(r['dayparts']):
+    bucket['value']=sum(r['hourlyStarts'][6*i:6*i+6])
+  else:r.pop('hourlyStarts',None)
   cases.append(('timing-'+label,x))
  for seconds in [30,7200,14400,16200,18001]:
   x=copy.deepcopy(data);x.pop('myQuotes',None);x.pop('topicRecords',None);x['rhythm']['longestRecording']['seconds']=seconds;x['overview']['importedAudio']['seconds']=0;x['overview']['recordingSeconds']=seconds*x['rhythm']['recordCount'];total=x['overview']['recordingSeconds']+x['overview']['importedAudio']['seconds'];x['overview']['hours']=format(total/3600,'.1f');x['overview']['days']=format(total/86400,'.2f');cases.append(('duration-'+str(seconds),x))

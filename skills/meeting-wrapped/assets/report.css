@@ -273,3 +273,13 @@ h1,h2,h3,h4,blockquote,.persona-line,.letter-response .letter-message,p{text-wra
 #rhythm .longest-answer{color:#203d4b;background:#f9fcfd;padding:18px 20px;border-radius:0 0 16px 16px}
 #rhythm .longest-value{font-weight:600;overflow-wrap:anywhere}
 @media(max-width:480px){#rhythm .longest-recording summary{padding:14px 16px;gap:10px}}
+
+#share-panel-0 .card-heading{align-items:last baseline;column-gap:clamp(8px,1.4vw,16px)}
+#share-panel-0 .share-code{line-height:1;letter-spacing:-.045em;font-weight:650}
+#share-panel-0 .share-caption{flex:1 1 5em;line-height:1.35;font-weight:500;text-wrap:balance}
+.share .share-quote{grid-column:1/-1;width:63%;justify-self:start;align-self:start;line-height:1.5;font-weight:500;letter-spacing:.01em;margin:1em 0;text-wrap:balance;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .share .share-quote{width:74%}
+ .share .motif{left:73%}
+ #share-panel-0 .card-heading{grid-column:1/-1;width:74%}
+}

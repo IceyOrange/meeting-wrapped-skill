@@ -146,20 +146,32 @@ if(key==='dayparts'){const max=Math.max(0,...r.dayparts.map(x=>x.value));r.daypa
  noteStore.set(tag,{note:word+'开场 · '+t,ids:A(r.startExtremes.sourceIds)});marks.append(tag)
 }}info(marks,{note:rangeText(bucket)+'，开始时刻落在此范围内计入本组；含开始时刻，不含结束时刻。'});append(head,label,marks);const track=E('div','bar-track'),fill=E('div','bar-fill');fill.style.width=(max?item.value/max*100:0)+'%';track.append(fill);append(row,head,append(E('div','daypart-data'),track,E('span','bar-data',item.value+' '+(item.unit||'条'))));panel.append(row)})}else if(key!=="months"||!heatmap(panel,r))bars(panel,r[key]);const button=tabButton(label,'rhythm-tab-'+key,panel);tabs.append(button);buttons.push(button);panels.push(panel)}
 const day=panels.find(el=>el.id==='rhythm-dayparts');
-if(day&&r.startExtremes){
+if(day&&(r.startExtremes||A(r.hourlyStarts).length)){
  const typePanel=E('div','rhythm-type');typePanel.id='rhythm-type';
  const title=E('h3','rhythm-type-title',scheduleTitle(r));typePanel.append(title);
  if(A(r.hourlyStarts).length&&r.timeSampleCount){
   const peak=Math.max(...r.hourlyStarts),hour=r.hourlyStarts.indexOf(peak);
-  if(r.hourlyStarts.lastIndexOf(peak)===hour)typePanel.append(P(hour+' 点到 '+(hour+1)+' 点开场最多，共 '+peak+' 次。','rhythm-type-description'))
+  if(peak>0&&r.hourlyStarts.lastIndexOf(peak)!==hour){
+   const hours=r.hourlyStarts.flatMap((n,h)=>n===peak?[h]:[]);
+   typePanel.append(P((hours.length<=4?hours.map(h=>h+' 点').join('、')+'这几个时段':hours.length+' 个小时段')+'并列第一，各有 '+peak+' 次开场。','rhythm-type-description'));
+  }else if(peak>0)typePanel.append(P(hour+' 点到 '+(hour+1)+' 点开场最多，共 '+peak+' 次。','rhythm-type-description'))
  }
  day.insertBefore(typePanel,day.firstChild)
 }
 section.append(tabs);
 if(r.longestRecording){const x=r.longestRecording,details=E('details','longest-recording'),summary=E('summary','','你还记得你录制最长的一次是哪一次吗？'),hours=Math.floor(x.seconds/3600),minutes=Math.floor(x.seconds%3600/60),length=hours?hours+' 小时'+(minutes?' '+minutes+' 分':''):minutes?minutes+' 分':Math.round(x.seconds)+' 秒';details.append(summary);const answer=E('div','longest-answer');paragraph(answer,length+' · '+x.title,'longest-value',x);paragraph(answer,x.seconds>18000?'这段超过五小时，可能忘了结束，也可能真的聊了很久。':x.seconds>14400?'这一段确实很长。可能聊得投入，也值得确认有没有忘记结束。':x.seconds>=1200?'这次聊得酣畅淋漓。':'短短一段，也把重点留住了。','longest-reaction');answer.append(E('time','meta',x.date));details.append(answer);section.append(details)}view.append(...panels);section.append(view);if(buttons.length)bindTabs(tabs,buttons,panels);}
 
-function scheduleTitle(r){const x=r?.startExtremes;if(!x)return '自己的节奏型';const parse=t=>Number(t.slice(0,2))+Number(t.slice(3))/60,early=parse(x.earliest),late=parse(x.latest),hist=A(r.hourlyStarts),night=hist.length?hist.slice(0,6).reduce((a,b)=>a+b,0)+hist.slice(22).reduce((a,b)=>a+b,0):0;if(night>0||(late>=22||early<6))return '夜猫子型';if(early>=8&&early<=10&&late>=16&&late<=19)return '朝九晚六型';if(early<8)return '早鸟开场型';if(late>=20)return '晚间开场型';return '自己的节奏型'}
-
+function scheduleTitle(r){
+ const counts=A(r.hourlyStarts),peak=Math.max(...counts);
+ if(counts.length!==24||!(peak>0))return '开场时间';
+ const peaks=counts.flatMap((n,h)=>n===peak?[h]:[]);
+ const band=h=>h<6||h>=22?'深夜':h<9?'清晨':h<12?'上午':h<18?'午后':'晚间';
+ const period=band(peaks[0]);
+ if(peaks.some(h=>band(h)!==period))return '多个开场高峰';
+ const night=counts.reduce((n,c,h)=>n+(band(h)==='深夜'?c:0),0);
+ if(period==='深夜'&&night>=3&&night*2>=counts.reduce((a,b)=>a+b,0))return '夜猫子型';
+ return period+'开场型';
+}
 
 const themes=chapter('themes','我的主旋律','最近在忙什么，推进到了哪一步？','purple'),tg=E('div','progress-list');
 for(const t of A(d.progress)){
@@ -282,10 +294,24 @@ swatches.setAttribute('role','group');swatches.setAttribute('aria-label','选择
 for(const [key,v] of Object.entries(styles)){const b=E('button','share-swatch');b.type='button';b.setAttribute('aria-label',v.label);b.title=v.label;b.dataset.style=key;b.style.setProperty('--swatch',v.bg);b.append(E('span'));b.addEventListener('click',()=>{changeMoon(key);downloadStatus.textContent='已换成'+v.label+'。'});swatches.append(b);colorButtons.push(b)}
 nextQuote.type='button';nextQuote.setAttribute('aria-label','换一句已展示的金句');nextQuote.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a7.5 7.5 0 0 0-13-3L3 9m0-5v5h5M5 15a7.5 7.5 0 0 0 13 3l3-3m0 5v-5h-5"/></svg>';nextQuote.append(E('span','','换一句'));
 quoteLabel.append(quoteSelect);custom.append(quoteLabel,nextQuote,swatches);shareSection.append(custom);
+function fitQuotes(){
+ for(const panel of sharePanels){
+  const q=panel.querySelector('.share-quote');
+  if(!q.clientWidth)continue;
+  q.style.fontSize='';
+  let size=parseFloat(getComputedStyle(q).fontSize);
+  while(size>15&&q.scrollHeight>2*parseFloat(getComputedStyle(q).lineHeight)+1){
+   size=Math.max(15,size-.5);
+   q.style.fontSize=size+'px';
+  }
+ }
+}
+window.addEventListener('resize',fitQuotes);
+document.fonts.ready.then(fitQuotes);
 const updateShare=()=>{closePreview();savedQuotes[shareIndex]=selectedQuote;const c=styles[styleKey];colorButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===styleKey)));sharePanels.forEach((panel,i)=>{panel.dataset.style=styleKey;
-panel.style.setProperty('--logo-filter',styleKey==='forest'?'invert(1)':'none');panel.style.setProperty('--share-bg',c.bg);panel.style.setProperty('--share-ink',c.ink);panel.style.setProperty('--share-accent',c.accent);panel.style.setProperty('--share-muted',c.muted);panel.querySelector('.share-quote').textContent=savedQuotes[i]||shareItems[i].title});cancelAnimationFrame(frame);paintMoon(phase)};
+panel.style.setProperty('--logo-filter',styleKey==='forest'?'invert(1)':'none');panel.style.setProperty('--share-bg',c.bg);panel.style.setProperty('--share-ink',c.ink);panel.style.setProperty('--share-accent',c.accent);panel.style.setProperty('--share-muted',c.muted);panel.querySelector('.share-quote').textContent=savedQuotes[i]||shareItems[i].title});cancelAnimationFrame(frame);paintMoon(phase);fitQuotes()};
 bindTabs(stabs,shareButtons,sharePanels,i=>{
- shareIndex=i;
+ shareIndex=i;fitQuotes();
  selectedQuote=savedQuotes[i]||null;
  if(selectedQuote)quoteSelect.value=selectedQuote;
  else quoteSelect.selectedIndex=0;
@@ -296,7 +322,7 @@ nextQuote.hidden=quotes.length<2;nextQuote.addEventListener('click',()=>{const n
 
 // Freeze the rendered card, including viewport-dependent line breaks and grid tracks.
 async function snapshotCard(panel){
- await document.fonts.ready;
+ await document.fonts.ready;fitQuotes();
  cancelAnimationFrame(frame);paintMoon(phase);
  const {width,height}=panel.getBoundingClientRect(),copy=panel.cloneNode(true);
  const nodes=[copy,...copy.querySelectorAll('*')];
