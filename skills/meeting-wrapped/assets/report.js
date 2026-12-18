@@ -598,6 +598,27 @@ const note=E('aside','note-panel');note.hidden=true;document.body.append(note);l
 function closeNote(){clearTimeout(timer);if(owner){owner.setAttribute('aria-expanded','false');owner.removeAttribute('aria-describedby')}owner=null;note.hidden=true}
 function openNote(button){clearTimeout(timer);if(owner&&owner!==button){owner.setAttribute('aria-expanded','false');owner.removeAttribute('aria-describedby')}owner=button;const x=noteStore.get(button);if(!x)return;note.replaceChildren();note.id='wrapped-note';note.classList.toggle('touch-sheet',touch());note.setAttribute('role',touch()?'dialog':'tooltip');note.setAttribute('aria-label','来源与说明');if(touch()){const top=append(E('div','note-toolbar'),E('strong','','来源与说明')),close=E('button','','关闭');close.type='button';close.setAttribute('aria-label','关闭来源与说明');close.addEventListener('click',closeNote);top.append(close);note.append(top)}if(x.note){note.append(E('h3','','补充说明'));x.note.split(/\n+/).filter(Boolean).forEach(line=>note.append(P(line)))}if(x.ids.length){note.append(E('h3','','引用来源 · '+x.ids.length+' 条'));x.ids.forEach(id=>{const source=sources.get(id);append(note,append(E('article','note-source'),E('time','meta',source.date),E('h4','',source.title),P(source.excerpt)))})}note.hidden=false;button.setAttribute('aria-expanded','true');button.setAttribute('aria-describedby',note.id);if(!touch()){const r=button.getBoundingClientRect();note.style.left=Math.max(16,Math.min(innerWidth-note.offsetWidth-16,r.left-12))+'px';note.style.top=Math.max(12,Math.min(innerHeight-note.offsetHeight-12,r.bottom+9))+'px'}}
 document.addEventListener('click',ev=>{const b=ev.target.closest('.info,.time-mark');if(b){ev.preventDefault();openNote(b)}else if(!note.contains(ev.target))closeNote()},true);document.addEventListener('pointerover',ev=>{if(ev.pointerType==='mouse'){const b=ev.target.closest('.info,.time-mark');if(b)openNote(b)}});document.addEventListener('pointerout',ev=>{if(ev.pointerType==='mouse'&&ev.target.closest('.info,.time-mark'))timer=setTimeout(()=>{if(!note.matches(':hover'))closeNote()},180)});note.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse')clearTimeout(timer)});note.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')timer=setTimeout(closeNote,180)});document.addEventListener('focusin',ev=>{if(!touch()&&ev.target.matches('.info,.time-mark'))openNote(ev.target)});document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeNote()});addEventListener('scroll',()=>{if(!touch()){if(owner&&(owner.matches(':hover')||owner===document.activeElement))openNote(owner);else closeNote()}},{passive:true});
-let activeId=null,pending=false;function updateChapter(){pending=false;let active=null;for(const s of chapters){if(s.getBoundingClientRect().top<=140)active=s;else break}if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)active=chapters.at(-1);const id=active?.id||null;if(id===activeId)return;activeId=id;for(const a of nav.children){if(a.hash==='#'+id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}const a=nav.querySelector('[aria-current]');if(a){const r=a.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.left<n.left||r.right>n.right)nav.scrollLeft+=r.left-n.left-(n.width-r.width)/2}}addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(updateChapter)}},{passive:true});addEventListener('resize',updateChapter);updateChapter();
+// Track vertical travel independently of the selected chapter and horizontal tab scrolling.
+const compactNav=matchMedia('(max-width: 1023px), (pointer: coarse)');
+let navAnchor=0;
+function updateNavVisibility(){
+ const y=Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight));
+ const hidden=nav.classList.contains('nav-away');
+ if(!compactNav.matches||y<=8||nav.previousElementSibling.getBoundingClientRect().bottom>0){
+  nav.classList.remove('nav-away');
+  navAnchor=y;
+  return;
+ }
+ navAnchor=hidden?Math.max(navAnchor,y):Math.min(navAnchor,y);
+ if(hidden?navAnchor-y>=10:y-navAnchor>=24){
+  nav.classList.toggle('nav-away',!hidden);
+  navAnchor=y;
+ }
+}
+nav.addEventListener('focusin',()=>{
+ nav.classList.remove('nav-away');
+ navAnchor=scrollY;
+});
+let activeId=null,pending=false;function updateChapter(){pending=false;updateNavVisibility();let active=null;for(const s of chapters){if(s.getBoundingClientRect().top<=140)active=s;else break}if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)active=chapters.at(-1);const id=active?.id||null;if(id===activeId)return;activeId=id;for(const a of nav.children){if(a.hash==='#'+id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}const a=nav.querySelector('[aria-current]');if(a){const r=a.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.left<n.left||r.right>n.right)nav.scrollLeft+=r.left-n.left-(n.width-r.width)/2}}addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(updateChapter)}},{passive:true});addEventListener('resize',updateChapter);updateChapter();
 document.querySelector('.reading-summary')?.remove();
 })();

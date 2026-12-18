@@ -335,3 +335,15 @@ svg.axis-letter text{font:600 54px Arial,sans-serif}
 .save-preview img{user-select:auto;-webkit-user-select:auto;touch-action:auto}
 @media print{.save-preview,.report-save{display:none!important}}
 .axis-percent{display:block;font:600 13px/1.5 var(--sans);font-variant-numeric:tabular-nums;color:var(--letter-ink);margin:2px 0}
+
+@media screen and (max-width:1023px),screen and (pointer:coarse){
+ html{scroll-padding-top:calc(70px + env(safe-area-inset-top,0px))}
+ #report-content>section{scroll-margin-top:0}
+ .chapter-nav{transition:transform .2s ease-out;scrollbar-width:none}
+ .chapter-nav.nav-away{
+  transform:translateY(calc(-100% - env(safe-area-inset-top,0px) - 2px));
+  pointer-events:none
+ }
+ .chapter-nav a{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.chapter-nav{transition:none}}
