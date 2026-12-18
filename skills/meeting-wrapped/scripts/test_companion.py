@@ -34,6 +34,7 @@ class Companion(unittest.TestCase):
         from build_report import companion_card
         data=json.loads((ROOT/'examples/interactive.json').read_text())
         pair=data['companions'][0]
+        pair.pop('dialogues',None)
         sources={s['id']:s for s in data['sources']}
         self.assertEqual(companion_card(pair,sources)['dialogue'][1]['name'],pair['alias'])
         for patch in [dict(verified=False),dict(shareable=False),dict(first='partner'),

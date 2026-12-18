@@ -319,6 +319,21 @@ const duoThemes=[
  ['涟漪','#e3f4f1','#063937','#087e78','#007975'],
  ['潮汐','#f2f5f7','#090b0e','#415e80','#101c28']
 ];
+function duoStats(person){
+ const {shared,seconds,replies,words,characters}=person.stats||{};
+ const duration=s=>s<60?Math.ceil(s)+' 秒':[Math.floor(s/3600)+' 小时',Math.floor(s%3600/60)+' 分钟'].filter(x=>!x.startsWith('0 ')).join(' ');
+ const totals=[person.count];
+ if(shared)totals.push('会议共 '+duration(shared));
+ const detail=[];
+ if(seconds){
+  const num=x=>x.toLocaleString('zh-CN');
+  detail.push('彼此接话 '+num(replies)+' 次  ·  '+num(characters)+' 字  ·  '+num(words)+' 个词');
+  const days=seconds/86400;
+  const span=days<.001?'不到 0.001':'约 '+Number(days.toPrecision(2));
+  detail.push('留给彼此 '+duration(seconds)+'，'+span+' 天。');
+ }
+ return [totals.join('  ·  '),...detail];
+}
 function duoPoster(person,index,compact,theme){
  const cv=E('canvas'),c=cv.getContext('2d'),W=compact?420:760;
  const [,paper,cream,accent,ink]=duoThemes[theme];
@@ -344,7 +359,10 @@ function duoPoster(person,index,compact,theme){
    lines.push(row);
   }
  }
- const base=compact?267:302,step=compact?28:31,H=Math.max(compact?375:410,base+(lines.length-1)*step+76);
+ const stats=duoStats(person);
+ const base=compact?267:302,step=compact?28:31;
+ const metrics=base+(lines.length-1)*step+40;
+ const H=metrics+24*(stats.length-1)+64;
  cv.width=W*3;cv.height=H*3;c.scale(3,3);
  function label(t,x,y,size,width,color=cream,face='sans'){
   font(size,face);
@@ -447,7 +465,7 @@ function duoPoster(person,index,compact,theme){
      28*sin(10*u-2*v+time*.45+turn)+drift*cos(clock+t)+lift*18);
    }
    const safe=Math.max(0,Math.min(1,(py-(compact?130:160))/34,(base-18-py)/34));
-   const mask=Math.min(1,Math.max(0,(px/W-.59)*7))*Math.min(1,Math.max(0,((compact?base:H)-52-py)/40));
+   const mask=Math.min(1,Math.max(0,(px/W-.59)*7))*Math.min(1,Math.max(0,((compact?base:metrics)-52-py)/40));
    c.globalAlpha=(.61+.25*sin(t*3+clock*.55+pulse)+.14*cos(s))*Math.max(safe,mask,.035)/spread;
    const d=size*(compact ? .78 : 1);
    c.fillRect(px,py,d,d);
@@ -459,9 +477,10 @@ function duoPoster(person,index,compact,theme){
  const width=compact?244:437;
  label('我  ×  '+person.alias,pad,compact?34:49,compact?17:20,width,theme===2?cream:accent);
  label(person.duo||'聊到一起的人',pad,compact?86:117,compact?36:54,width,cream,'sans');
- label(person.topic?'常聊  /  '+person.topic:person.count,pad,compact?121:149,compact?15:16,width,theme===2?cream:accent);
+ label(person.topic?'常聊  /  '+person.topic:'',pad,compact?121:149,compact?15:16,width,theme===2?cream:accent);
  lines.forEach((t,i)=>label(t,pad,base+i*step,bodySize,copyWidth,cream));
- label((d.meta.cutoff.match(/\d{4}/)?.[0]||'')+'  ·  '+(person.topic?person.count+'  ·  ':'')+'数据来源于 Moonix',pad,H-24,compact?13:14,W-145,theme===2?cream:accent);
+ stats.forEach((row,i)=>label(row,pad,metrics+i*24,i===2?17:15,W-2*pad,theme===2?cream:accent));
+ label((d.meta.cutoff.match(/\d{4}/)?.[0]||'')+'  ·  数据来源于 Moonix',pad,H-21,compact?13:14,W-145,theme===2?cream:accent);
  const logo=document.querySelector('.brand-logo');
  if(logo?.naturalWidth){c.save();c.drawImage(logo,W-pad-78,H-41,78,78*logo.naturalHeight/logo.naturalWidth);c.restore()}
  const type=E('canvas');type.width=cv.width;type.height=cv.height;
@@ -482,7 +501,9 @@ if(d.partners?.length){
  const title=E('h3','',people[0].title),picker=E('select'),preview=E('img','duo-art'),share=E('button','partner-share');
  picker.setAttribute('aria-label','选择搭档');picker.hidden=people.length<2;
  people.forEach((person,i)=>picker.add(new Option(person.alias,String(i))));
- let theme=0;
+ let theme=0,page=0;
+ const next=E('button','duo-next');
+ next.onclick=()=>{page=(page+1)%(people[picker.selectedIndex].quotes.length+1);render()};
  const who=E('label','duo-who'),swatches=E('div','duo-colors');
  who.hidden=picker.hidden;who.append(picker);
  const buttons=duoThemes.map(([name,paper,text,color],i)=>{
@@ -492,7 +513,7 @@ if(d.partners?.length){
   button.onclick=()=>{theme=i;render()};
   swatches.append(button);return button;
  });
- append(head,title,who,swatches,share);append(card,head,preview);themes.append(card);
+ append(head,title,next,who,swatches,share);append(card,head,preview);themes.append(card);
  const modal=E('dialog','duo-dialog'),close=E('button','','关闭'),image=E('img'),actions=E('div','duo-actions'),status=P('','meta');
  modal.setAttribute('aria-label','双人分享卡');document.body.append(modal);
  close.onclick=()=>modal.close();
@@ -515,14 +536,19 @@ if(d.partners?.length){
  document.addEventListener('visibilitychange',sync);
  modal.onclose=sync;
  function render(force=false){
-  const i=picker.selectedIndex,p=people[i],compact=card.clientWidth<570,key=i+'-'+compact+'-'+theme;
+  const i=picker.selectedIndex,current=people[i];
+  const p={...current,dialogue:current.quotes[page]};
+  next.hidden=!current.quotes.length;
+  next.textContent=(p.dialogue?'原话':'故事')+' '+(page+1)+'/'+(current.quotes.length+1)+' ↻';
+  next.setAttribute('aria-label','换一段原话或故事');
+  const compact=card.clientWidth<570,key=[i,compact,theme,page].join('-');
   if(!force&&last===key)return;
   last=key;
   buttons.forEach((button,n)=>button.setAttribute('aria-pressed',String(n===theme)));
   card.style.background=duoThemes[theme][1];card.style.color=duoThemes[theme][2];
   title.textContent=p.title;info(title,p);
   shareIcon(share,'分享和'+p.alias+'的故事');
-  preview.alt=['我和'+p.alias,p.duo,p.topic,p.dialogue?.map(r=>r.name+" "+r.text).join(" / ")||p.memory,p.count].filter(Boolean).join(' · ');
+  preview.alt=['我和'+p.alias,p.duo,p.topic,p.dialogue?.map(r=>r.name+" "+r.text).join(" / ")||p.memory,...duoStats(p)].filter(Boolean).join(' · ');
   art?.cv.remove();art=null;elapsed=0;
   try{
    art=duoPoster(p,i,compact,theme);
@@ -532,7 +558,7 @@ if(d.partners?.length){
   }catch{preview.removeAttribute('src')}
   sync();
  }
- picker.onchange=()=>render();
+ picker.onchange=()=>{page=0;render()};
  render();document.fonts.ready.then(()=>render(true));
  if(window.ResizeObserver)new ResizeObserver(()=>render()).observe(card);
  share.onclick=()=>{

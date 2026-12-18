@@ -60,6 +60,11 @@ def main():
             assert picker.input_value()=='0'
             img=q.locator('.duo-art')
             assert img.is_visible()
+            for snippet in ['35 次','5,870 字','3,395 个词','27 分钟','0.019 天']:
+                assert snippet in img.get_attribute('alt')
+            for snippet in ['只能留一句','主角了',data['companions'][0]['memory'],'先讲功能']:
+                q.locator('.duo-next').click()
+                assert snippet in img.get_attribute('alt')
             first=img.get_attribute('src')
             dots=q.locator('.duo-colors button')
             assert dots.count()==3

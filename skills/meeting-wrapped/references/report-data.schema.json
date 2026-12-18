@@ -13,6 +13,7 @@
       "additionalProperties": false,
       "properties": {
         "topic": {"type":"string","minLength":1,"maxLength":18},
+        "dialogues": {"type":"array","maxItems":5,"items":{"$ref":"#/properties/companion/properties/dialogue"}},
         "dialogue": {
           "type":"object","additionalProperties":false,
           "required":["sourceId","first","self","partner","verified","shareable","excerpt"],
@@ -47,6 +48,10 @@
                 "minLength": 1,
                 "maxLength": 128
               },
+              "meetingSeconds":{"type":"number","minimum":0},
+              "exchange":{"type":"object","additionalProperties":false,"required":["replies","characters","words","seconds"],
+                "properties":{"replies":{"type":"integer","minimum":0},"characters":{"type":"integer","minimum":0},
+                  "words":{"type":"integer","minimum":0},"seconds":{"type":"number","minimum":0}}},
               "turns": {
                 "type": "integer",
                 "minimum": 0

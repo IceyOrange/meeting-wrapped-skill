@@ -427,3 +427,10 @@ svg.axis-letter text{font:600 54px Arial,sans-serif}
  .duo-who select{padding-left:36px}
  .duo-who:before{content:"";position:absolute;left:13px;top:50%;transform:translateY(-50%);width:15px;height:15px;background:currentColor;pointer-events:none;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M2 21v-2a7 5 0 0 1 14 0v2M16 3a4 4 0 0 1 0 8m2 4q4 1 4 6'/%3E%3C/svg%3E") center/contain no-repeat}
 }
+.duo-next{padding:6px 9px;background:transparent;color:inherit;border:0;font-size:13px;white-space:nowrap;cursor:pointer}
+.duo-next:hover{background:#0001;border-radius:20px}
+@container(max-width:490px){
+ .companion-head{flex-wrap:wrap;justify-content:flex-end}
+ #themes .companion h3{flex:1 0 calc(100% - 100px)}
+ .duo-next{margin-left:auto}
+}

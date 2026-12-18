@@ -244,6 +244,7 @@ def companion_card(pair,sources):
     if not memory or not alias or re.fullmatch(r'(?:speaker|发言人|说话人|未知|匿名|我|本人)[ _-]*[0-9]*',alias,re.I):
         return None
     dates = {}
+    qualified = {}
     for m in pair['meetings']:
         sid = m['sourceId']
         day = sources.get(sid,{}).get('date','').strip().replace('.','-').replace('/','-')
@@ -255,19 +256,33 @@ def companion_card(pair,sources):
             continue
         if 2 <= m['markedTurns'] <= m['turns'] and 10*m['markedTurns'] >= 7*m['turns']:
             dates[sid] = day
+            qualified[sid] = m
     if len(dates)<3 or len(set(dates.values()))<2:
         return None
-    dialogue = None
-    quote = pair.get('dialogue')
-    if (quote and quote['sourceId'] in dates and quote['verified'] and quote['shareable']
-            and all(quote[k].strip() for k in ('self','partner'))):
-        dialogue = [dict(name='我',text=quote['self']),dict(name=alias,text=quote['partner'])]
+    quotes = []
+    for quote in [pair.get('dialogue'), *pair.get('dialogues', [])]:
+        if not (quote and quote['sourceId'] in dates and quote['verified'] and quote['shareable']
+                and all(quote[k].strip() for k in ('self','partner'))):
+            continue
+        rows = [dict(name='我',text=quote['self']),dict(name=alias,text=quote['partner'])]
         if quote['first']=='partner':
-            dialogue.reverse()
-        expected = [row['name']+'：'+row['text'] for row in dialogue]
-        if quote['excerpt'].splitlines()!=expected:
-            dialogue = None
-    return dict(title='和你一起的人',alias=alias,memory=memory,dialogue=dialogue,topic=pair.get('topic',''),duo=pair.get('duo',''),
+            rows.reverse()
+        if quote['excerpt'].splitlines()==[r['name']+'：'+r['text'] for r in rows] and rows not in quotes:
+            quotes.append(rows)
+    meetings = list(qualified.values())
+    stats = {}
+    if all(m.get('meetingSeconds',0)>0 for m in meetings):
+        stats['shared'] = sum(m['meetingSeconds'] for m in meetings)
+    for m in meetings:
+        x=m.get('exchange')
+        if (not x or x['replies']>=m['markedTurns'] or x['seconds']>m.get('meetingSeconds',math.inf)
+                or x['words']>x['characters'] or bool(x['replies'])!=bool(x['seconds'])
+                or bool(x['replies'])!=bool(x['characters'])):
+            break
+    else:
+        stats.update({key:sum(m['exchange'][key] for m in meetings) for key in ('replies','characters','words','seconds')})
+    dialogue = quotes[0] if quotes else None
+    return dict(title='和你一起的人',alias=alias,memory=memory,dialogue=dialogue,quotes=quotes,stats=stats,topic=pair.get('topic',''),duo=pair.get('duo',''),
                 count=f'一起开了 {len(dates)} 场会',sourceIds=list(dates))
 
 
