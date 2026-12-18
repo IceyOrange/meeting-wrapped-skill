@@ -20,7 +20,7 @@ def main():
     invites=notes.get('invites',[])
     quotes=data.get('myQuotes',[])
     if len([line for line in notes.get('hello','').splitlines() if line.strip()])<3:
-        raise SystemExit('Separate salutation, greeting and opening memory in reflections.hello')
+        raise SystemExit('Separate salutation, greeting and reason for writing in reflections.hello')
     for key in ('personality','rhythm','themes','life','share'):
         if not data.get('bridges',{}).get(key,'').strip():
             raise SystemExit('Missing chapter transition: bridges.'+key)
