@@ -63,7 +63,7 @@ class ContractTests(unittest.TestCase):
         bad=copy.deepcopy(self.demo);bad['themes'][0]['sourceIds']=['not-in-records']
         with self.assertRaisesRegex(ValueError,'Unknown citation'):check_references(bad)
     def test_missing_duration_and_topics_are_allowed(self):
-        small=copy.deepcopy(self.demo);small['overview'].pop('hours');small['overview'].pop('days');small['themes']=[];small['persona'].pop('axes');small['persona'].pop('code');small['persona']['fallbackReason']='仅有外部导入内容，缺少可识别的本人表达，无法完成四维分析。';validate(small,self.schema,self.schema);check_references(small)
+        small=copy.deepcopy(self.demo);small['overview'].pop('hours');small['overview'].pop('days');small['themes']=[];validate(small,self.schema,self.schema);check_references(small)
     def test_script_escape_and_single_template_pass(self):
         data=copy.deepcopy(self.demo);data['overview']['description']='</script><script>alert(1)</script> {{REPORT_CSS}}'
         html=build(data);self.assertNotIn('</script><script>alert(1)',html);self.assertIn('\\u003c/script',html);self.assertIn('{{REPORT_CSS}}',html);self.assertIn('data:font/woff;base64,',html);self.assertNotIn('<link ',html);self.assertEqual(html,build(data))

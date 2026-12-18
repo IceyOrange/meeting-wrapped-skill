@@ -1,4 +1,4 @@
-"""Behavioral regression cases: all 16 types, optional sections, explicit fallback."""
+"""Behavioral regression cases: all 16 types, optional sections, four scores."""
 import copy,itertools,json,re,shutil
 from build_report import ROOT,build,group_progress,validate,check_references,check_content_contract
 from playwright.sync_api import sync_playwright
@@ -12,7 +12,9 @@ def main():
  assert len(library)==16
  for letters in itertools.product('IE','SN','TF','JP'):
   x=copy.deepcopy(data);x['persona']['code']=''.join(letters)
-  for axis,letter in zip(x['persona']['axes'],letters):axis['letter']=letter
+  for axis,letter in zip(x['persona']['axes'],letters):
+   axis['letter']=letter
+   for e in axis['evidence']:e['choice']['side']=letter
   for i in (0,2):
    name,tagline=library[x['persona']['code']][i:i+2]
    x['persona'].update(name=name,tagline=tagline,facets=[dict(label='讨论时',text='先把问题说清楚。',sourceIds=['demo-1']),dict(label='验证时',text='用一个任务试试原型。',sourceIds=['demo-2'])])
@@ -20,10 +22,9 @@ def main():
  for key in ['milestones','rhythm','closing','share']:
   x=copy.deepcopy(data);x.pop(key)
   cases.append(('without-'+key,x))
- x=copy.deepcopy(data);x['persona'].pop('axes');x['persona'].pop('code');x['persona']['fallbackReason']='仅有外部材料，缺少可确认的本人发言或个人文字，尚不能完成四维分析。';cases.append(('explicit-fallback',x))
- x=copy.deepcopy(x)
+ x=copy.deepcopy(data)
  for key in ['milestones','rhythm','extremes','extremesScope','speaking','questions','quiz','closing','share']:x.pop(key,None)
- x.pop('myQuotes',None);x.pop('topicRecords',None);x['themes']=[];x['sources']=[];x['inspiration']['items']=[];x['overview'].pop('hours');x['overview'].pop('days');x['persona'].pop('sourceIds',None)
+ x.pop('myQuotes',None);x.pop('topicRecords',None);x['themes']=[];x['inspiration']['items']=[];x['overview'].pop('hours');x['overview'].pop('days');x['persona'].pop('sourceIds',None)
  x['persona'].pop('facets',None)
  cases.append(('minimal',x))
  for label,hours in [('午后开场型',{1:1,13:4,23:1}),('夜猫子型',{1:3,23:2,12:1}),('清晨开场型',{7:6}),('多个开场高峰',{1:3,13:3}),('开场时间',{})]:
@@ -44,8 +45,7 @@ def main():
   b=p.chromium.launch(**options)
   for name,case in cases:
    validate(case,schema,schema);check_references(case);check_content_contract(case)
-   payload=json.dumps(group_progress(case),ensure_ascii=False).replace('<','\\u003c').replace('&','\\u0026')
-   html=re.sub(r'(<script id="report-data" type="application/json">).*?(</script>)',lambda m:m[1]+payload+m[2],base,flags=re.S)
+   html=build(case,system_fonts=True)
    for width in [375,1440]:
     q=b.new_page(viewport={'width':width,'height':900});errors=[];q.on('pageerror',lambda e:errors.append(str(e)));q.set_content(html);assert not errors,(name,errors)
     assert q.locator('#personality').is_visible(),name
@@ -58,15 +58,11 @@ def main():
     if name.startswith('duration-'):
      seconds=int(name.split('-')[1]);q.locator('.longest-recording summary').click();text=q.locator('.longest-reaction').inner_text();assert ('忘记' in text or '忘了' in text)==(seconds>14400),(seconds,text)
     assert not q.locator('#memory-quiz,#next-meeting,#speaking').count(),name
-    if case['persona'].get('axes'):
-     assert q.locator('.axis-tab').count()==4,name
-     assert q.locator('.share-code').first.inner_text()==case['persona']['code'],name
-     assert ''.join(q.locator('.axis-letter').all_text_contents())==case['persona']['code'],name
-    else:
-     assert q.locator('.axis-tab').count()==0
-     assert case['persona']['fallbackReason'] in q.locator('.persona').inner_text()
+    assert q.locator('.axis-tab').count()==4,name
+    assert q.locator('.share-code').first.inner_text()==case['persona']['code'],name
+    assert ''.join(q.locator('.axis-letter').all_text_contents())==case['persona']['code'],name
     assert q.evaluate('document.documentElement.scrollWidth<=innerWidth'),name
     q.close()
   b.close()
- print(str(len(cases))+' scenarios × 2 widths passed: all types, each optional section absent, explicit fallback and minimal input. Chromium only.')
+ print(str(len(cases))+' scenarios × 2 widths passed: all types, each optional section absent, four scores and minimal input. Chromium only.')
 if __name__=='__main__':main()

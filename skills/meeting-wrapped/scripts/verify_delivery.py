@@ -47,7 +47,7 @@ def main():
     quotes=data.get('myQuotes',[])
     if len([line for line in notes.get('hello','').splitlines() if line.strip()])<3:
         raise SystemExit('Separate salutation, greeting and reason for writing in reflections.hello')
-    if quotes and data['persona'].get('code') and len(invites)!=len(quotes):
+    if quotes and len(invites)!=len(quotes):
         raise SystemExit('Give every quote a matching personal invitation in reflections.invites')
     if any(not t.strip() for t in invites) or len(set(t.strip() for t in invites))!=len(invites):
         raise SystemExit('Write distinct, nonempty invitations')

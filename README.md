@@ -44,7 +44,7 @@ Python 3.9+；默认内嵌裁剪字体需要 fonttools。没有该包时可用 `
 
 当前 speaker 为手动整理，优先用明确映射、姓名和 person_id；不可靠声纹false不是本人沉默。无标记时先找身份锚点，再尝试跨对话文本归属，不能仅凭相同话题或口头禅认人。
 
-每维必须有个人表达 evidence；团队背景、整理规整程度不能单独定型。有完整四维时不提交降级理由；确实缺乏本人表达才给出具体 fallbackReason。分享与正文类型一致，不允许在页面改字母。
+每维必须有个人表达 evidence；团队背景、整理规整程度不能单独定型。必须算出 EI、SN、TF、JP 各自的 score.fillPercent 才能生成报告。分享与正文类型一致，不允许在页面改字母。
 
 ## 规范与参考
 
@@ -68,7 +68,7 @@ python skills/meeting-wrapped/scripts/check_frontend.py
 python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
 ```
 
-浏览器检查需 Playwright 与 Chromium。覆盖全部16类型、降级、最少数据、可选章节缺失、节奏类型、时长边界、触屏、三种配色、换句与PNG导出。见 [测试范围](skills/meeting-wrapped/references/test-coverage.md)。结构测试不证明人格结论准确，Chromium模拟也不等于真机Safari测试。
+浏览器检查需 Playwright 与 Chromium。覆盖全部16类型、缺维拦截、最少数据、可选章节缺失、节奏类型、时长边界、触屏、三种配色、换句与PNG导出。见 [测试范围](skills/meeting-wrapped/references/test-coverage.md)。结构测试不证明人格结论准确，Chromium模拟也不等于真机Safari测试。
 
 真实录音、逐字稿、个人报告、截图与授权材料不得进入公开仓库。
 
@@ -78,9 +78,9 @@ python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
 
 ### MeetingBTI 场景复核
 
-新报告先按[本人证据与场景复核](skills/meeting-wrapped/references/speaker-and-personality.md)给每条个人表达标注 choice。构建器对照本人归属、会议场景和日期复核四维，自动调整填色。没有 choice 的旧报告保持原样。再从[16 型的 32 套文案](skills/meeting-wrapped/references/persona-copy.md)中选写贴合本人经历的一套。两种以上场景可用时可展开「换个场景看你」。这是会议行为解读，尚未通过独立人格测评验证。
+新报告先按[本人证据与场景复核](skills/meeting-wrapped/references/speaker-and-personality.md)给每条个人表达标注 choice。构建器对照本人归属、会议场景和日期复核四维，自动调整填色。旧数据需补齐 choice。再从[16 型的 32 套文案](skills/meeting-wrapped/references/persona-copy.md)中选写贴合本人经历的一套。两种以上场景可用时可展开「换个场景看你」。这是会议行为解读，尚未通过独立人格测评验证。
 
-[互动样例](skills/meeting-wrapped/examples/interactive.json) 展示本人原话、不同场景、话题变化和回忆小题。使用构建示例时将 demo.json 换为 interactive.json。运行 scripts/check_interactive.py 检查交互。新报告缺少完整四维时，页面和静态摘要都保留原因。
+[互动样例](skills/meeting-wrapped/examples/interactive.json) 展示本人原话、不同场景、话题变化和回忆小题。使用构建示例时将 demo.json 换为 interactive.json。运行 scripts/check_interactive.py 检查交互。新报告缺少完整四维时，先复核本人材料再构建。
 
 ### 直接展示会议人格
 

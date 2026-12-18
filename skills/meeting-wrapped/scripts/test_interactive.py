@@ -16,24 +16,22 @@ class InteractiveTests(unittest.TestCase):
         self.p['axes'].reverse()
         self.assertIn('"code":"'+code+'"',self.render())
 
-    def test_reason_in_static_view(self):
+    def test_partial_axes_rejected(self):
         self.p['axes'].pop()
-        summary=self.render().split('id="report-content"')[0]
-        self.assertIn('J/P 缺少',summary)
-        self.assertIn('N '+self.p['axes'][1]['title'],summary)
+        with self.assertRaises(ValueError):self.render()
 
     def test_conflicting_choices(self):
         ev=self.p['axes'][0]['evidence']
         ev.append(dict(ev[0],choice=dict(ev[0]['choice'],side='I')))
-        self.assertIn('E/I 两种做法',self.render())
+        with self.assertRaisesRegex(ValueError,'EI'):self.render()
 
     def test_role_bound(self):
         self.p['axes'][0]['evidence'][0]['choice']['roleBound']=True
-        self.assertIn('职责要求',self.render())
+        with self.assertRaisesRegex(ValueError,'EI'):self.render()
 
     def test_absent_persona(self):
         self.data.pop('persona')
-        self.assertIn('没有提供可核对的个人发言分析',self.render())
+        with self.assertRaises(ValueError):self.render()
 
     def test_quote(self):
         self.data['myQuotes'][0]['text']='改写后不再是原话'

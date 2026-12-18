@@ -12,14 +12,16 @@ with sync_playwright() as p:
         persona=dict(data['persona'],axes=data['persona']['axes'][:known])
         persona.pop('code')
         if known==4:persona['tagline']='你的 MeetingBTI · ENTP'
+        if known<4:
+            try:build(dict(data,persona=persona),system_fonts=True)
+            except ValueError:continue
+            raise AssertionError('Incomplete axes accepted')
         q.set_content(build(dict(data,persona=persona),system_fonts=True))
         assert not q.locator('.preference-panel').count()
         assert '你的 MeetingBTI' not in q.locator('#personality').inner_text()
         if known==4:
             assert ''.join(q.locator('.axis-letter').all_text_contents())=='ENTP'
             assert q.locator('#share-panel-0 .share-code').inner_text()=='ENTP'
-        else:
-            assert q.locator('.persona-reason').is_visible()
         assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
     for dates,heat in [(['2026-01-01','2026-02-28'],False),
                        (['2026-01-01','2026-03-01'],True),

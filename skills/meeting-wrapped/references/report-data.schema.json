@@ -176,6 +176,8 @@
         },
         "axes": {
           "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
           "items": {
             "type": "object",
             "properties": {
@@ -322,7 +324,6 @@
             },
             "required": [
               "key",
-              "letter",
               "title",
               "description",
               "evidence"
@@ -338,11 +339,6 @@
           "items": {
             "type": "string"
           }
-        },
-        "fallbackReason": {
-          "type": "string",
-          "minLength": 10,
-          "maxLength": 120
         },
         "facets": {
           "type": "array",
@@ -385,6 +381,7 @@
         }
       },
       "required": [
+        "axes",
         "name",
         "tagline",
         "summary"

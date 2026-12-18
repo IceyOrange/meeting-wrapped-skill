@@ -92,63 +92,35 @@ def review(axis, *, details=False):
     return key[0 if sign>0 else 1], level
 
 
-def calibrated(persona):
-    axes = persona.get('axes', [])
-    if not axes:
-        return persona
-    result = []
-    for axis in axes:
-        # Older reports supplied a self-assessed level, without coded choices.
-        if not any('choice' in e for e in axis['evidence']):
-            result.append(dict(axis,support=1,score=None))
-            continue
-        score = review(axis,details=True)
-        letter = score["letter"]
-        if axis['letter'] != letter:
-            raise ValueError(f"{axis['key']}: evidence favors {letter}; revisit copy and counterexamples")
-        result.append(dict(axis, support=1, score=score, evidence=[
-            {k:v for k,v in e.items() if k!='choice'} for e in axis['evidence']]))
-    return dict(persona, axes=result)
-
-
 class Unresolved(ValueError):
     pass
 
 
 def prepare(persona):
-    """Retain individual findings if one axis is missing or genuinely tied."""
-    axes = persona.get('axes', [])
-    if not axes and persona.get('fallbackReason','').strip() and not persona.get('code'):
-        return persona
     dimensions = ('EI','SN','TF','JP')
+    axes = persona['axes']
     ordered = {a['key']:a for a in axes}
-    if len(ordered)!=len(axes) or set(ordered)-set(dimensions):
-        raise ValueError('Duplicate or invalid persona dimension')
-    kept, reasons = [], []
-    for key in dimensions:
-        a = ordered.get(key)
-        if not a:
-            reasons.append('/'.join(key)+' 缺少可核对的本人表达')
+    if len(axes)!=4 or set(ordered)!=set(dimensions):
+        raise ValueError('Require EI, SN, TF and JP exactly once')
+    return dict(persona,axes=[ordered[k] for k in dimensions])
+
+
+def calibrated(persona):
+    result = []
+    errors = []
+    for axis in prepare(persona)['axes']:
+        try:
+            score = review(axis,details=True)
+        except ValueError as exc:
+            errors.append(f"{axis['key']} {exc}")
             continue
-        if not any(e['kind'] in ('speakerMapped','selfExpression','selfAuthored','crossConversation') for e in a['evidence']):
-            reasons.append('/'.join(key)+' 只有团队讨论或整理记录')
-            continue
-        if any('choice' in e for e in a['evidence']):
-            try:
-                letter = review(a,details=True)["letter"]
-            except Unresolved as exc:
-                reasons.append('/'.join(key)+' '+str(exc))
-                continue
-            if letter!=a['letter']:
-                raise ValueError(f'{key}: evidence favors {letter}; revisit copy and counterexamples')
-        kept.append(a)
-    if not reasons:
-        out=dict(persona,axes=kept)
-        if not out.get('code'):
-            out['code']=''.join(a['letter'] for a in kept)
-        return out
-    reason='；'.join(reasons)+'。' if axes else '这份报告里没有足够的本人表达来判断四个维度。'
-    return dict(name='会议中的你',tagline='先看看有记录支持的习惯。' if kept else '从聊过的话题，回看你的会议。',
-                summary=' · '.join(a['letter']+' '+a['title'] for a in kept),
-                sourceIds=list(dict.fromkeys(i for a in kept for e in a['evidence'] for i in e['sourceIds'])),
-                known={a['key']:a['letter'] for a in kept},fallbackReason=reason,facets=persona.get('facets',[]))
+        if axis.get('letter',score['letter']) != score['letter']:
+            errors.append(f"{axis['key']} evidence favors {score['letter']}, review wording")
+        result.append(dict(axis,letter=score['letter'],score=score,evidence=[
+            {k:v for k,v in e.items() if k!='choice'} for e in axis['evidence']]))
+    if errors:
+        raise ValueError('请复核并补查本人表达后重新统计：'+'；'.join(errors))
+    code=''.join(a['letter'] for a in result)
+    if persona.get('code',code)!=code:
+        raise ValueError('Type code differs from calculated letters')
+    return dict(persona,code=code,axes=result)

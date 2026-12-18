@@ -4,9 +4,9 @@ from html import escape
 import argparse,base64,io,json,math,re,sys
 from pathlib import Path
 if __package__:
-    from .persona_review import calibrated, prepare
+    from .persona_review import calibrated
 else:
-    from persona_review import calibrated, prepare
+    from persona_review import calibrated
 ROOT=Path(__file__).resolve().parent.parent
 
 def validate(value,schema,document,path='$'):
@@ -52,11 +52,9 @@ def check_references(data):
         if len({re.sub(r'[^\w]','',f[field]).casefold() for f in scenes})!=len(scenes):
             raise ValueError('Repeated scene '+field+'; use distinct moments or merge duplicates')
     axes=data['persona'].get('axes',[])
-    if axes and data['persona'].get('fallbackReason'):raise ValueError('Complete axes and fallbackReason are mutually exclusive')
-    if not axes and not data['persona'].get('fallbackReason','').strip():raise ValueError('MeetingBTI is missing: provide four evidence-based axes and code, or an explicit fallbackReason after reviewing all available personal material')
-    if not axes and data['persona'].get('code'):raise ValueError('A four-letter code requires four supporting axes')
+    if not axes:raise ValueError('MeetingBTI is missing: require EI/SN/TF/JP')
     if axes:
-        if [x['key'] for x in axes]!=['EI','SN','TF','JP']:raise ValueError('Use four axes in EI/SN/TF/JP order, or omit axes for a single label')
+        if [x['key'] for x in axes]!=['EI','SN','TF','JP']:raise ValueError('Use four axes in EI/SN/TF/JP order')
         for axis in axes:
             evidence=axis.get('evidence',[])
             if not any(e.get('kind') in ['speakerMapped','selfAuthored','selfExpression','crossConversation'] for e in evidence):raise ValueError('Each MBTI axis requires personal expression evidence, not team context alone')
@@ -246,11 +244,8 @@ def reading_summary(data):
     lines.extend([overview['headline'],overview['description'],'01 我的会议人格'])
     lines.extend([(persona.get('code','')+' '+persona['name']).strip(),persona['tagline']])
     if notes.get('personality'):lines.append(notes['personality'])
-    if persona.get('fallbackReason'):
-        lines.extend([persona['summary'],persona['fallbackReason']])
     for a in persona.get('axes',[]):
-        score=a.get('score')
-        label='判断把握 '+str(score['fillPercent'])+'%' if score else '未计算'
+        label='判断把握 '+str(a['score']['fillPercent'])+'%'
         lines.append(a['letter']+'  '+label+'  '+a['title'])
     for f in persona.get('facets',[]):
         lines.append(f['label']+' · '+f['text'])
@@ -320,9 +315,6 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
         if not mime:raise ValueError('Logo must be SVG, JPG, PNG or WebP')
         logo_data='data:'+mime+';base64,'+base64.b64encode(logo.read_bytes()).decode('ascii')
     schema=json.loads((ROOT/'references/report-data.schema.json').read_text(encoding='utf-8'))
-    if not data.get('persona'):
-        data=dict(data,persona=dict(name='会议中的你',tagline='回看讨论里的选择。',summary='',
-                                    fallbackReason='这份报告没有提供可核对的个人发言分析。'))
     data={k:v for k,v in data.items() if k not in ('echoes','bridges')}  # Accept older reports.
     if isinstance(data.get('share'),dict):
         data['share']={k:v for k,v in data['share'].items() if k not in ('workTitle','workCaption')}
@@ -350,9 +342,8 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
                 raise ValueError('Unknown citation source ID')
             if e['kind']=='crossConversation' and (not e.get('anchorSourceIds') or not set(e['anchorSourceIds'])<=sources.keys()):
                 raise ValueError('Cross-conversation evidence requires known identity anchor sources')
-    data=dict(data,persona=prepare(data['persona']))
+    data=dict(data,persona=calibrated(data['persona']))
     check_references(data);check_content_contract(data)
-    data=dict(data,persona=calibrated(data["persona"]))
     persona=data['persona']
     for axis in persona.get('axes',[]):
         axis.pop('support',None)
@@ -402,7 +393,7 @@ def main():
         if args.scores:
             payload=result.split('<script id="report-data" type="application/json">',1)[1].split('</script>',1)[0]
             axes=json.loads(payload)['persona'].get('axes',[])
-            scores={a['key']:a.get('score') for a in axes}
+            scores={a['key']:a['score'] for a in axes}
             args.scores.parent.mkdir(parents=True,exist_ok=True)
             args.scores.write_text(json.dumps(scores,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     except (ValueError,OSError) as e:print('Build failed: '+str(e),file=sys.stderr);return 1

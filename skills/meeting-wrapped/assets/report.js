@@ -74,14 +74,13 @@ const pc=chapter('personality','我的会议人格','','purple'),persona=E('div'
 const intro=d.persona.tagline||d.persona.summary;
 if(intro)paragraph(lead,intro,'persona-line',{note:[d.persona.tagline&&d.persona.summary,d.persona.note].filter(Boolean).join('\n'),sourceIds:d.persona.sourceIds});
 respond(lead,notes.personality);
-if(d.persona.fallbackReason)paragraph(lead,d.persona.fallbackReason,'persona-reason');persona.append(lead);
+persona.append(lead);
 const palettes={EI:['#f5e8d4','#8b5928','内省与交流'],SN:['#eee3f4','#745489','联想与系统'],TF:['#e3eee5','#3f6b56','依据与逻辑'],JP:['#e2edf4','#3e6683','探索与章法']};
 function percent(axis){
- return axis.score ? axis.score.fillPercent+'%' : '未计算';
+ return axis.score.fillPercent+'%';
 }
 function scoreNote(axis){
  const s=axis.score;
- if(!s)return axis.key+' 缺少逐条判断依据，暂不填色。';
  return Object.entries(s.shares).map(([letter,n])=>letter+' '+n+'%').join(' / ')+
   ' · '+s.records+' 条记录，'+Object.keys(s.scenes).length+' 种场景'+(s.basis==='combined'?'（含推断）':'');
 }
@@ -91,9 +90,7 @@ function axisGlyph(axis,ink){
   for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
   return el;
  };
- // A small visual variation is sampled only when the glyph is created.
- const score=axis.score?.fillPercent??0;
- const height=score>=70 ? Math.round((score-3+Math.random()*Math.min(6,102-score))*10)/10 : score;
+ const height=axis.score.fillPercent;
  const id='confidence-'+axis.key,level=height+'%';
  const glyph=svg('svg',{class:'axis-letter',viewBox:'0 0 64 64','data-fill':level});
  const gradient=svg('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:52,y2:15});
@@ -103,8 +100,8 @@ function axisGlyph(axis,ink){
  glyph.append(gradient,text);
  return glyph;
 }
-if(A(d.persona.axes).length){const side=E('div'),tabs=E('div','axis-tabs'),panels=[],buttons=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看四维依据');d.persona.axes.forEach((axis,i)=>{const panel=E('article','axis-panel');panel.id='axis-'+axis.key;append(panel,E('h4','',axis.title));paragraph(panel,axis.description,'axis-description',axis);const button=tabButton('', 'axis-tab-'+axis.key,panel);button.className='axis-tab';const colors=palettes[axis.key];button.style.setProperty('--letter-ink',colors[1]);const glyph=axisGlyph(axis,colors[1]);glyph.setAttribute('aria-hidden','true');append(button,glyph,E('span','axis-percent',percent(axis)),E('small','',colors[2]));button.setAttribute('aria-label',axis.key+'：'+axis.letter+'，判断把握'+percent(axis)+'，查看依据');tabs.append(button);buttons.push(button);panels.push(panel)});const legend=E('div','confidence','判断把握');
-info(legend,{note:'填色表示判断把握。高分字母的填色会略微浮动，以数字为准。记录少、说法有分歧或换个场景结论就变，填色会更浅。下方是按场景平衡后的两端占比，不是测评概率。\n'+d.persona.axes.map(scoreNote).join('\n')});
+{const side=E('div'),tabs=E('div','axis-tabs'),panels=[],buttons=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看四维依据');d.persona.axes.forEach((axis,i)=>{const panel=E('article','axis-panel');panel.id='axis-'+axis.key;append(panel,E('h4','',axis.title));paragraph(panel,axis.description,'axis-description',axis);const button=tabButton('', 'axis-tab-'+axis.key,panel);button.className='axis-tab';const colors=palettes[axis.key];button.style.setProperty('--letter-ink',colors[1]);const glyph=axisGlyph(axis,colors[1]);glyph.setAttribute('aria-hidden','true');append(button,glyph,E('span','axis-percent',percent(axis)),E('small','',colors[2]));button.setAttribute('aria-label',axis.key+'：'+axis.letter+'，判断把握'+percent(axis)+'，查看依据');tabs.append(button);buttons.push(button);panels.push(panel)});const legend=E('div','confidence','判断把握');
+info(legend,{note:'填色表示判断把握。记录少、说法有分歧或换个场景结论就变，填色会更浅。下方是按场景平衡后的两端占比，不是测评概率。\n'+d.persona.axes.map(scoreNote).join('\n')});
 side.append(legend,tabs,...panels);persona.append(side);const select=bindTabs(tabs,buttons,panels,index=>{const c=palettes[d.persona.axes[index].key];pc.style.setProperty('--chapter-bg',c[0]);pc.style.setProperty('--chapter-ink',c[1]);persona.style.setProperty('--axis-ink',c[1])});const n=d.persona.axes.findIndex(x=>x.key==='SN');if(n>=0)select(n)}pc.append(persona);
 const facets=A(d.persona.facets);
 if(facets.length){

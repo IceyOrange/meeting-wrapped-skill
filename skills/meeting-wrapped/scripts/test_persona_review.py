@@ -27,16 +27,13 @@ class TestReview(unittest.TestCase):
         for key in ('EI','SN','TF','JP'):
             a=dict(key=key,letter=key[1],support=3,evidence=[event(1,key[0])])
             with self.assertRaises(ValueError):
-                calibrated(dict(axes=[a]))
-            a['letter']=key[0]
-            result=calibrated(dict(axes=[a]))['axes'][0]
-            self.assertEqual(result['support'],1)
-            self.assertNotIn('choice',result['evidence'][0])
+                calibrated(dict(axes=[a if k==key else dict(key=k,evidence=[event(1,k[0])])
+                                       for k in ('EI','SN','TF','JP')]))
 
     def test_uncoded_highs_and_duplicates(self):
         axes=[dict(key=k,letter=k[0],support=3,evidence=[dict(kind='selfExpression')])
               for k in ('EI','SN','TF','JP')]
-        self.assertEqual([a['support'] for a in calibrated(dict(axes=axes))['axes']],[1]*4)
+        with self.assertRaisesRegex(ValueError,'choice'):calibrated(dict(axes=axes))
         repeated=[dict(event(i,scene='讨论' if i<3 else '复盘'),excerpt='同一句话') for i in (1,2,3)]
         self.assertEqual(review(dict(key='EI',evidence=repeated)),('E',1))
 
@@ -56,3 +53,17 @@ class TestReview(unittest.TestCase):
         values=[score(*(event(j) for j in range(1,n+1)))['fillPercent'] for n in range(1,10)]
         self.assertEqual(values, sorted(set(values)))
         self.assertLess(max(values),100)
+
+class FourAxisContract(unittest.TestCase):
+    def test_all_types_derived_from_choices(self):
+        from itertools import product
+        keys=('EI','SN','TF','JP')
+        for letters in product(*keys):
+            axes=[dict(key=k,evidence=[event(1,l)]) for k,l in zip(keys,letters)]
+            p=calibrated(dict(axes=axes[::-1]))
+            self.assertEqual(p['code'],''.join(letters))
+            for axis in p['axes']:
+                score=axis['score']
+                self.assertTrue(0 < score['fillPercent'] < 100)
+                self.assertEqual(sum(score['shares'].values()),100)
+                self.assertEqual(axis['letter'],score['letter'])
