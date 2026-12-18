@@ -74,6 +74,15 @@ def main():
                 assert dots.nth(n).get_attribute('aria-pressed')=='true'
                 assert img.get_attribute('src')!=first
                 first=img.get_attribute('src')
+            for i,person in enumerate(data['companions']):
+                picker.select_option(str(i))
+                button=q.locator('.duo-next')
+                assert button.is_visible() and '1/4' in button.inner_text()
+                assert '我的'+person['roleLabel']+'搭子：'+person['alias'] in img.get_attribute('alt')
+                button.click()
+                assert '2/4' in button.inner_text()
+                assert person['dialogues'][-2]['self'] in img.get_attribute('alt')
+            picker.select_option('0')
             picker.select_option('3')
             assert dots.nth(2).get_attribute('aria-pressed')=='true'
             assert img.get_attribute('src')!=first

@@ -282,7 +282,7 @@ def companion_card(pair,sources):
     else:
         stats.update({key:sum(m['exchange'][key] for m in meetings) for key in ('replies','characters','words','seconds')})
     dialogue = quotes[0] if quotes else None
-    return dict(title='和你一起的人',alias=alias,memory=memory,dialogue=dialogue,quotes=quotes,stats=stats,topic=pair.get('topic',''),duo=pair.get('duo',''),
+    return dict(title='和你一起的人',alias=alias,memory=memory,dialogue=dialogue,quotes=quotes,stats=stats,roleLabel=pair.get('roleLabel',''),duo=pair.get('duo',''),
                 count=f'一起开了 {len(dates)} 场会',sourceIds=list(dates))
 
 

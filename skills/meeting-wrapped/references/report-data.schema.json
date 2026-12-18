@@ -12,6 +12,7 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "roleLabel": {"type":"string","pattern":"[一-龥]{1,4}"},
         "topic": {"type":"string","minLength":1,"maxLength":18},
         "dialogues": {"type":"array","maxItems":5,"items":{"$ref":"#/properties/companion/properties/dialogue"}},
         "dialogue": {
