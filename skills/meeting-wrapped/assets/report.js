@@ -333,6 +333,17 @@ function duoPoster(person,index,compact,theme){
  lines.push(line);
  const sentences=person.memory.match(/[^。！？]+[。！？]?/g);
  if(sentences?.length===lines.length&&sentences.every(t=>c.measureText(t).width<=copyWidth))lines.splice(0,lines.length,...sentences);
+ if(person.dialogue){
+  lines.length=0;
+  for(const {name,text} of person.dialogue){
+   let row=name+'  /  ';
+   for(const ch of text){
+    if(c.measureText(row+ch).width>copyWidth-18&&!/[，。？！、；”]/.test(ch)){lines.push(row);row=''}
+    row+=ch;
+   }
+   lines.push(row);
+  }
+ }
  const base=compact?267:302,step=compact?28:31,H=Math.max(compact?375:410,base+(lines.length-1)*step+76);
  cv.width=W*3;cv.height=H*3;c.scale(3,3);
  function label(t,x,y,size,width,color=cream,face='sans'){
@@ -359,13 +370,27 @@ function duoPoster(person,index,compact,theme){
  // Smoothly interpolate independent random targets, without a repeating timeline.
  const flows=Array.from({length:5},()=>[0,Math.random()*2-1]);
  let epoch=0;
+ let leg={rising:true,from:.81,to:.125,start:0,end:1.7};
+ if(theme===2&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  leg.from=.65+.27*Math.random();leg.to=.06+.25*Math.random();leg.end=1.35+.85*Math.random();
+ }
  // The same boundary clips both the water and the white glyphs.
  function tide(time,wind,lift,bend){
-  const phase=time*.94+.17*sin(time*.53)+.13*lift;
-  const level=H*(.51+.485*cos(phase+1.04));
-  const surface=u=>level+scale*(
-   (32+8*bend)*sin(5.7*u+time*1.24+wind+index*.7)
-   +12*sin(11*u-time*.89+lift)+4*sin(24*u+2*time)+1.2*sin(61*u-time*3));
+  // Segment endpoints are waterline positions measured from the top.
+  while(time>=leg.end){
+   const rising=!leg.rising;
+   const target=rising ? .045+.36*Math.random() : .58+.38*Math.random();
+   const start=leg.end+.1+.38*Math.random();
+   leg={rising,from:leg.to,to:target,start,end:start+(rising?1.25:1.65)+Math.random()*1.25};
+  }
+  const progress=Math.max(0,(time-leg.start)/(leg.end-leg.start));
+  const level=H*(leg.from+(leg.to-leg.from)*(.5-.5*cos(PI*progress)));
+  // A steep leading face and secondary swells travelling at different speeds.
+  function surface(u){
+   const a=5.7*u+time*1.24+wind+index*.7;
+   return level+scale*((30+8*bend)*(sin(a)-.22*cos(2*a))+
+    11*sin(10*u-time*.89+lift)+4*sin(24*u+2*time)+1.2*sin(61*u-time*3)+.6*sin(113*u+time*4));
+  }
   const water=new Path2D();
   water.moveTo(0,H);
   for(let x=0;x<=W;x++)water.lineTo(x,surface(x/W));
@@ -375,11 +400,22 @@ function duoPoster(person,index,compact,theme){
   const sea=c.createLinearGradient(0,level-50,0,Math.max(level+60,H));
   sea.addColorStop(0,'#1d3040');sea.addColorStop(.35,'#101c28');sea.addColorStop(1,'#060b10');
   c.fillStyle=sea;c.fillRect(0,0,W,H);
-  c.fillStyle='#bed9ed';
+  // Subsurface light follows the crest, with thinner receding foam trails.
+  for(let j=0;j<12;j++){
+   c.beginPath();
+   for(let x=0;x<=W;x+=2){
+    const u=x/W;
+    const depth=j*(2.6+j*.52)*(1+.38*sin(9*u+time+j*.21)+.22*cos(17*u-time));
+    c.lineTo(x,surface(u)+scale*depth);
+   }
+   c.strokeStyle='rgba(173,215,235,'+(.19/(1+j*.8))+')';
+   c.lineWidth=scale*(1+j*.58);c.stroke();
+  }
+  c.fillStyle='#e2f5ff';
   for(const [u,v,speed,size] of foam){
    const x=(u+time*speed)%1;
-   const depth=v*v*(44+22*cos(x*12-time+wind))+2;
-   c.globalAlpha=.48*(1-v)**2;
+   const depth=v*v*(54+32*cos(x*12-time+wind)+12*sin(28*x+time))+.5;
+   c.globalAlpha=.72*(1-v)**2;
    c.fillRect(x*W,surface(x)+scale*depth,size,size);
   }
   c.globalAlpha=1;c.drawImage(white,0,0,W,H);c.restore();
@@ -486,7 +522,7 @@ if(d.partners?.length){
   card.style.background=duoThemes[theme][1];card.style.color=duoThemes[theme][2];
   title.textContent=p.title;info(title,p);
   shareIcon(share,'分享和'+p.alias+'的故事');
-  preview.alt=['我和'+p.alias,p.duo,p.topic,p.memory,p.count].filter(Boolean).join(' · ');
+  preview.alt=['我和'+p.alias,p.duo,p.topic,p.dialogue?.map(r=>r.name+" "+r.text).join(" / ")||p.memory,p.count].filter(Boolean).join(' · ');
   art?.cv.remove();art=null;elapsed=0;
   try{
    art=duoPoster(p,i,compact,theme);

@@ -773,12 +773,13 @@
           "partnerMarked": true
         }
       ],
-      "topic": "产品介绍",
-      "duo": "开场白研究所"
+      "dialogue": {"sourceId":"demo-1","first":"self","excerpt":"我：第一句先讲功能，行吗？\n阿澈：先等等，这句话是说给谁听的？","self":"第一句先讲功能，行吗？","partner":"先等等，这句话是说给谁听的？","verified":true,"shareable":true},
+      "topic": "产品介绍第一句怎么写",
+      "duo": "开场白拉锯组"
     },
     {
       "alias": "小乔",
-      "memory": "我说这版好找，小乔就把秒表掏出来了。我们俩的分歧，通常以一场计时赛收尾。",
+      "memory": "我说新版好找，小乔按下了秒表。同一条反馈，两版原型，我俩各跑一遍。",
       "meetings": [
         {
           "sourceId": "demo-1",
@@ -802,8 +803,8 @@
           "partnerMarked": true
         }
       ],
-      "topic": "原型怎么选",
-      "duo": "秒表搭档"
+      "topic": "哪版原型找反馈更快",
+      "duo": "不服就计时组"
     },
     {
       "alias": "南星",
@@ -861,7 +862,7 @@
         }
       ],
       "topic": "反馈分类",
-      "duo": "反向出题人"
+      "duo": "互出难题组"
     }
   ],
   "voiceExtras": [

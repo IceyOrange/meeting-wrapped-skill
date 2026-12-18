@@ -30,6 +30,17 @@ class Companion(unittest.TestCase):
             self.assert_hidden()
             self.rows[0][field]=True
 
+    def test_dialogue_gate(self):
+        from build_report import companion_card
+        data=json.loads((ROOT/'examples/interactive.json').read_text())
+        pair=data['companions'][0]
+        sources={s['id']:s for s in data['sources']}
+        self.assertEqual(companion_card(pair,sources)['dialogue'][1]['name'],pair['alias'])
+        for patch in [dict(verified=False),dict(shareable=False),dict(first='partner'),
+                      dict(sourceId='missing'),dict(partner='改写内容')]:
+            changed=dict(pair,dialogue=dict(pair['dialogue'],**patch))
+            self.assertIsNone(companion_card(changed,sources)['dialogue'])
+
     def test_dates(self):
         for source in self.data['sources']:
             source['date']='2026.07.08'

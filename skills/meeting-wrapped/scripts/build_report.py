@@ -257,7 +257,17 @@ def companion_card(pair,sources):
             dates[sid] = day
     if len(dates)<3 or len(set(dates.values()))<2:
         return None
-    return dict(title='和你一起的人',alias=alias,memory=memory,topic=pair.get('topic',''),duo=pair.get('duo',''),
+    dialogue = None
+    quote = pair.get('dialogue')
+    if (quote and quote['sourceId'] in dates and quote['verified'] and quote['shareable']
+            and all(quote[k].strip() for k in ('self','partner'))):
+        dialogue = [dict(name='我',text=quote['self']),dict(name=alias,text=quote['partner'])]
+        if quote['first']=='partner':
+            dialogue.reverse()
+        expected = [row['name']+'：'+row['text'] for row in dialogue]
+        if quote['excerpt'].splitlines()!=expected:
+            dialogue = None
+    return dict(title='和你一起的人',alias=alias,memory=memory,dialogue=dialogue,topic=pair.get('topic',''),duo=pair.get('duo',''),
                 count=f'一起开了 {len(dates)} 场会',sourceIds=list(dates))
 
 

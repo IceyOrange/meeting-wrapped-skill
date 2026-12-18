@@ -13,6 +13,18 @@
       "additionalProperties": false,
       "properties": {
         "topic": {"type":"string","minLength":1,"maxLength":18},
+        "dialogue": {
+          "type":"object","additionalProperties":false,
+          "required":["sourceId","first","self","partner","verified","shareable","excerpt"],
+          "properties":{
+            "sourceId":{"type":"string","minLength":1},
+            "excerpt":{"type":"string","minLength":1,"maxLength":180},
+            "first":{"enum":["self","partner"]},
+            "self":{"type":"string","minLength":1,"maxLength":24},
+            "partner":{"type":"string","minLength":1,"maxLength":24},
+            "verified":{"type":"boolean"},"shareable":{"type":"boolean"}
+          }
+        },
         "duo": {"type":"string","minLength":1,"maxLength":12},
         "alias": {
           "type": "string",
