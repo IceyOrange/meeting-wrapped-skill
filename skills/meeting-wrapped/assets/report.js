@@ -325,11 +325,6 @@ function shareIcon(button,label){
  button.setAttribute('aria-label',label);
  button.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-5 5 5-5 5 5M6 11H4v10h16V11h-2"/></svg>';
 }
-const duoThemes=[
- ['流墨','#f6f6f6','#161616','#414141','#090909'],
- ['涟漪','#e3f4f1','#063937','#087e78','#007975'],
- ['潮汐','#f2f5f7','#090b0e','#415e80','#101c28']
-];
 function duoTime(seconds){
  if(seconds<60)return [String(Math.max(1,Math.round(seconds))),'秒'];
  const minutes=Math.round(seconds/60);
@@ -337,9 +332,6 @@ function duoTime(seconds){
  if(minutes>=60)result.push(String(Math.floor(minutes/60)),'小时');
  if(minutes%60)result.push(String(minutes%60),'分钟');
  return result;
-}
-function partnerTitle(person){
- return '我的'+(person.roleLabel||(person.stats?.replies?'聊天':'会议'))+'搭子：'+person.alias;
 }
 function duoStats(person){
  const {shared,seconds,replies,words,characters}=person.stats||{};
@@ -356,269 +348,29 @@ function duoStats(person){
  }
  return [totals.join('  ·  '),...detail];
 }
-function duoPoster(person,index,compact,theme){
- const cv=E('canvas'),c=cv.getContext('2d'),W=compact?420:760;
- const [,paper,cream,accent,ink]=duoThemes[theme];
- const pad=compact?22:36,bodySize=compact?18:20,copyWidth=W-pad*2;
- function font(size,face='sans'){c.font=size+'px "Wrapped '+face+'",sans-serif'}
- font(bodySize);
- const lines=[];let line='';
- for(const ch of person.memory){
-  if(c.measureText(line+ch).width>copyWidth-19&&!/[，。？！、；”]/.test(ch)){lines.push(line);line=''}
-  line+=ch;
- }
- lines.push(line);
- const sentences=person.memory.match(/[^。！？]+[。！？]?/g);
- if(sentences?.length===lines.length&&sentences.every(t=>c.measureText(t).width<=copyWidth))lines.splice(0,lines.length,...sentences);
- if(person.dialogue){
-  lines.length=0;
-  for(const {name,text} of person.dialogue){
-   let row=name+'  /  ';
-   for(const ch of text){
-    if(c.measureText(row+ch).width>copyWidth-18&&!/[，。？！、；”]/.test(ch)){lines.push(row);row=''}
-    row+=ch;
-   }
-   lines.push(row);
-  }
- }
- const base=compact?218:267,step=compact?28:32;
- const metrics=base+(lines.length-1)*step+40;
- const H=metrics+39;
- cv.width=W*3;cv.height=H*3;c.scale(3,3);
- function label(t,x,y,size,width,color=cream,face='sans'){
-  font(size,face);
-  while(c.measureText(t).width>width&&size>11)font(--size,face);
-  c.fillStyle=color;c.fillText(t,x,y,width);
- }
- // Seeded projections of knotted ribbons. Preserve each particle's orbit across frames.
- let seed=7123+index*101;
- const random=()=>((seed=seed*16807%2147483647)/2147483647);
- const {cos,sin,PI}=Math,scale=compact ? .62 : 1;
- const points=[],kind=index%4;
- for(let i=0;theme!==2&&i<(compact?6800:11500);i++){
-  const t=random()*2*PI,s=random()*2*PI;
-  const spread=1+random()**9*2.4;
-  const r=spread*(23+13*cos(3*t));
-  const radius=108+45*cos(3*t)+r*cos(s);
-  let x=radius*cos(2*t),y=radius*sin(2*t),z=57*sin(3*t)+r*sin(s);
-  if(kind===1){x=174*cos(t)+r*cos(s);y=94*sin(2*t)+r*sin(s);z=77*sin(t)}
-  if(kind===2){x=(129+r*cos(s))*cos(t);y=(129+r*cos(s))*sin(t);z=80*sin(4*t)+r*sin(s)}
-  if(kind===3){x=150*sin(3*t)+r*cos(s);y=108*cos(2*t)+r*sin(s);z=96*cos(t)}
-  points.push([x,y,z,t,s,spread,.95+random()**3*2.1]);
- }
- // Smoothly interpolate independent random targets, without a repeating timeline.
- const flows=Array.from({length:5},()=>[0,Math.random()*2-1]);
- let epoch=0;
- let leg={rising:true,from:.81,to:.125,start:0,end:1.7};
- if(theme===2&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  leg.from=.65+.27*Math.random();leg.to=.06+.25*Math.random();leg.end=1.35+.85*Math.random();
- }
- // The same boundary clips both the water and the white glyphs.
- function tide(time,wind,lift,bend){
-  // Segment endpoints are waterline positions measured from the top.
-  while(time>=leg.end){
-   const rising=!leg.rising;
-   const target=rising ? .045+.36*Math.random() : .58+.38*Math.random();
-   const start=leg.end+.1+.38*Math.random();
-   leg={rising,from:leg.to,to:target,start,end:start+(rising?1.25:1.65)+Math.random()*1.25};
-  }
-  const progress=Math.max(0,(time-leg.start)/(leg.end-leg.start));
-  const level=H*(leg.from+(leg.to-leg.from)*(.5-.5*cos(PI*progress)));
-  // A steep leading face and secondary swells travelling at different speeds.
-  function surface(u){
-   const a=5.7*u+time*1.24+wind+index*.7;
-   return level+scale*((30+8*bend)*(sin(a)-.22*cos(2*a))+
-    11*sin(10*u-time*.89+lift)+4*sin(24*u+2*time)+1.2*sin(61*u-time*3)+.6*sin(113*u+time*4));
-  }
-  const water=new Path2D();
-  water.moveTo(0,H);
-  for(let x=0;x<=W;x++)water.lineTo(x,surface(x/W));
-  water.lineTo(W,H);water.closePath();
-  c.drawImage(type,0,0,W,H);
-  c.save();c.clip(water);
-  const sea=c.createLinearGradient(0,level-50,0,Math.max(level+60,H));
-  sea.addColorStop(0,'#1d3040');sea.addColorStop(.35,'#101c28');sea.addColorStop(1,'#060b10');
-  c.fillStyle=sea;c.fillRect(0,0,W,H);
-  // Subsurface light follows the crest, with thinner receding foam trails.
-  for(let j=0;j<12;j++){
-   c.beginPath();
-   for(let x=0;x<=W;x+=2){
-    const u=x/W;
-    const depth=j*(2.6+j*.52)*(1+.38*sin(9*u+time+j*.21)+.22*cos(17*u-time));
-    c.lineTo(x,surface(u)+scale*depth);
-   }
-   c.strokeStyle='rgba(173,215,235,'+(.19/(1+j*.8))+')';
-   c.lineWidth=scale*(1+j*.58);c.stroke();
-  }
-  c.fillStyle='#e2f5ff';
-  for(const [u,v,speed,size] of foam){
-   const x=(u+time*speed)%1;
-   const depth=v*v*(54+32*cos(x*12-time+wind)+12*sin(28*x+time))+.5;
-   c.globalAlpha=.72*(1-v)**2;
-   c.fillRect(x*W,surface(x)+scale*depth,size,size);
-  }
-  c.globalAlpha=1;c.drawImage(white,0,0,W,H);c.restore();
- }
- function paint(time){
-  const step=time/2.3;
-  while(epoch<Math.floor(step)){
-   for(const pair of flows){pair[0]=pair[1];pair[1]=Math.random()*2-1}
-   epoch++;
-  }
-  const f=step-epoch,mix=f*f*(3-2*f);
-  const [turn,bend,wind,lift,pulse]=flows.map(([a,b])=>a+(b-a)*mix);
-  c.fillStyle=paper;c.fillRect(0,0,W,H);
-  if(theme===2)return tide(time,wind,lift,bend);
-  c.fillStyle=ink;
-  const angle=.54+.32*turn+.12*sin(time*.61),ca=cos(angle),sa=sin(angle);
-  const mid=compact?157:145;
-  for(const [x,y,z,t,s,spread,size] of points){
-   const clock=time*(.66+.19*spread+.13*cos(s));
-   const drift=spread*(3+7*(spread-1));
-   const h=y*ca-z*sa+drift*cos(clock+s)+lift*18;
-   const l=x+drift*sin(clock*.86+t+s)+18*sin(clock+2*t)+wind*22;
-   let px=W*.69+scale*((1.36+.15*pulse)*l+(.52+.25*bend)*h);
-   let py=mid+scale*(.89*h-.42*l);
-   if(theme===1){
-    const u=t/(2*PI),v=s/(2*PI);
-    px=W*u+scale*(10*sin(clock+s)+wind*12);
-    py=mid+scale*(42+78*(v-.5)-104*u*u+45*sin(7*u+v*3-time*.83+bend+index)+
-     28*sin(10*u-2*v+time*.45+turn)+drift*cos(clock+t)+lift*18);
-   }
-   const safe=Math.max(0,1-Math.abs(py-(compact?125:151))/30);
-   const mask=Math.min(1,Math.max(0,(px/W-.59)*7))*Math.min(1,Math.max(0,((compact?base:metrics)-52-py)/40));
-   c.globalAlpha=(.61+.25*sin(t*3+clock*.55+pulse)+.14*cos(s))*Math.max(safe*.32,mask*Math.max(0,Math.min(1,(base-py-16)/36)),.025)/spread;
-   const d=size*(compact ? .78 : 1);
-   c.fillRect(px,py,d,d);
-
-  }
-  c.globalAlpha=1;
-  c.drawImage(type,0,0,W,H);
- }
- const muted=theme===2?cream:accent;
- const intro=partnerTitle(person);
- label(intro,pad,compact?34:43,compact?21:26,copyWidth,cream);
- const {replies,seconds,shared}=person.stats;
- const clock=seconds||shared;
- const number=seconds?replies:person.sourceIds.length;
- const parts=[[seconds?'彼此接话':'一起开了',false],[number.toLocaleString('zh-CN'),true],[seconds?'次':'场会',false]];
- if(clock){
-  parts.push([seconds?'，聊了':'，会议共',false]);
-  duoTime(clock).forEach((token,i)=>parts.push([token,i%2===0]));
- }
- // Shrink the entire sentence together so counts keep their emphasis.
- const gap=compact?4:6;
- const sizes=parts.map(([,big])=>big?(compact?43:55):(compact?18:22));
- const natural=parts.reduce((sum,[text],i)=>{font(sizes[i]);return sum+c.measureText(text).width+gap},0);
- c.save();c.translate(pad,compact?93:116);
- const fit=Math.min(1,copyWidth/natural);c.scale(fit,fit);
- let x=0;
- parts.forEach(([text,big],i)=>{
-  if(text.startsWith('，'))x-=gap;
-  font(sizes[i]);c.fillStyle=big?cream:muted;c.fillText(text,x,0);x+=c.measureText(text).width+gap;
- });
- c.restore();
- const award=compact?164:204;
- const lead='获封';
- font(compact?16:19);
- const inset=c.measureText(lead).width+(compact?12:17);
- label(lead,pad,award-3,compact?16:19,inset,muted);
- label(person.duo||'默契搭档',pad+inset,award,compact?36:51,copyWidth-inset,cream,'serif');
- lines.forEach((t,i)=>label(t,pad,base+i*step,bodySize,copyWidth,cream));
- label('数据来源于 Moonix',pad,H-23,compact?15:16,W-145,muted);
- const logo=document.querySelector('.brand-logo');
- if(logo?.naturalWidth){c.save();c.drawImage(logo,W-pad-78,H-41,78,78*logo.naturalHeight/logo.naturalWidth);c.restore()}
- const type=E('canvas');type.width=cv.width;type.height=cv.height;
- type.getContext('2d').drawImage(cv,0,0);
- let white,foam;
- if(theme===2){
-  white=E('canvas');white.width=cv.width;white.height=cv.height;
-  const mask=white.getContext('2d');
-  mask.drawImage(type,0,0);mask.globalCompositeOperation='source-in';
-  mask.fillStyle='#fff';mask.fillRect(0,0,cv.width,cv.height);
-  foam=Array.from({length:Math.round(W*4)},()=>[random(),random(),.013+.035*random(),.5+1.4*random()]);
- }
- paint(theme===2&&matchMedia('(prefers-reduced-motion: reduce)').matches ? 1.22 : 0);
- return {cv,paint};
-}
 if(d.partners?.length){
- const people=d.partners,card=E('aside','companion'),head=E('div','companion-head');
- const title=E('h3','',people[0].title),picker=E('select'),preview=E('img','duo-art'),share=E('button','partner-share');
- picker.setAttribute('aria-label','选择搭档');picker.hidden=people.length<2;
- people.forEach((person,i)=>picker.add(new Option(person.alias,String(i))));
- let theme=0,page=0;
- const next=E('button','duo-next');
- next.onclick=()=>{page=(page+1)%(people[picker.selectedIndex].quotes.length+1);render()};
- const who=E('label','duo-who'),swatches=E('div','duo-colors');
- who.hidden=picker.hidden;who.append(picker);
- const buttons=duoThemes.map(([name,paper,text,color],i)=>{
-  const button=E('button');
-  button.title=name;button.setAttribute('aria-label',name);
-  button.style.setProperty('--dot',color);
-  button.onclick=()=>{theme=i;render()};
-  swatches.append(button);return button;
- });
- append(head,title,next,who,swatches,share);append(card,head,preview);themes.append(card);
- const modal=E('dialog','duo-dialog'),close=E('button','','关闭'),image=E('img'),actions=E('div','duo-actions'),status=P('','meta');
- modal.setAttribute('aria-label','双人分享卡');document.body.append(modal);
- close.onclick=()=>modal.close();
- append(modal,append(E('div','duo-tools'),close),actions,status);
- let last='',art,visible=false,frame,previous=0,elapsed=0;
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- function tick(now){
-  if(now-previous>=40){
-   elapsed+=Math.min(65,now-previous)/1900;previous=now;
-   art.paint(elapsed);
-  }
-  frame=requestAnimationFrame(tick);
+ const card=E('aside','companion'),head=E('div','companion-head');
+ const title=E('h3','',d.partners[0].title),list=E('ol','partner-list');
+ const unit=d.partners[0].unit,byReply=unit==='次';
+ const metric=byReply?'接话':'同场';
+ info(title,{note:(byReply?'每次直接回应对方记一次。':'按两人都有明确发言记录的会议场次统计。')});
+ append(head,title,E('span','rank-key',metric+'次数'));
+ const palette=['#7155a4','#377f7c','#b06b51','#54749f','#a05278','#82752f'];
+ for(const [i,p] of d.partners.entries()){
+  const row=E('button','partner-row'),item=E('li');
+  row.type='button';row.setAttribute('aria-expanded','false');
+  row.style.setProperty('--tone',palette[i%palette.length]);
+  const track=E('span','rank-track'),bar=E('span','rank-bar');
+  bar.style.width=p.ratio*100+'%';bar.style.opacity=.56+.44*p.ratio;track.append(bar);
+  const name=E('strong','rank-name',p.alias);
+  const caption=append(E('span','rank-caption'),name,E('span','rank-topic',p.topic));
+  const amount=append(E('span','rank-value'),E('strong','',p.frequency.toLocaleString('zh-CN')),E('small','',unit));
+  append(row,E('span','rank-no',String(p.rank).padStart(2,'0')),caption,amount,track);
+  const details=[p.memory,...p.quotes.map(q=>q.map(r=>r.name+'：'+r.text).join('\n')),...duoStats(p)];
+  noteStore.set(row,{title:p.alias+(p.duo?' · '+p.duo:''),note:details.join('\n'),ids:[]});
+  item.append(row);list.append(item);
  }
- function sync(){
-  cancelAnimationFrame(frame);
-  if(visible&&art&&!modal.open&&!reduced.matches&&!document.hidden)frame=requestAnimationFrame(tick);
- }
- if(window.IntersectionObserver)new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(card);
- reduced.addEventListener?.('change',sync);
- document.addEventListener('visibilitychange',sync);
- modal.onclose=sync;
- function render(force=false){
-  const i=picker.selectedIndex,current=people[i];
-  const p={...current,dialogue:current.quotes[page]};
-  next.hidden=!current.quotes.length;
-  next.textContent=(p.dialogue?'原话':'故事')+' '+(page+1)+'/'+(current.quotes.length+1)+' ↻';
-  next.setAttribute('aria-label','换一段原话或故事');
-  const compact=card.clientWidth<570,key=[i,compact,theme,page].join('-');
-  if(!force&&last===key)return;
-  last=key;
-  buttons.forEach((button,n)=>button.setAttribute('aria-pressed',String(n===theme)));
-  card.style.background=duoThemes[theme][1];card.style.color=duoThemes[theme][2];
-  title.textContent=p.title;
-  info(title,{...p,note:duoStats(p).join('\n')+(p.stats?.seconds?'\n只统计彼此直接接话的片段，重叠时间只算一次。':'')});
-  shareIcon(share,'分享和'+p.alias+'的故事');
-  preview.alt=[partnerTitle(p),...duoStats(p),'获封'+(p.duo||'默契搭档'),p.dialogue?.map(r=>r.name+" "+r.text).join(" / ")||p.memory].filter(Boolean).join(' · ');
-  art?.cv.remove();art=null;elapsed=0;
-  try{
-   art=duoPoster(p,i,compact,theme);
-   preview.src=art.cv.toDataURL();
-   art.cv.className='duo-live';art.cv.setAttribute('aria-hidden','true');
-   card.append(art.cv);
-  }catch{preview.removeAttribute('src')}
-  sync();
- }
- picker.onchange=()=>{page=0;render()};
- render();document.fonts.ready.then(()=>render(true));
- if(window.ResizeObserver)new ResizeObserver(()=>render()).observe(card);
- share.onclick=()=>{
-  if(art)preview.src=art.cv.toDataURL();
-  const url=preview.getAttribute('src');
-  actions.replaceChildren();image.remove();modal.showModal();sync();
-  if(!url){status.textContent='请在系统浏览器中打开网页后保存。';return}
-  const link=E('a','','保存图片');
-  image.src=url;image.alt=preview.alt;actions.before(image);
-  link.href=url;link.download='Moonix-duo-'+(picker.selectedIndex+1)+'.png';actions.append(link);
-  status.textContent='也可以长按图片保存';
-  const blob=new Blob([Uint8Array.from(atob(url.split(',')[1]),ch=>ch.charCodeAt(0))],{type:'image/png'});
-  fileOptions(actions,blob,link.download,status);
- };
+ append(card,head,list);themes.append(card);
 }
 const ins=chapter('inspiration','我的碎碎念','','amber'),egg=E('div','egg'),eggLead=append(E('div','egg-lead'),E('h3','',d.inspiration.title),P(d.inspiration.description)),eggItems=E('div','egg-stories');A(d.inspiration.items).forEach(x=>{const item=append(E('article','egg-item'),E('time','meta',x.date));const title=E('h4','',x.title);info(title,x);append(item,title,P(x.description));eggItems.append(item)});append(egg,eggLead,eggItems.childElementCount?eggItems:null);ins.append(egg);respond(ins,notes.life);
 
@@ -902,10 +654,12 @@ letter.append(P('一直听你说的 Moonix','signature'));end.append(letter);
 
 if(sources.size){const list=E('details','source-list');list.append(E('summary','','记录索引 · '+sources.size+' 条'));sources.forEach(x=>append(list,append(E('article'),E('time','meta',x.date),E('h4','',x.title),P(x.excerpt))));root.append(list)}
 // Combined source popover. Touch opens only on click, never before pointer-up.
-const note=E('aside','note-panel');note.hidden=true;document.body.append(note);let owner=null,timer;const touch=()=>matchMedia('(hover: none) and (pointer: coarse)').matches&&innerWidth<=1024;
+const note=E('aside','note-panel');note.hidden=true;document.body.append(note);let owner=null,timer,dismissed=false;const touch=()=>matchMedia('(hover: none) and (pointer: coarse)').matches&&innerWidth<=1024;
 function closeNote(){clearTimeout(timer);if(owner){owner.setAttribute('aria-expanded','false');owner.removeAttribute('aria-describedby')}owner=null;note.hidden=true}
-function openNote(button){clearTimeout(timer);if(owner&&owner!==button){owner.setAttribute('aria-expanded','false');owner.removeAttribute('aria-describedby')}owner=button;const x=noteStore.get(button);if(!x)return;note.replaceChildren();note.id='wrapped-note';note.classList.toggle('touch-sheet',touch());note.setAttribute('role',touch()?'dialog':'tooltip');note.setAttribute('aria-label','来源与说明');if(touch()){const top=append(E('div','note-toolbar'),E('strong','','来源与说明')),close=E('button','','关闭');close.type='button';close.setAttribute('aria-label','关闭来源与说明');close.addEventListener('click',closeNote);top.append(close);note.append(top)}if(x.note){note.append(E('h3','','补充说明'));x.note.split(/\n+/).filter(Boolean).forEach(line=>note.append(P(line)))}if(x.ids.length){note.append(E('h3','','引用来源 · '+x.ids.length+' 条'));x.ids.forEach(id=>{const source=sources.get(id);append(note,append(E('article','note-source'),E('time','meta',source.date),E('h4','',source.title),P(source.excerpt)))})}note.hidden=false;button.setAttribute('aria-expanded','true');button.setAttribute('aria-describedby',note.id);if(!touch()){const r=button.getBoundingClientRect();note.style.left=Math.max(16,Math.min(innerWidth-note.offsetWidth-16,r.left-12))+'px';note.style.top=Math.max(12,Math.min(innerHeight-note.offsetHeight-12,r.bottom+9))+'px'}}
-document.addEventListener('click',ev=>{const b=ev.target.closest('.info,.time-mark');if(b){ev.preventDefault();openNote(b)}else if(!note.contains(ev.target))closeNote()},true);document.addEventListener('pointerover',ev=>{if(ev.pointerType==='mouse'){const b=ev.target.closest('.info,.time-mark');if(b)openNote(b)}});document.addEventListener('pointerout',ev=>{if(ev.pointerType==='mouse'&&ev.target.closest('.info,.time-mark'))timer=setTimeout(()=>{if(!note.matches(':hover'))closeNote()},180)});note.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse')clearTimeout(timer)});note.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')timer=setTimeout(closeNote,180)});document.addEventListener('focusin',ev=>{if(!touch()&&ev.target.matches('.info,.time-mark'))openNote(ev.target)});document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeNote()});addEventListener('scroll',()=>{if(!touch()){if(owner&&(owner.matches(':hover')||owner===document.activeElement))openNote(owner);else closeNote()}},{passive:true});
+function openNote(button){clearTimeout(timer);if(owner&&owner!==button){owner.setAttribute('aria-expanded','false');owner.removeAttribute('aria-describedby')}owner=button;const x=noteStore.get(button);if(!x)return;note.replaceChildren();note.id='wrapped-note';note.classList.toggle('touch-sheet',touch());note.classList.toggle('rank-detail',!!x.title);note.setAttribute('role',touch()?'dialog':'tooltip');note.setAttribute('aria-label',x.title||'来源与说明');if(touch()){const top=append(E('div','note-toolbar'),E('strong','',x.title||'来源与说明')),close=E('button','','关闭');close.type='button';close.setAttribute('aria-label','关闭来源与说明');close.addEventListener('click',closeNote);top.append(close);note.append(top)}if(x.note){if(!touch()||!x.title)note.append(E('h3','',x.title||'补充说明'));x.note.split(/\n+/).filter(Boolean).forEach(line=>note.append(P(line)))}if(x.ids.length){note.append(E('h3','','引用来源 · '+x.ids.length+' 条'));x.ids.forEach(id=>{const source=sources.get(id);append(note,append(E('article','note-source'),E('time','meta',source.date),E('h4','',source.title),P(source.excerpt)))})}note.hidden=false;button.setAttribute('aria-expanded','true');button.setAttribute('aria-describedby',note.id);if(!touch()){const r=button.getBoundingClientRect();note.style.left=Math.max(16,Math.min(innerWidth-note.offsetWidth-16,x.title?r.right-note.offsetWidth:r.left-12))+'px';note.style.top=Math.max(12,Math.min(innerHeight-note.offsetHeight-12,x.title&&r.top>note.offsetHeight+20?r.top-note.offsetHeight-6:r.bottom+9))+'px'}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('.info,.time-mark,.partner-row');if(b){ev.preventDefault();openNote(b)}else if(!note.contains(ev.target))closeNote()},true);document.addEventListener('pointerover',ev=>{if(ev.pointerType==='mouse'){const b=ev.target.closest('.info,.time-mark,.partner-row');if(b&&b!==owner&&!dismissed)openNote(b)}});document.addEventListener('pointerout',ev=>{if(ev.pointerType==='mouse'&&owner?.contains(ev.target)&&!owner.contains(ev.relatedTarget))timer=setTimeout(()=>{if(!note.matches(':hover'))closeNote()},180)});note.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse')clearTimeout(timer)});note.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')timer=setTimeout(closeNote,180)});document.addEventListener('focusin',ev=>{if(!touch()&&ev.target.matches('.info,.time-mark,.partner-row'))openNote(ev.target)});document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){dismissed=!!owner;closeNote()}});addEventListener('scroll',()=>{if(!touch()){if(owner&&(owner.matches(':hover')||owner===document.activeElement))openNote(owner);else closeNote()}},{passive:true});
+document.addEventListener('pointermove',e=>{if(dismissed&&e.pointerType==='mouse'&&(e.movementX||e.movementY)){dismissed=false;const b=e.target.closest('.info,.time-mark,.partner-row');if(b)openNote(b)}});
+document.addEventListener('focusout',e=>{if(owner?.matches('.partner-row')&&owner===e.target&&!note.contains(e.relatedTarget)&&!touch())closeNote()});
 // Track vertical travel independently of the selected chapter and horizontal tab scrolling.
 const compactNav=matchMedia('(max-width: 1023px), (pointer: coarse)');
 let navAnchor=0;

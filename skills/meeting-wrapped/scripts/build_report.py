@@ -282,7 +282,7 @@ def companion_card(pair,sources):
     else:
         stats.update({key:sum(m['exchange'][key] for m in meetings) for key in ('replies','characters','words','seconds')})
     dialogue = quotes[0] if quotes else None
-    return dict(title='和你一起的人',alias=alias,memory=memory,dialogue=dialogue,quotes=quotes,stats=stats,roleLabel=pair.get('roleLabel',''),duo=pair.get('duo',''),
+    return dict(title='和你一起的人',alias=alias,memory=memory,dialogue=dialogue,quotes=quotes,stats=stats,topic=pair.get('topic','').strip(),duo=pair.get('duo',''),
                 count=f'一起开了 {len(dates)} 场会',sourceIds=list(dates))
 
 
@@ -342,7 +342,7 @@ def reading_summary(data):
     if data.get('partners'):
         lines.append(data['partners'][0]['title'])
         for card in data['partners']:
-            lines.extend([card['alias']+' · '+card['count'],card['memory']])
+            lines.append(' · '.join(filter(None,[card['alias'],card['topic'],str(card['frequency'])+card['unit']])))
     lines.append('04 我的碎碎念')
     lines.extend([data['inspiration']['title'],data['inspiration']['description']])
     for entry in data['inspiration']['items']:
@@ -475,7 +475,20 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
             if key not in people or len(person['sourceIds'])>len(people[key]['sourceIds']):
                 people[key]=person
     if people:
-        data['partners']=sorted(people.values(),key=lambda p:(-p['stats'].get('replies',0),-len(p['sourceIds'])))
+        # Compare like with like. Missing reply counts must never become zeros.
+        group=list(people.values())
+        replies=all('replies' in p['stats'] for p in group) and any(p['stats']['replies'] for p in group)
+        for person in group:
+            person['frequency']=person['stats']['replies'] if replies else len(person['sourceIds'])
+            person['unit']='次' if replies else '场'
+        group.sort(key=lambda p:(-p['frequency'],-len(p['sourceIds'])))
+        for i,person in enumerate(group):
+            freq=person['frequency']
+            ratio=freq/group[0]['frequency']
+            if not i or freq!=group[i-1]['frequency']:
+                rank=i+1
+            person.update(rank=rank,ratio=ratio)
+        data['partners']=group
     memories=[]
     for q in data.get('recall',[]):
         if len(set(x.strip() for x in q['options']))!=len(q['options']) or q['answer']>=len(q['options']):

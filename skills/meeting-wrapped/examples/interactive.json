@@ -784,7 +784,7 @@
         {"sourceId":"demo-2","first":"partner","excerpt":"阿澈：如果只能留一句呢？\n我：那就留用户能做什么。","self":"那就留用户能做什么。","partner":"如果只能留一句呢？","verified":true,"shareable":true},
         {"sourceId":"demo-3","first":"self","excerpt":"我：这回第一句没提产品名。\n阿澈：挺好，终于轮到我当主角了。","self":"这回第一句没提产品名。","partner":"挺好，终于轮到我当主角了。","verified":true,"shareable":true}
       ],
-      "roleLabel": "聊天",
+      "topic": "产品介绍怎么开头",
       "duo": "开场白拉锯组"
     },
     {
@@ -819,7 +819,7 @@
           "partnerMarked": true
         }
       ],
-      "roleLabel": "计时",
+      "topic": "两版原型的查找速度",
       "dialogues": [
         {"sourceId": "demo-1", "first": "self", "excerpt": "我：我觉得新版更好找。\n小乔：那我开始计时了啊。", "self": "我觉得新版更好找。", "partner": "那我开始计时了啊。", "verified": true, "shareable": true},
         {"sourceId": "demo-2", "first": "partner", "excerpt": "小乔：换一条，咱俩再跑一次。\n我：你是不是偷记了入口？", "self": "你是不是偷记了入口？", "partner": "换一条，咱俩再跑一次。", "verified": true, "shareable": true},
@@ -859,7 +859,7 @@
           "partnerMarked": true
         }
       ],
-      "roleLabel": "取名",
+      "topic": "用户反馈的命名",
       "dialogues": [
         {"sourceId": "demo-1", "first": "self", "excerpt": "我：这个名字够直白吗？\n南星：等明天，我忘了再搜一次。", "self": "这个名字够直白吗？", "partner": "等明天，我忘了再搜一次。", "verified": true, "shareable": true},
         {"sourceId": "demo-2", "first": "partner", "excerpt": "南星：我搜的是用户说的那句话。\n我：你当时搜的什么词？", "self": "你当时搜的什么词？", "partner": "我搜的是用户说的那句话。", "verified": true, "shareable": true},
@@ -899,7 +899,7 @@
           "partnerMarked": true
         }
       ],
-      "roleLabel": "出题",
+      "topic": "跨类别反馈怎么归档",
       "dialogues": [
         {"sourceId": "demo-1", "first": "self", "excerpt": "我：这条放两个地方都行吧？\n小满：那你下次会去哪儿找？", "self": "这条放两个地方都行吧？", "partner": "那你下次会去哪儿找？", "verified": true, "shareable": true},
         {"sourceId": "demo-2", "first": "partner", "excerpt": "小满：等会儿，我先把分类表关了。\n我：这回轮到我出题了。", "self": "这回轮到我出题了。", "partner": "等会儿，我先把分类表关了。", "verified": true, "shareable": true},

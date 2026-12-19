@@ -55,57 +55,24 @@ def main():
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert q.locator('#themes > .companion:last-child').is_visible()
             assert q.locator('.companion .info').count()==1
-            assert not q.locator('.partner-row').count()
-            picker=q.locator('.companion select')
-            assert picker.input_value()=='0'
-            img=q.locator('.duo-art')
-            assert img.is_visible()
-            for snippet in ['35 次','5,870 字','3,395 个词','27 分钟','0.019 天']:
-                assert snippet in img.get_attribute('alt')
-            for snippet in ['只能留一句','主角了',data['companions'][0]['memory'],'先讲功能']:
-                q.locator('.duo-next').click()
-                assert snippet in img.get_attribute('alt')
-            first=img.get_attribute('src')
-            dots=q.locator('.duo-colors button')
-            assert dots.count()==3
-            assert dots.evaluate_all('els=>els.map(e=>e.title)')==['流墨','涟漪','潮汐']
-            for n in (1,2):
-                dots.nth(n).click()
-                assert dots.nth(n).get_attribute('aria-pressed')=='true'
-                assert img.get_attribute('src')!=first
-                first=img.get_attribute('src')
+            q.mouse.move(1,1)
+            q.add_style_tag(content='html{scroll-behavior:auto!important}')
+            rows=q.locator('.partner-row')
+            assert rows.count()==4 and not q.locator('.duo-live,.partner-share').count()
+            assert rows.locator('.rank-value strong').all_text_contents()==['35','26','16','12']
+            widths=rows.locator('.rank-bar').evaluate_all('els=>els.map(e=>e.getBoundingClientRect().width)')
+            assert all(a>b for a,b in zip(widths,widths[1:]))
             for i,person in enumerate(data['companions']):
-                picker.select_option(str(i))
-                button=q.locator('.duo-next')
-                assert button.is_visible() and '1/4' in button.inner_text()
-                assert '我的'+person['roleLabel']+'搭子：'+person['alias'] in img.get_attribute('alt')
-                button.click()
-                assert '2/4' in button.inner_text()
-                assert person['dialogues'][-2]['self'] in img.get_attribute('alt')
-            picker.select_option('0')
-            picker.select_option('3')
-            assert dots.nth(2).get_attribute('aria-pressed')=='true'
-            assert img.get_attribute('src')!=first
-            assert data['companions'][3]['alias'] in img.get_attribute('alt')
+                row=rows.nth(i)
+                assert person['topic'] in row.inner_text() and person['memory'] not in row.inner_text()
+                if w==1440:row.hover()
+                elif w==390:row.focus()
+                else:row.click()
+                note=q.locator('#wrapped-note')
+                assert note.is_visible() and person['memory'] in note.inner_text()
+                q.keyboard.press('Escape')
+                assert not note.is_visible()
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
-            live=q.locator('.duo-live')
-            live.scroll_into_view_if_needed()
-            if w==390:
-                q.emulate_media(reduced_motion='no-preference')
-                q.wait_for_function("document.querySelector('.duo-live').toDataURL()!==document.querySelector('.duo-art').src")
-                q.emulate_media(reduced_motion='reduce')
-                still=live.evaluate('e=>e.toDataURL()')
-                q.wait_for_timeout(200)
-                assert still==live.evaluate('e=>e.toDataURL()')
-            q.locator('.partner-share').click()
-            assert live.evaluate('e=>e.toDataURL()')==img.get_attribute('src')
-            assert q.locator('.duo-dialog img').get_attribute('src')==img.get_attribute('src')
-            assert q.locator('.duo-dialog').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
-            with q.expect_download() as dl:q.locator('.duo-dialog a').click()
-            import base64
-            assert dl.value.path().read_bytes()==base64.b64decode(img.get_attribute('src').split(',')[1])
-            q.keyboard.press('Escape')
-            assert not q.locator('.duo-dialog').is_visible()
             q.locator('.longest-recording summary').click()
             assert data['rhythm']['longestRecording']['reflection'] in q.locator('.longest-reaction').inner_text()
             q.set_content(build({k:v for k,v in data.items() if k not in ('companion','companions')},system_fonts=True))
