@@ -322,7 +322,6 @@ def reading_summary(data):
     lines.extend(notes.get('hello','嗨，见字如面。').splitlines())
     lines.extend([overview['headline'],overview['description'],'01 我的会议人格'])
     lines.extend([(persona.get('code','')+' '+persona['name']).strip(),persona['tagline']])
-    if notes.get('personality'):lines.append(notes['personality'])
     for a in persona.get('axes',[]):
         label='判断把握 '+str(a['score']['fillPercent'])+'%'
         lines.append(a['letter']+'  '+label+'  '+a['title'])

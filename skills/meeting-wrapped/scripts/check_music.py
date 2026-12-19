@@ -21,6 +21,7 @@ with sync_playwright() as pw:
         page.locator('.music').click()
         page.wait_for_function('document.querySelector("#canon").paused')
         page.locator('.hero h1').click()
+        page.evaluate("window.dispatchEvent(new Event('pageshow'))")
         assert page.eval_on_selector('#canon','a=>a.paused')
         page.locator('.music').click()
         page.wait_for_function('!document.querySelector("#canon").paused')

@@ -1,5 +1,10 @@
 /* Meeting Wrapped renderer 1.7.0. Data is text, never HTML. No network requests. */
 (()=>{'use strict';
+const music=document.getElementById('canon');
+let automatic=true;
+music.volume=.42;
+music.addEventListener('playing',()=>{automatic=false},{once:true});
+music.play().catch(()=>{});
 const d=JSON.parse(document.getElementById('report-data').textContent),root=document.getElementById('report-content'),nav=document.querySelector('.chapter-nav');
 const E=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined&&text!==null)e.textContent=String(text);return e};
 const append=(host,...children)=>{children.filter(Boolean).forEach(c=>host.append(c));return host};
@@ -73,7 +78,7 @@ append(hero,E('h1','',d.overview.headline));paragraph(hero,d.overview.descriptio
 const pc=chapter('personality','我的会议人格','','purple'),persona=E('div','persona'),lead=E('div');lead.append(E('h3','',d.persona.name));
 const intro=d.persona.tagline||d.persona.summary;
 if(intro)paragraph(lead,intro,'persona-line',{note:[d.persona.tagline&&d.persona.summary,d.persona.note].filter(Boolean).join('\n'),sourceIds:d.persona.sourceIds});
-respond(lead,notes.personality);
+
 persona.append(lead);
 const palettes={EI:['#f5e8d4','#8b5928','内省与交流'],SN:['#eee3f4','#745489','联想与系统'],TF:['#e3eee5','#3f6b56','依据与逻辑'],JP:['#e2edf4','#3e6683','探索与章法']};
 function percent(axis){
@@ -111,7 +116,15 @@ function axisGlyph(axis,ink){
  glyph.append(title,svg('path',{...shape,'fill-opacity':.09,stroke:ink,'stroke-width':1}),liquid);
  return glyph;
 }
-{const side=E('div'),tabs=E('div','axis-tabs'),panels=[],buttons=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看四维依据');d.persona.axes.forEach((axis,i)=>{const panel=E('article','axis-panel');panel.id='axis-'+axis.key;append(panel,E('h4','',axis.title));paragraph(panel,axis.description,'axis-description',axis);const button=tabButton('', 'axis-tab-'+axis.key,panel);button.className='axis-tab';const colors=palettes[axis.key];button.style.setProperty('--letter-ink',colors[1]);const glyph=axisGlyph(axis,colors[1]);glyph.setAttribute('aria-hidden','true');append(button,glyph,E('span','axis-percent',percent(axis)),E('small','',colors[2]));button.setAttribute('aria-label',axis.key+'：'+axis.letter+'，判断把握'+percent(axis)+'，查看依据');tabs.append(button);buttons.push(button);panels.push(panel)});const legend=E('div','confidence','判断把握');
+{const side=E('div'),tabs=E('div','axis-tabs'),panels=[],buttons=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看四维依据');d.persona.axes.forEach((axis,i)=>{const panel=E('article','axis-panel');panel.id='axis-'+axis.key;append(panel,E('h4','',axis.title));paragraph(panel,axis.description,'axis-description',axis);const button=tabButton('', 'axis-tab-'+axis.key,panel);button.className='axis-tab';const colors=palettes[axis.key];button.style.setProperty('--letter-ink',colors[1]);const glyph=axisGlyph(axis,colors[1]);glyph.setAttribute('aria-hidden','true');append(button,glyph,E('span','axis-percent',percent(axis)),E('small','',colors[2]));button.setAttribute('aria-label',axis.key+'：'+axis.letter+'，判断把握'+percent(axis)+'，查看依据');tabs.append(button);buttons.push(button);panels.push(panel)});const legend=E('div','confidence');
+legend.append(E('b','','判断把握'));
+for(const level of [25,55,85]){
+ const mark=E('span','fill-key');
+ mark.style.setProperty('--level',level+'%');
+ mark.setAttribute('aria-hidden','true');
+ legend.append(mark);
+}
+legend.append(E('small','','填色越满，把握越大'));
 info(legend,{note:'填色表示判断把握。记录少、说法有分歧或换个场景结论就变，填色会更浅。下方是按场景平衡后的两端占比，不是测评概率。\n'+d.persona.axes.map(scoreNote).join('\n')});
 side.append(legend,tabs,...panels);persona.append(side);const select=bindTabs(tabs,buttons,panels,index=>{const c=palettes[d.persona.axes[index].key];pc.style.setProperty('--chapter-bg',c[0]);pc.style.setProperty('--chapter-ink',c[1]);persona.style.setProperty('--axis-ink',c[1])});const n=d.persona.axes.findIndex(x=>x.key==='SN');if(n>=0)select(n)}pc.append(persona);
 const facets=A(d.persona.facets);
@@ -683,10 +696,10 @@ nav.addEventListener('focusin',()=>{
 });
 let activeId=null,pending=false;function updateChapter(){pending=false;updateNavVisibility();let active=null;for(const s of chapters){if(s.getBoundingClientRect().top<=140)active=s;else break}if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)active=chapters.at(-1);const id=active?.id||null;if(id===activeId)return;activeId=id;for(const a of nav.children){if(a.hash==='#'+id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}const a=nav.querySelector('[aria-current]');if(a){const r=a.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.left<n.left||r.right>n.right)nav.scrollLeft+=r.left-n.left-(n.width-r.width)/2}}addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(updateChapter)}},{passive:true});addEventListener('resize',updateChapter);updateChapter();
 document.querySelector('.reading-summary')?.remove();
-const music=document.getElementById('canon'),toggle=E('button','music');
+const toggle=E('button','music');
 toggle.type='button';
 printButton.before(toggle);
-music.volume=.42;
+
 function syncMusic(){
  const playing=!music.paused&&!music.error;
  toggle.title=music.error?'当前浏览器无法播放音乐':(playing?'暂停':'播放')+'《D 大调卡农》';
@@ -695,7 +708,7 @@ function syncMusic(){
  toggle.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M8 17V6l12-3v11M8 9l12-3"/><ellipse cx="5" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="14.5" rx="3" ry="2.5"/>'+(playing?'':'<path d="M3 3l18 18" stroke="var(--paper)" stroke-width="5"/><path d="M3 3l18 18"/>')+'</svg>';
 }
 for(const event of ['playing','pause','error'])music.addEventListener(event,syncMusic);
-let automatic=true;
+
 async function startMusic(){
  try{await music.play();automatic=false}catch{}
  syncMusic();
@@ -713,6 +726,10 @@ toggle.onclick=()=>{
  automatic=false;
  if(music.paused)startMusic();else music.pause();
 };
+function resumeAutomatic(){
+ if(automatic&&music.paused&&!document.hidden)startMusic();
+}
+window.addEventListener('pageshow',resumeAutomatic);
+document.addEventListener('visibilitychange',resumeAutomatic);
 syncMusic();
-startMusic();
 })();

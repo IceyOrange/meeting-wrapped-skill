@@ -14,6 +14,8 @@ def main():
             q=b.new_page(viewport={'width':w,'height':900})
             q.set_default_timeout(4000)
             q.set_content(html)
+            assert q.locator('.confidence .fill-key:visible').count()==3
+            assert not q.locator('.persona .kind-word').count()
             assert q.locator('svg.axis-letter').evaluate_all(
                 "els=>els.map(e=>e.getAttribute('data-fill'))")==['26.7%','57.1%','50%','26.7%']
             q.locator('.persona-facets summary').click()
@@ -54,6 +56,7 @@ def main():
             assert q.locator('.recall .info').count()==1
             assert q.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert q.locator('#themes > .companion:last-child').is_visible()
+            assert q.locator('.companion').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgba(0, 0, 0, 0)'
             assert q.locator('.companion .info').count()==1
             q.mouse.move(1,1)
             q.add_style_tag(content='html{scroll-behavior:auto!important}')
