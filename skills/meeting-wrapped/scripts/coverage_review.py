@@ -96,4 +96,5 @@ def audit(rows, listing=None):
             for b in named:
                 days[b['personKey']].add(meta['localDay'])
     return dict(totals,timedAudio=len(times),seconds=round(fsum(times),3),
+                singleDaySelfHints=sum(len(v)==1 for v in days.values()),
                 crossDateSelfHints=sum(len(v)>=2 for v in days.values()))

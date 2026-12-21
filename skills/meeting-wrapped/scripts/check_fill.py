@@ -46,7 +46,8 @@ def main():
                 assert glyph.get_attribute('data-fill')==expected
                 page.locator('#axis-tab-TF').click()
                 assert glyph.get_attribute('data-fill')==expected
-                assert page.locator('.axis-percent').first.inner_text().startswith('倾向 ')
+                assert page.locator('.axis-percent').count()==0 and '%' not in page.locator('.axis-tabs').inner_text()
+                assert page.locator('.confidence .fill-key').count()==3
             page.close()
         browser.close()
     print('All eight glyphs show increasing fill at the specified levels on mobile and desktop.')

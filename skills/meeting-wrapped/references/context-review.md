@@ -20,7 +20,7 @@
 2. 逐行看 speakerReview.bindings，slot 是 speaker_summary.speakers 的零基下标。named 表示具名且有 person_id，例如昵称也算。发言者 1、匿名标签、正文点名、参会名单均不算。personKey 是本轮索引内按 person_id 分配的临时代号，不能跨轮复用。跨会同名不同 ID 不合并，同 ID 改名核实后去重。排除本人别名、设备、组织、导入和独白。
 3. 同场通过摘要 speaker 如 SPEAKER_04 对齐逐字稿 speaker，不要拿数字 speaker_id 直接比较。indices 为非空发言下标。speaker_source 只是转写来源，片段 person_id 为空仍可匹配。conflict、checkSelf 或空下标需回查原始详情及完整转写，冲突未解不归属。优先检查重复人物，再检查其他标记。索引不是最终榜单。
 4. 核实具名对方实际发言后填 partnerMarked=true。selfHint 表示摘要“我/本人/你”或“昵称（你）”等标签与 is_user=true 同时出现（兼容半角括号）。App 显示名和 MCP 可能不同。对照 moonix_get_info.name，裸昵称、标记与账户名冲突、缺少标志时查 checkSelf，同时查看 selfDisplayIndices 指向的 speaker_display_name。不能把这些本人候选当搭档，正文的“你”不算身份凭据。本人 person_id 可为空。检查本人原话与身份是否相符，明确手动标注本人填 selfMarked，可靠自述等确认填 selfIdentified。声纹单独为真、只有其他人被标、录音所有权都不能替代本人证据。没有 selfHint 也须按 speaker-and-personality.md 继续查本人。
-5. 每人只统计双方均可核实发言的会议。按原始 ID 去重、started_at 转用户时区后跨至少两天、至少两场。repeatCandidates 只表示多条记录命中，未过滤日期、会议类型和本人身份。榜单直接用用户标注的 name，禁止自行起昵称。单日确有对话者可按 SKILL.md 放在主榜下的折叠区，索引和 person_id 不得进入交付文件。
+5. 按记录 ID 去重，用 started_at 的本地日期分组。先逐人核对全部具名绑定，包括只出现一次的。singleDaySelfHints 和 crossDateSelfHints 仅统计本人有摘要标记的候选人数，另查自述和逐字稿。所有双方确实发言者按标注原名进入 companions，逐人核对未入选原因。仅主榜要求至少两场跨两天。有主榜时单日交流者在下方默认展开，缺少 moment 可用真实话题或日期。私有索引和 person_id 不进入交付。
 
 ## 两轮筛选
 

@@ -266,8 +266,10 @@ def companion_card(pair,sources):
     moments = [dates[s].strftime('%m.%d')+'  '+qualified[s]['moment'].strip()
                for s in ordered if qualified[s].get('moment','').strip()][:3]
     if len(set(dates.values()))<2:
-        if marked and moments:
-            return dict(alias=alias,moments=moments,topic=pair.get('topic',''),singleDay=True)
+        if marked and ordered:
+            if not moments:
+                moments=[memory or pair.get('topic') or '同场交流 '+dates[ordered[0]].strftime('%m.%d')]
+            return dict(alias=alias,moments=moments,topic=pair.get('topic',''),singleDay=True,count=len(ordered))
         return None
     quotes = []
     for quote in [pair.get('dialogue'), *pair.get('dialogues', [])]:
@@ -334,7 +336,7 @@ def reading_summary(data):
     lines.extend([overview['headline'],overview['description'],'01 我的会议人格'])
     lines.extend([(persona.get('code','')+' '+persona['name']).strip(),persona['tagline']])
     for a in persona.get('axes',[]):
-        label='判断把握 '+str(a['score']['fillPercent'])+'%'
+        label='判断把握'
         lines.append(a['letter']+'  '+label+'  '+a['title'])
     for f in persona.get('facets',[]):
         lines.append(f['label']+' · '+f['text'])
@@ -374,7 +376,7 @@ def reading_summary(data):
             if line.startswith(axis['letter']+'  判断把握 '):
                 value=axis['score']['fillPercent']
                 letter=escape(axis['letter'])
-                summary.append(f'<meter style="width:100%" min="0" max="100" value="{value}" aria-label="{letter} {value}%">{value}%</meter>')
+                summary.append(f'<meter style="width:100%" min="0" max="100" value="{value}" aria-label="{letter} 判断把握"></meter>')
     return '<article class="reading-summary">'+''.join(summary)+'</article>'
 
 TASK_NAMES = {

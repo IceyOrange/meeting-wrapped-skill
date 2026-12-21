@@ -92,5 +92,11 @@ class Companion(unittest.TestCase):
         self.assertIn('找反馈',data['partners'][0]['moments'][0])
         self.assertNotIn('擅改称呼',html)
         self.assertNotIn('personKey',html)
+        second['meetings'][0].pop('moment')
+        second['topic']='两套方案'
+        html=build(self.data,system_fonts=True)
+        data=json.loads(html.split('<script id="report-data" type="application/json">')[1].split('</script>')[0])
+        self.assertEqual(data['encounters'][0]['count'],1)
+        self.assertEqual(data['encounters'][0]['moments'],['两套方案'])
         self.data['companions']=[second]
         self.assertNotIn('小江',build(self.data,system_fonts=True))
