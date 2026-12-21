@@ -20,3 +20,46 @@ def resolve_speaker(segment,journal_id,*,user_person_ids=(),user_aliases=(),bind
     values={x[0] for x in evidence}
     state='conflict' if len(values)>1 else 'user' if values=={True} else 'other' if values=={False} else 'unknown'
     return {'state':state,'evidence':[x[1] for x in evidence]}
+
+
+def summary_review(journal, people):
+    """Private review hints only. Keep names, person IDs and text out of the index."""
+    summary = journal.get('speaker_summary') or {}
+    speakers = summary.get('speakers') or []
+    segments = journal.get('transcript_segments') or []
+    labels = {}
+    conflicts = set()
+    for slot, entry in enumerate(speakers):
+        key = norm(entry.get('speaker'))
+        name = norm(entry.get('name'))
+        pid = str(entry.get('person_id') or '').strip()
+        if not key:
+            continue
+        if name in ('我','本人') and entry.get('is_user') is True:
+            kind = 'selfHint'
+        elif (pid and name and name not in ('我','本人','未知','匿名','unknown','未命名')
+              and not re.fullmatch(r'(speaker|发言者|发言人|说话人|说话者)[ _-]*\d*', name)):
+            kind = 'checkSelf' if entry.get('is_user') is True else 'named'
+        else:
+            continue
+        if key in labels and labels[key][1:] != (pid,kind):
+            conflicts.add(key)
+        labels[key] = (slot,pid,kind)
+
+    matched = {key:[] for key in labels}
+    for i, segment in enumerate(segments):
+        key = norm(segment.get('speaker'))
+        pid = str(segment.get('person_id') or '').strip()
+        if key not in labels or not (segment.get('text') or '').strip():
+            continue
+        if pid and labels[key][1] and pid != labels[key][1]:
+            conflicts.add(key)
+        matched[key].append(i)
+
+    rows = []
+    for key,(slot,pid,kind) in labels.items():
+        row = dict(slot=slot, kind=kind, indices=matched[key], conflict=key in conflicts)
+        if pid:
+            row['personKey'] = people.setdefault(pid, len(people)+1)
+        rows.append(row)
+    return dict(summaryPresent=bool(speakers), bindings=rows)

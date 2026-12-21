@@ -42,3 +42,25 @@ class ContextReview(unittest.TestCase):
         d['voiceExtras']=[d['myQuotes'][0]]
         with self.assertRaisesRegex(ValueError,'Repeated'):
             build(d,system_fonts=True)
+
+
+class SummaryScan(unittest.TestCase):
+    def test_full_scan_joins_local_speaker_then_stable_person(self):
+        people={}
+        def record(jid,label,pid,name='小林',segment_pid=None):
+            return index(dict(id=jid,speaker_summary={'speakers':[
+                dict(speaker=label,name=name,person_id=pid),
+                dict(speaker='SPEAKER_03',name='我',is_user=True,person_id=None)]},
+                transcript_segments=[dict(speaker=label,speaker_id=1,speaker_source='volcengine_file',
+                    person_id=segment_pid,text='小林，今天怎么样？'),
+                    dict(speaker='SPEAKER_03',text='好。')]),people)['speakerReview']['bindings']
+        self.assertEqual(record('a','SPEAKER_01',None)[0]['kind'],'selfHint')
+        b=record('b','SPEAKER_01','private-1')
+        c=record('c','SPEAKER_09','private-1','别名')
+        self.assertEqual(b[0]['indices'],[0])
+        self.assertEqual(b[0]['personKey'],c[0]['personKey'])
+        self.assertNotEqual(b[0]['personKey'],record('d','SPEAKER_01','private-2')[0]['personKey'])
+        self.assertTrue(record('e','SPEAKER_01','private-1',segment_pid='different')[0]['conflict'])
+        self.assertEqual(len(record('f','SPEAKER_01','private-1','发言者 1')),1)
+        self.assertNotIn('小林',str(b))
+        self.assertNotIn('private-1',str(b))

@@ -1,5 +1,9 @@
 """Build a private reading order for Moonix journal detail files, never a speaker verdict."""
 import argparse
+if __package__:
+    from .speaker_identity import summary_review
+else:
+    from speaker_identity import summary_review
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
@@ -14,7 +18,7 @@ CUES = {
 }
 
 
-def index(journal):
+def index(journal, people=None):
     segments=journal.get('transcript_segments') or []
     positions={s['id']:i for i,s in enumerate(segments) if s.get('id')}
     counts=Counter()
@@ -62,7 +66,7 @@ def index(journal):
     for group in buckets:
         group.sort(key=lambda r:('interesting' in r['tags'],len(r['tags'])),reverse=True)
     order=[g[n] for n in range(max(map(len,buckets))) for g in buckets if n<len(g)]
-    return dict(journalId=journal['id'],segments=len(segments),memoryCounts=dict(counts),
+    return dict(journalId=journal['id'],speakerReview=summary_review(journal,people if people is not None else {}),segments=len(segments),memoryCounts=dict(counts),
                 restrictedIndices=sorted(blocked),review=order)
 
 
@@ -70,16 +74,34 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory',type=Path)
     parser.add_argument('output',type=Path)
+    parser.add_argument('--expected',type=int,help='Distinct journal count from all list pages')
     args=parser.parse_args()
     files=sorted(args.directory.glob('*.json'))
     if not files:
         parser.error('Expected one Moonix journal detail JSON per file')
     totals=Counter()
+    people={}
+    seen=set()
+    meetings=defaultdict(set)
     with args.output.open('x',encoding='utf-8') as out:
         args.output.chmod(0o600)
         for f in files:
-            result=index(json.loads(f.read_text(encoding='utf-8')))
+            result=index(json.loads(f.read_text(encoding='utf-8')),people)
+            jid=result['journalId']
+            if jid in seen:
+                parser.error('Duplicate journal ID, deduplicate and rebuild the private index')
+            seen.add(jid)
+            review=result['speakerReview']
+            totals['summaries']+=int(review['summaryPresent'])
+            named=[b for b in review['bindings'] if b['kind']=='named']
+            totals['namedJournals']+=int(bool(named))
+            for binding in named:
+                if binding['indices'] and not binding['conflict']:
+                    meetings[binding['personKey']].add(jid)
             totals.update(result['memoryCounts'])
             totals['segments']+=result['segments']
             out.write(json.dumps(result,ensure_ascii=False)+'\n')
+    totals['repeatCandidates']=sum(len(ids)>=2 for ids in meetings.values())
     print(len(files),'journals',dict(totals))
+    if args.expected is not None and args.expected!=len(seen):
+        parser.error('Incomplete scan: compare IDs to all list pages, fetch missing details and rebuild')

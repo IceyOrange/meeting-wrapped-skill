@@ -17,7 +17,7 @@ description: 基于单一用户的 Moonix 录音、摘要、原文、speaker 标
 
 ## 每次生成必做
 
-**先执行 [原文与记忆复查](references/context-review.md)，逐条检查详情内的 memories，用 scripts/context_index.py 建私有索引，复查未命中的记录。**
+**先执行 [原文与记忆复查](references/context-review.md)，逐条检查详情内的 memories，用 `python scripts/context_index.py details review.jsonl --expected N` 建私有索引（N 为列表去重数），每次重新获取详情，逐条复核 speakerReview，复查未命中的记录。**
 
 **写正文前先读并执行 [跨年信写作提示词](references/writing-prompt.md)。** 先写 06，再写问候和 01–05，最后按阅读顺序通读重写。保留 06。以朋友的口吻，从一件真实的小事写到它为什么值得感谢，再把这份善意还给读者，落在具体的新年愿望上。称呼和落款由页面添加。response 和 messageIntro 各一段，message 用空行分段。禁止直接套用示例。
 
@@ -57,7 +57,7 @@ description: 基于单一用户的 Moonix 录音、摘要、原文、speaker 标
 
 ### 03 末尾可选小卡「和你一起的人」
 
-- 只在有详细手动标记时检查。按稳定的人物绑定跨会核对本人和同一位搭档，不凭同名、Speaker 编号、声纹推断、提及姓名或参会名单合并。只算两人都确实发言的真实会议，按原始会议去重，排除导入材料与独白。
+- 先扫全量详情再判定。逐页 moonix_list_journals 去重后，对每条调用 moonix_get_journal，必查 speaker_summary.speakers[]。person_id 非空且 name 具名才是具名绑定，正文喊名字不算。同一场用 speaker 对齐 transcript_segments[].speaker，跨场用 person_id。逐字稿 speaker_source=volcengine_file 或 person_id=null 不否定摘要绑定。运行下述索引并按 [字段映射](references/context-review.md#发言人全量核查) 核对，不许用单场或部分记录判定全局无标记。按稳定的人物绑定跨会核对本人和同一位搭档，不凭同名、Speaker 编号、声纹推断、提及姓名或参会名单合并。只算两人都确实发言的真实会议，按原始会议去重，排除导入材料与独白。
 - 同一搭档至少 2 场不同会议，跨至少 2 个本地日期。逐场判断，不要求全场标记覆盖率。漏标的会议不影响其他场次。无人达标就静默省略。
 - 按稳定身份去重，同名用不同安全昵称。参见 examples/interactive.json 的 companions。每场填唯一带日期的 sourceId。partnerMarked 表示自己的录音中对方已被人工标明，不要求对方使用 Moonix。本人手动标明用 selfMarked，或由明确自述、稳定本人绑定等可靠识别用 selfIdentified。仅猜测不计。turns 和 markedTurns 有数据再填。两人均真实发言才计入。只在 03 末尾展示一个全员频次榜。
 - 每人填 topic（18 字内，概括两人反复聊的具体问题）。找不到重复主题时省略，不从昵称或角色推测。榜面只放名次、昵称、主题、次数和横条。duo 可填有事实支持的组合名，只在详情显示。
