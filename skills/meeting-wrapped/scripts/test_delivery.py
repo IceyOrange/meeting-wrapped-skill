@@ -52,7 +52,11 @@ class Delivery(unittest.TestCase):
         check_writing(self.data)
         self.data['meta']['demo']=False
         with self.assertRaisesRegex(ValueError,'示例段落'):check_writing(self.data)
-        self.data['closing']['message']='新年快乐。'
-        with self.assertRaisesRegex(ValueError,'5 段'):check_writing(self.data)
+        self.data['closing']={'message':'好久没见。\n\n新年一起去走走吧。'}
+        check_writing(self.data)
+        self.data['closing']['sourceIds']=['one','two']
+        check_writing(self.data)
+        with self.assertRaisesRegex(ValueError,'正文'):
+            check_writing(dict(self.data,closing={'message':' '}))
         self.data['closing']['message']='祝你开心。\n\n祝你开心。\n\n新年快乐。'
         with self.assertRaisesRegex(ValueError,'重复段落'):check_writing(self.data)

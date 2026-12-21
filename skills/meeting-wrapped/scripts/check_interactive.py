@@ -72,7 +72,7 @@ def main():
             assert q.locator(".heat-strip button").count()==103
             q.locator(".heat-strip [data-date='2026-06-09']").click()
             assert "4 次开场" in q.locator(".heat-key").inner_text()
-            assert q.locator(".personal-letter p").count()>=5
+            assert q.locator(".personal-letter p").count()>=3
             assert q.locator(".egg-item").count()==2
             assert q.locator('.topic-turns li').count()==4
             assert q.locator("#rhythm + #themes").count()==1

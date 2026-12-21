@@ -9,14 +9,12 @@ from build_report import build, letter_paragraphs, task_name
 def check_writing(data):
     closing=data.get('closing',{})
     fields=[closing.get(key,'').strip() for key in ('response','messageIntro','message')]
-    if not all(letter_paragraphs(field) for field in fields):
-        raise ValueError('06 缺少回忆、个人回应或新年祝愿，请按 writing-prompt.md 补写')
+    if not letter_paragraphs(fields[-1]):
+        raise ValueError('06 缺少信件正文，请填写 closing.message')
     paragraphs=[p for field in fields for p in letter_paragraphs(field)]
     keys=[re.sub(r'[^\w]','',p) for p in paragraphs]
     if len(set(keys))!=len(keys):
         raise ValueError('06 有重复段落，请让后段接住前段的新信息')
-    if len(closing.get('sourceIds',[]))>=2 and len(paragraphs)<5:
-        raise ValueError('06 有多条素材，请写出 5 段以上的连贯来信，用空行分段')
     if data['meta'].get('demo'):
         return
     for axis in data.get('persona',{}).get('axes',[]):

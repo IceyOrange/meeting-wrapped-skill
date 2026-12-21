@@ -928,7 +928,6 @@
         }
       },
       "required": [
-        "response",
         "message"
       ],
       "additionalProperties": false

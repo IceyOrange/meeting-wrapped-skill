@@ -316,15 +316,13 @@ def letter_paragraphs(text):
 
 def letter_blocks(closing):
     blocks=[]
-    for field,default in [('quote',''),('response','谢谢你给那些还没想清楚的事，留了一点慢慢想的时间。'),
-                          ('everyday',''),('messageIntro','有些答案可以慢慢等。走进新年时，你也可以轻装一点。'),
-                          ('message','新年快乐。愿你有时间做喜欢的事，也有人愿意听你慢慢讲。')]:
+    for field in ('quote','response','everyday','messageIntro','message'):
         value=closing.get(field)
         text=value.get('text') if isinstance(value,dict) else value
-        parts=letter_paragraphs(text or default)
+        parts=letter_paragraphs(text or '')
         for i,part in enumerate(parts):
             blocks.append(dict(field=field,text=part,last=i==len(parts)-1))
-    return blocks
+    return blocks or [dict(field='message',text='新年快乐。愿你有时间做喜欢的事，也有人愿意听你慢慢讲。',last=True)]
 
 
 def reading_summary(data):
