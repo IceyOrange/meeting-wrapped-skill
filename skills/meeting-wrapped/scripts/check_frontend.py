@@ -20,6 +20,9 @@ def main():
             assert not errors,errors
             assert not any(url.startswith(('http:','https:')) for url in requests),requests
             assert q.locator('#report-content>section').count()==6
+            # Preserve normal line breaking even when a short last line would look uneven.
+            assert q.locator('#report-content :is(h1,h2,h3,h4,p,blockquote,.share-quote,.share-caption,summary)').evaluate_all(
+                "els=>els.length>0 && els.every(el=>getComputedStyle(el).textWrapStyle==='auto')"),w
             glyphs=q.locator("svg.axis-letter")
             assert glyphs.count()==4
             for index,axis in enumerate(axes):
