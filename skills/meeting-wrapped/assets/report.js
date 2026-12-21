@@ -379,7 +379,6 @@ if(d.partners?.length){
  append(card,head,list);
  if(d.encounters?.length){
   const more=E('details','more-people');
-  more.open=true;
   more.append(E('summary','','也和他们聊过 · '+d.encounters.length+' 人'));
   for(const p of d.encounters){
    const row=E('button','partner-row encounter');
