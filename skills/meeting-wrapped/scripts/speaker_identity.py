@@ -81,4 +81,9 @@ def summary_review(journal, people, account_name=''):
         if pid:
             row['personKey'] = people.setdefault(pid, len(people)+1)
         rows.append(row)
-    return dict(summaryPresent=bool(speakers), bindings=rows, selfDisplayIndices=display_hints)
+    covered = {i for row in rows if row['kind']=='selfHint' and not row['conflict']
+               for i in row['indices']}
+    extra = [i for i,segment in enumerate(segments)
+             if segment.get('is_user') is True and i not in covered and (segment.get('text') or '').strip()]
+    return dict(summaryPresent=bool(speakers), bindings=rows, selfDisplayIndices=display_hints,
+                extraSelfIndices=extra)

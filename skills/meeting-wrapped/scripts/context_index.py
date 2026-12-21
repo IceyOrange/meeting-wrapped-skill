@@ -2,8 +2,10 @@
 import argparse
 if __package__:
     from .speaker_identity import summary_review
+    from .coverage_review import describe, audit, ZoneInfo
 else:
     from speaker_identity import summary_review
+    from coverage_review import describe, audit, ZoneInfo
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
@@ -18,7 +20,7 @@ CUES = {
 }
 
 
-def index(journal, people=None, account_name=''):
+def index(journal, people=None, account_name='', zone=None):
     segments=journal.get('transcript_segments') or []
     positions={s['id']:i for i,s in enumerate(segments) if s.get('id')}
     counts=Counter()
@@ -66,7 +68,13 @@ def index(journal, people=None, account_name=''):
     for group in buckets:
         group.sort(key=lambda r:('interesting' in r['tags'],len(r['tags'])),reverse=True)
     order=[g[n] for n in range(max(map(len,buckets))) for g in buckets if n<len(g)]
-    return dict(journalId=journal['id'],speakerReview=summary_review(journal,people if people is not None else {},account_name),segments=len(segments),memoryCounts=dict(counts),
+    speakers=summary_review(journal,people if people is not None else {},account_name)
+    coverage=describe(journal,zone)
+    if coverage['kind']=='recording' and not counts['linked'] and any(
+            b['kind']=='selfHint' and b['indices'] and not b['conflict'] for b in speakers['bindings']):
+        coverage['flags'].append('selfWithoutLinkedMemory')
+    return dict(coverage=coverage,journalId=journal['id'],speakerReview=speakers,
+                segments=len(segments),memoryCounts=dict(counts),
                 restrictedIndices=sorted(blocked),review=order)
 
 
@@ -76,34 +84,40 @@ if __name__=='__main__':
     parser.add_argument('output',type=Path)
     parser.add_argument('--expected',type=int,help='Distinct journal count from all list pages')
     parser.add_argument('--account-info',type=Path,help='Private moonix_get_info JSON for self label checks')
+    parser.add_argument('--listing',type=Path,help='JSON array of all listed journals')
+    parser.add_argument('--todos',type=Path,help='Unfiltered task pages')
     args=parser.parse_args()
-    account_name=json.loads(args.account_info.read_text(encoding='utf-8')).get('name','') if args.account_info else ''
-    files=sorted(args.directory.glob('*.json'))
-    if not files:
-        parser.error('Expected one Moonix journal detail JSON per file')
-    totals=Counter()
+    def read(path):
+        return json.loads(path.read_text(encoding='utf-8'))
+    info=read(args.account_info) if args.account_info else {}
+    zone=ZoneInfo(info['timeZone']) if info.get('timeZone') else None
     people={}
-    seen=set()
-    meetings=defaultdict(set)
+    rows=[]
+    accepted=set()
+    for f in sorted(args.directory.glob('*.json')):
+        journal=read(f)
+        rows.append(index(journal,people,info.get('name',''),zone))
+        accepted.update(t['id'] for t in journal.get('tasks') or [] if isinstance(t,dict)
+                        and t.get('id') and t.get('adoption_status')=='accepted' and not t.get('deleted_at'))
+    if not rows or (args.expected is not None and len(rows)!=args.expected):
+        parser.error('Incomplete scan: compare IDs to all list pages and rebuild')
+    listing=read(args.listing) if args.listing else None
+    if isinstance(listing,dict):
+        listing=listing['journals']
+    totals=audit(rows,listing)
+    if args.todos:
+        if __package__:
+            from .build_report import with_todos
+        else:
+            from build_report import with_todos
+        pages=read(args.todos)
+        metrics=with_todos({'metrics':[]},pages)['metrics']
+        if isinstance(pages,list) and all('action_items' in p for p in pages):
+            personal={t['id'] for p in pages for t in p['action_items']}
+            totals.update(personalOnly=len(personal-accepted),detailOnly=len(accepted-personal))
+        totals.update({m['label']:int(m['value']) for m in metrics})
     with args.output.open('x',encoding='utf-8') as out:
         args.output.chmod(0o600)
-        for f in files:
-            result=index(json.loads(f.read_text(encoding='utf-8')),people,account_name)
-            jid=result['journalId']
-            if jid in seen:
-                parser.error('Duplicate journal ID, deduplicate and rebuild the private index')
-            seen.add(jid)
-            review=result['speakerReview']
-            totals['summaries']+=int(review['summaryPresent'])
-            named=[b for b in review['bindings'] if b['kind']=='named']
-            totals['namedJournals']+=int(bool(named))
-            for binding in named:
-                if binding['indices'] and not binding['conflict']:
-                    meetings[binding['personKey']].add(jid)
-            totals.update(result['memoryCounts'])
-            totals['segments']+=result['segments']
-            out.write(json.dumps(result,ensure_ascii=False)+'\n')
-    totals['repeatCandidates']=sum(len(ids)>=2 for ids in meetings.values())
-    print(len(files),'journals',dict(totals))
-    if args.expected is not None and args.expected!=len(seen):
-        parser.error('Incomplete scan: compare IDs to all list pages, fetch missing details and rebuild')
+        for row in rows:
+            out.write(json.dumps(row,ensure_ascii=False)+'\n')
+    print(len(rows),'journals',totals)
