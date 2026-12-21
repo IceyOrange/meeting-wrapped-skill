@@ -240,8 +240,8 @@ def companion_card(pair,sources):
     """Count only distinct, reliably attributed meetings with the same person."""
     if not pair:
         return None
-    alias, memory = pair['alias'].strip(), pair['memory'].strip()
-    if not memory or not alias or re.fullmatch(r'(?:speaker|发言人|说话人|未知|匿名|我|本人)[ _-]*[0-9]*',alias,re.I):
+    alias, memory = pair['alias'].strip(), pair.get('memory','').strip()
+    if not alias or re.fullmatch(r'(?:speaker|发言人|说话人|未知|匿名|我|本人)[ _-]*[0-9]*',alias,re.I):
         return None
     dates = {}
     qualified = {}
@@ -252,16 +252,19 @@ def companion_card(pair,sources):
             day = date.fromisoformat(day[:10])
         except ValueError:
             continue
-        if not m['selfMarked'] or not m['partnerMarked']:
+        if not m['partnerMarked'] or not (m.get('selfMarked') or m.get('selfIdentified')):
             continue
-        if 2 <= m['markedTurns'] <= m['turns'] and 10*m['markedTurns'] >= 7*m['turns']:
-            dates[sid] = day
-            qualified[sid] = m
-    if len(dates)<3 or len(set(dates.values()))<2:
+        if m.get('turns',2)<2 or m.get('markedTurns',1)<1:
+            continue
+        if 'turns' in m and m.get('markedTurns',0)>m['turns']:
+            continue
+        dates[sid] = day
+        qualified[sid] = m
+    if len(dates)<2 or len(set(dates.values()))<2:
         return None
     quotes = []
     for quote in [pair.get('dialogue'), *pair.get('dialogues', [])]:
-        if not (quote and quote['sourceId'] in dates and quote['verified'] and quote['shareable']
+        if not (quote and quote['sourceId'] in dates and qualified[quote['sourceId']].get('selfMarked') and quote['verified'] and quote['shareable']
                 and all(quote[k].strip() for k in ('self','partner'))):
             continue
         rows = [dict(name='我',text=quote['self']),dict(name=alias,text=quote['partner'])]
@@ -275,7 +278,7 @@ def companion_card(pair,sources):
         stats['shared'] = sum(m['meetingSeconds'] for m in meetings)
     for m in meetings:
         x=m.get('exchange')
-        if (not x or x['replies']>=m['markedTurns'] or x['seconds']>m.get('meetingSeconds',math.inf)
+        if (not x or x['replies']>=m.get('turns',math.inf) or x['seconds']>m.get('meetingSeconds',math.inf)
                 or x['words']>x['characters'] or bool(x['replies'])!=bool(x['seconds'])
                 or bool(x['replies'])!=bool(x['characters'])):
             break

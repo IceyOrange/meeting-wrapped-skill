@@ -61,6 +61,7 @@
                 "type": "integer",
                 "minimum": 0
               },
+              "selfIdentified":{"type":"boolean"},
               "selfMarked": {
                 "type": "boolean"
               },
@@ -70,9 +71,6 @@
             },
             "required": [
               "sourceId",
-              "turns",
-              "markedTurns",
-              "selfMarked",
               "partnerMarked"
             ]
           }
@@ -80,7 +78,6 @@
       },
       "required": [
         "alias",
-        "memory",
         "meetings"
       ]
     },
@@ -343,6 +340,8 @@
                       "type": "object",
                       "additionalProperties": false,
                       "properties": {
+                        "process":{"type":"string","enum":["Se","Si","Ne","Ni","Te","Ti","Fe","Fi"]},
+                        "processRole":{"type":"string","enum":["dominant","auxiliary"]},
                         "side": {
                           "type": "string",
                           "enum": [
@@ -384,7 +383,6 @@
                         }
                       },
                       "required": [
-                        "side",
                         "scene",
                         "date",
                         "role",
@@ -986,7 +984,19 @@
                 "制度与文化",
                 "预算与财务",
                 "采购与供应",
-                "法务与合规"
+                "法务与合规",
+                "饮食与烹饪",
+                "居家与家务",
+                "消费与理财",
+                "家人与育儿",
+                "朋友与社交",
+                "亲密关系",
+                "运动与健身",
+                "休息与健康",
+                "情绪与自我认识",
+                "阅读与学习",
+                "兴趣与创作",
+                "旅行与出行"
               ]
             }
           }
@@ -1035,7 +1045,7 @@
         ]
       },
       "minItems": 0,
-      "maxItems": 6
+      "maxItems": 12
     },
     "voiceExtras": {
       "type": "array",
@@ -1079,7 +1089,7 @@
         ]
       },
       "minItems": 0,
-      "maxItems": 6
+      "maxItems": 12
     },
     "recall": {
       "type": "array",
@@ -1136,7 +1146,7 @@
         ]
       },
       "minItems": 0,
-      "maxItems": 2
+      "maxItems": 5
     }
   },
   "required": [

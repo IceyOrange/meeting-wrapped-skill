@@ -5,11 +5,44 @@ from playwright.sync_api import sync_playwright
 from build_report import build, ROOT
 
 
+def check_limits(browser, original):
+    from copy import deepcopy
+    data=deepcopy(original)
+    data['myQuotes']=[]
+    data['reflections']['invites']=[]
+    data['recall']=[]
+    for i in range(12):
+        sid=f'life-{i}'
+        text=f'今天试做第{i+1}道菜。'
+        data['sources'].append(dict(id=sid,date='2026.07.08',title='虚构练习',excerpt=text))
+        data['myQuotes'].append(dict(original['myQuotes'][0],text=text,sourceIds=[sid]))
+        data['reflections']['invites'].append(f'来尝尝第{i+1}道！')
+        if i<5:
+            data['recall'].append(dict(original['recall'][0],sourceIds=[sid],eventExcerpt=text,
+                question=f'第{i+1}次试做说了什么？',options=[text,'明天再试。'],answer=0))
+    data['topicRecords']=[dict(sourceId='life-0',topics=['饮食与烹饪','朋友与社交','运动与健身','旅行与出行'])]
+    page=browser.new_page(viewport=dict(width=375,height=780),reduced_motion='reduce')
+    page.set_default_timeout(4000)
+    page.set_content(build(data,system_fonts=True))
+    for i in range(5):
+        assert f'{i+1} / 5' in page.locator('.recall-step').text_content()
+        page.locator('.recall-options button').first.click()
+        if i<4:
+            page.locator('.recall .angle-next').click()
+    assert not page.locator('.recall .angle-next').count()
+    for quote in data['myQuotes']:
+        assert page.locator('.share-quote').first.text_content()==quote['text']
+        page.locator('.share-next').click()
+    assert page.locator('.share-quote').first.text_content()==data['myQuotes'][0]['text']
+    page.close()
+
+
 def main():
     data=json.loads((ROOT/'examples/interactive.json').read_text(encoding='utf-8'))
     html=build(data)
     with sync_playwright() as p:
         b=p.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
+        check_limits(b,data)
         for w in [320,390,1440]:
             q=b.new_page(viewport={'width':w,'height':900})
             q.set_default_timeout(4000)

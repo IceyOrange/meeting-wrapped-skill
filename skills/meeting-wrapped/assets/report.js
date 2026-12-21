@@ -86,6 +86,7 @@ function percent(axis){
 }
 function scoreNote(axis){
  const s=axis.score;
+ if(s.basis==='joint')return axis.key+' · '+s.records+' 条记录，结合主辅功能复核';
  return Object.entries(s.shares).map(([letter,n])=>letter+' '+n+'%').join(' / ')+
   ' · '+s.records+' 条记录，'+Object.keys(s.scenes).length+' 种场景'+(s.basis==='combined'?'（含推断）':'');
 }
@@ -379,7 +380,7 @@ if(d.partners?.length){
   const caption=append(E('span','rank-caption'),name,E('span','rank-topic',p.topic));
   const amount=append(E('span','rank-value'),E('strong','',p.frequency.toLocaleString('zh-CN')),E('small','',unit));
   append(row,E('span','rank-no',String(p.rank).padStart(2,'0')),caption,amount,track);
-  const details=[p.memory,...p.quotes.map(q=>q.map(r=>r.name+'：'+r.text).join('\n')),...duoStats(p)];
+  const details=[...(p.memory?[p.memory]:[]),...p.quotes.map(q=>q.map(r=>r.name+'：'+r.text).join('\n')),...duoStats(p)];
   noteStore.set(row,{title:p.alias+(p.duo?' · '+p.duo:''),note:details.join('\n'),ids:[]});
   item.append(row);list.append(item);
  }

@@ -30,7 +30,7 @@ Python 3.9+；默认内嵌裁剪字体需要 fonttools。没有该包时可用 `
 
 ## 核心数据
 
-录音时长与条数、个人待办与标记完成、话题种类与每小时话题数分三组展示。电脑横排，手机每组一行。详见[固定话题分类和计算方法](skills/meeting-wrapped/references/topics.md)。
+录音时长与条数、个人待办与标记完成、话题种类与每小时话题数分三组展示。电脑横排，手机每组一行。工作与生活共 12 类、36 个子话题。详见[固定话题分类和计算方法](skills/meeting-wrapped/references/topics.md)。
 
 ## 当前阅读与交互
 
@@ -45,7 +45,7 @@ Python 3.9+；默认内嵌裁剪字体需要 fonttools。没有该包时可用 `
 
 每次同时交付网页和图片，不默认制作 PDF。ChatGPT内置查看器不一定接受HTML或执行脚本，不能以浏览器测试通过冒充客户端真机兼容性。
 
-在手动发言人标记充分时，03 末尾可显示一张「和你一起的人」小卡。按接话次数排行，有人缺少完整数据时统一按同场场次比较。横条显示相对频率，悬停、聚焦或点按查看互动故事。互动示例包含四人，基础示例保持六章原样。详见 SKILL.md 的筛选规则。
+同一位手动标记的搭档与本人均能可靠识别并发言，至少两场会议、跨两个日期时，03 末尾可显示一张「和你一起的人」小卡。按接话次数排行，有人缺少完整数据时统一按同场场次比较。横条显示相对频率，悬停、聚焦或点按查看互动故事。互动示例包含四人，基础示例保持六章原样。详见 SKILL.md 的筛选规则。
 
 ## 配乐
 
@@ -53,7 +53,7 @@ Python 3.9+；默认内嵌裁剪字体需要 fonttools。没有该包时可用 `
 
 ## 找回容易漏掉的原话
 
-按[原文与记忆复查](skills/meeting-wrapped/references/context-review.md)逐条检查记录详情中的 memories，用来源片段回看上下文，并复查没有记忆标记的记录。01 可额外展示最长 100 字的完整本人表达。05 只使用适合分享的短句。检索索引仅用于私有工作区。
+按[原文与记忆复查](skills/meeting-wrapped/references/context-review.md)逐条检查记录详情中的 memories，用来源片段回看上下文，并复查没有记忆标记的记录。01 可额外展示最长 100 字的完整本人表达。05 从全部本人表达中精选最多 12 条适合分享的短句。03 可出 0–5 道回忆题。检索索引仅用于私有工作区。
 
 ## 身份与人格
 
@@ -95,7 +95,7 @@ python skills/meeting-wrapped/scripts/check_frontend.py --update-reference
 
 新报告先按[本人证据与场景复核](skills/meeting-wrapped/references/speaker-and-personality.md)给每条个人表达标注 choice。构建器对照本人归属、会议场景和日期复核四维，自动调整填色。旧数据需补齐 choice。再从[16 型的 32 套文案](skills/meeting-wrapped/references/persona-copy.md)中选写贴合本人经历的一套。两种以上场景可用时可展开「换个场景看你」。这是会议行为解读，尚未通过独立人格测评验证。
 
-[互动样例](skills/meeting-wrapped/examples/interactive.json) 展示本人原话、不同场景、话题变化和回忆小题。使用构建示例时将 demo.json 换为 interactive.json。运行 scripts/check_interactive.py 检查交互。新报告缺少完整四维时，先复核本人材料再构建。
+[互动样例](skills/meeting-wrapped/examples/interactive.json) 展示本人原话、不同场景、话题变化和回忆小题。使用构建示例时将 demo.json 换为 interactive.json。运行 scripts/check_interactive.py 检查交互。某维打平时可做[主辅功能联合复核](skills/meeting-wrapped/references/jung.md)，不随机填字母。
 
 ### 直接展示会议人格
 

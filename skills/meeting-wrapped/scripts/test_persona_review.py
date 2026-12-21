@@ -67,3 +67,19 @@ class FourAxisContract(unittest.TestCase):
                 self.assertTrue(0 < score['fillPercent'] < 100)
                 self.assertEqual(sum(score['shares'].values()),100)
                 self.assertEqual(axis['letter'],score['letter'])
+
+    def test_joint_resolution(self):
+        axes=[dict(key=k,evidence=[event(i,l,scene=str(i))]) for i,(k,l) in enumerate(zip(('EI','SN','TF','JP'),'ENTP'),1)]
+        axes[3]['evidence'].append(event(5,'J',scene='5'))
+        for i,role,process in [(1,'dominant','Ne'),(2,'auxiliary','Ti')]:
+            axes[i]['evidence'][0]['choice'].update(processRole=role,process=process)
+        result=calibrated(dict(axes=axes))
+        self.assertEqual(result['code'],'ENTP')
+        self.assertEqual(result['axes'][3]['score']['basis'],'joint')
+        from copy import deepcopy
+        axes[3]['evidence']=deepcopy(axes[1]['evidence'])
+        del axes[3]['evidence'][0]['choice']['side']
+        self.assertEqual(calibrated(dict(axes=axes))['code'],'ENTP')
+        axes[2]['evidence'][0]['choice']['process']='Fi'
+        with self.assertRaises(ValueError):
+            calibrated(dict(axes=axes))

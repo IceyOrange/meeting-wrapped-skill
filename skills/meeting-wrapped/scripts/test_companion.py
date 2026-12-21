@@ -15,9 +15,13 @@ class Companion(unittest.TestCase):
         html=build(self.data,system_fonts=True)
         self.assertIn('一起开了 3 场会',html)
         self.assertNotIn('markedTurns',html)
-        self.rows[0]['markedTurns']=13
+        self.rows[0]['markedTurns']=2
         self.rows.pop()
-        self.assert_hidden()
+        self.data['companion'].pop('memory')
+        self.rows[0].update(selfMarked=False,selfIdentified=True)
+        self.assertIn('一起开了 3 场会',build(self.data,system_fonts=True))
+        self.rows.pop()
+        self.assertIn('一起开了 2 场会',build(self.data,system_fonts=True))
 
     def assert_hidden(self):
         html=build(self.data,system_fonts=True)
@@ -25,6 +29,7 @@ class Companion(unittest.TestCase):
         self.assertNotIn('小满',html)
 
     def test_unmarked(self):
+        self.rows.pop()
         for field in ('selfMarked','partnerMarked'):
             self.rows[0][field]=False
             self.assert_hidden()
@@ -65,7 +70,7 @@ class Companion(unittest.TestCase):
     def test_multiple_qualified_people_only(self):
         person=self.data.pop('companion')
         self.data['companions']=[person,person,dict(person,alias='小乔'),
-                                 dict(person,alias='小雨',meetings=self.rows[:2])]
+                                 dict(person,alias='小雨',meetings=self.rows[:1])]
         html=build(self.data,system_fonts=True)
         payload=json.loads(html.split('<script id="report-data" type="application/json">')[1].split('</script>')[0])
         self.assertEqual([p['alias'] for p in payload['partners']],['小满','小乔'])

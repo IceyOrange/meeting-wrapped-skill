@@ -21,7 +21,10 @@ def review(axis, *, details=False):
         if e['kind'] in ('teamContext', 'organizationBehavior'):
             continue
         r = e.get('choice')
-        if not r or not r['side'] or len(e['sourceIds']) != 1 or r['side'] not in list(key):
+        if (r and 'side' not in r and r.get('process') and r.get('processRole')
+                and len(e['sourceIds'])==1):
+            continue  # A function observation does not imply a direct axis vote.
+        if not r or not r.get('side') or len(e['sourceIds']) != 1 or r['side'] not in list(key):
             raise ValueError(f'{key}: code one choice per personal excerpt and source')
         if r['roleBound']:
             continue
@@ -105,12 +108,74 @@ def prepare(persona):
     return dict(persona,axes=[ordered[k] for k in dimensions])
 
 
+def processes(code):
+    """Return dominant and auxiliary in MBTI type dynamics order."""
+    attitude, perception, judgment, outside = code
+    outer, inner = (judgment, perception) if outside == 'J' else (perception, judgment)
+    pair = (outer+'e', inner+'i')
+    return pair if attitude == 'E' else pair[::-1]
+
+
+def joint_review(axes):
+    """Resolve only indeterminate axes from independent process observations."""
+    from itertools import product
+    keys = ('EI','SN','TF','JP')
+    candidates = [''.join(t) for t in product(*keys)]
+    observations = {}
+    missing = []
+    for i, axis in enumerate(axes):
+        try:
+            letter = review(axis, details=True)['letter']
+            candidates = [c for c in candidates if c[i] == letter]
+        except Unresolved:
+            missing.append(i)
+        for e in axis['evidence']:
+            r = e.get('choice', {})
+            if (not r.get('process') or not r.get('processRole') or r.get('roleBound',True)
+                    or e['kind'] not in ('speakerMapped','selfExpression','selfAuthored')):
+                continue
+            source = e['sourceIds'][0]
+            obs = (r['processRole'],r['process'],r['scene'],r['date'])
+            if source in observations and observations[source] != obs:
+                return {}
+            observations[source] = obs
+    rows = list(observations.values())
+    if not missing or len({r[2] for r in rows})<2:
+        return {}
+    pair = []
+    for role in ('dominant','auxiliary'):
+        values = {r[1] for r in rows if r[0]==role}
+        if len(values)!=1:
+            return {}
+        pair.append(values.pop())
+    matches = [c for c in candidates if processes(c)==tuple(pair)]
+    if len(matches)!=1:
+        return {}
+    scores = {}
+    for i in missing:
+        letter = matches[0][i]
+        # Indirect evidence depends on both roles. Repetition of only one
+        # process cannot compensate for sparse support for the other.
+        counts = Counter(row[0] for row in rows)
+        effective = 2 * min(counts.values())
+        scenes = Counter(row[2] for row in rows)
+        scores[keys[i]] = dict(
+            version='joint-v1', basis='joint', letter=letter,
+            shares=None, records=len(rows), days=len({r[3] for r in rows}),
+            scenes={k:dict(records=v) for k,v in scenes.items()},
+            checks=dict(dominant=pair[0], auxiliary=pair[1], roles=dict(counts)),
+            effectiveRecords=effective, fillPercent=round(50*effective/(effective+2),1))
+    return scores
+
+
 def calibrated(persona):
     result = []
     errors = []
-    for axis in prepare(persona)['axes']:
+    axes = prepare(persona)['axes']
+    joint = joint_review(axes) if any(e.get('choice',{}).get('process') for a in axes for e in a['evidence']) else {}
+    for axis in axes:
         try:
-            score = review(axis,details=True)
+            score = joint.get(axis["key"]) or review(axis,details=True)
         except ValueError as exc:
             errors.append(f"{axis['key']} {exc}")
             continue
