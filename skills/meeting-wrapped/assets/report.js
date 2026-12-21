@@ -82,13 +82,13 @@ if(intro)paragraph(lead,intro,'persona-line',{note:[d.persona.tagline&&d.persona
 persona.append(lead);
 const palettes={EI:['#f5e8d4','#8b5928','内省与交流'],SN:['#eee3f4','#745489','联想与系统'],TF:['#e3eee5','#3f6b56','依据与逻辑'],JP:['#e2edf4','#3e6683','探索与章法']};
 function percent(axis){
- return axis.score.fillPercent+'%';
+ return axis.score.shares ? '倾向 '+axis.score.shares[axis.letter]+'%' : '主辅推断';
 }
 function scoreNote(axis){
  const s=axis.score;
- if(s.basis==='joint')return axis.key+' · '+s.records+' 条记录，结合主辅功能复核';
+ if(s.basis==='joint')return axis.key+' · 把握 '+s.fillPercent+'% · '+s.records+' 条记录，结合主辅功能复核';
  return Object.entries(s.shares).map(([letter,n])=>letter+' '+n+'%').join(' / ')+
-  ' · '+s.records+' 条记录，'+Object.keys(s.scenes).length+' 种场景'+(s.basis==='combined'?'（含推断）':'');
+  ' · 把握 '+s.fillPercent+'% · '+s.records+' 条记录，'+Object.keys(s.scenes).length+' 种场景'+(s.basis==='combined'?'（含推断）':'');
 }
 function axisGlyph(axis,ink){
  const svg=(tag,attrs)=>{
@@ -117,7 +117,7 @@ function axisGlyph(axis,ink){
  glyph.append(title,svg('path',{...shape,'fill-opacity':.09,stroke:ink,'stroke-width':1}),liquid);
  return glyph;
 }
-{const side=E('div'),tabs=E('div','axis-tabs'),panels=[],buttons=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看四维依据');d.persona.axes.forEach((axis,i)=>{const panel=E('article','axis-panel');panel.id='axis-'+axis.key;append(panel,E('h4','',axis.title));paragraph(panel,axis.description,'axis-description',axis);const button=tabButton('', 'axis-tab-'+axis.key,panel);button.className='axis-tab';const colors=palettes[axis.key];button.style.setProperty('--letter-ink',colors[1]);const glyph=axisGlyph(axis,colors[1]);glyph.setAttribute('aria-hidden','true');append(button,glyph,E('span','axis-percent',percent(axis)),E('small','',colors[2]));button.setAttribute('aria-label',axis.key+'：'+axis.letter+'，判断把握'+percent(axis)+'，查看依据');tabs.append(button);buttons.push(button);panels.push(panel)});const legend=E('div','confidence');
+{const side=E('div'),tabs=E('div','axis-tabs'),panels=[],buttons=[];tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','查看四维依据');d.persona.axes.forEach((axis,i)=>{const panel=E('article','axis-panel');panel.id='axis-'+axis.key;append(panel,E('h4','',axis.title));paragraph(panel,axis.description,'axis-description',axis);const button=tabButton('', 'axis-tab-'+axis.key,panel);button.className='axis-tab';const colors=palettes[axis.key];button.style.setProperty('--letter-ink',colors[1]);const glyph=axisGlyph(axis,colors[1]);glyph.setAttribute('aria-hidden','true');append(button,glyph,E('span','axis-percent',percent(axis)),E('small','',colors[2]));button.setAttribute('aria-label',axis.key+'：'+axis.letter+'，'+percent(axis)+'，把握 '+axis.score.fillPercent+'%'+'，查看依据');tabs.append(button);buttons.push(button);panels.push(panel)});const legend=E('div','confidence');
 legend.append(E('b','','判断把握'));
 for(const level of [25,55,85]){
  const mark=E('span','fill-key');
@@ -126,7 +126,7 @@ for(const level of [25,55,85]){
  legend.append(mark);
 }
 legend.append(E('small','','填色越满，把握越大'));
-info(legend,{note:'填色表示判断把握。记录少、说法有分歧或换个场景结论就变，填色会更浅。下方是按场景平衡后的两端占比，不是测评概率。\n'+d.persona.axes.map(scoreNote).join('\n')});
+info(legend,{note:'数字是这一侧在两种倾向中的占比。填色表示判断把握，可以低于一半。记录少、说法有分歧或换个场景结论就变，填色会更浅。下方是按场景平衡后的两端占比，不是测评概率。\n'+d.persona.axes.map(scoreNote).join('\n')});
 side.append(legend,tabs,...panels);persona.append(side);const select=bindTabs(tabs,buttons,panels,index=>{const c=palettes[d.persona.axes[index].key];pc.style.setProperty('--chapter-bg',c[0]);pc.style.setProperty('--chapter-ink',c[1]);persona.style.setProperty('--axis-ink',c[1])});const n=d.persona.axes.findIndex(x=>x.key==='SN');if(n>=0)select(n)}pc.append(persona);
 const facets=A(d.persona.facets);
 if(facets.length){
@@ -413,8 +413,24 @@ function motif(key,color,p=phase){
  const curve=(1-2*Math.abs(p))*32;
  return '<defs><linearGradient id="limb-'+key+'" x2="0" y2="1"><stop offset=".1" stop-color="'+color+'" stop-opacity=".08"/><stop offset=".28" stop-color="'+color+'"/><stop offset=".61" stop-color="'+color+'"/><stop offset=".9" stop-color="'+color+'" stop-opacity=".04"/></linearGradient></defs><g data-phase="'+p+'" transform="translate(82 28) scale(-1 1)" fill="url(#limb-'+key+')"><circle r="24" opacity=".15"/><path d="M0 -24A24 24 0 0 1 0 24C'+curve+' 24 '+curve+' -24 0 -24Z"/></g>';
 }
+const moonNodes=new WeakMap();
 function paintMoon(p){
- for(const [index,panel] of sharePanels.entries()) panel.querySelector('.motif').innerHTML='<svg aria-hidden="true" viewBox="58 2 48 52">'+motif(styleKey+index,styles[styleKey].accent,p)+'</svg>'
+ const c=(1-2*Math.abs(p))*32;
+ for(const [index,panel] of sharePanels.entries()){
+  let m=moonNodes.get(panel);
+  if(!m){
+   const host=panel.querySelector('.motif');
+   host.innerHTML='<svg aria-hidden="true" viewBox="58 2 48 52">'+motif('moon'+index,styles[styleKey].accent,p)+'</svg>';
+   m={group:host.querySelector('g'),path:host.querySelector('path'),stops:host.querySelectorAll('stop')};
+   moonNodes.set(panel,m);
+  }
+  if(m.style!==styleKey){
+   m.stops.forEach(stop=>stop.setAttribute('stop-color',styles[styleKey].accent));
+   m.style=styleKey;
+  }
+  m.group.dataset.phase=p;
+  m.path.setAttribute('d','M0 -24A24 24 0 0 1 0 24C'+c+' 24 '+c+' -24 0 -24Z');
+ }
 }
 let moonSeen=false;
 function changeMoon(key){
@@ -422,12 +438,12 @@ function changeMoon(key){
  stopColorHint();
  const choices=[.18,.32,.5,.72,.9,1].filter(v=>Math.abs(v-phase)>.38);
  const start=Number(sharePanels[shareIndex].querySelector('[data-phase]').dataset.phase);phase=choices[Math.floor(Math.random()*choices.length)];
- styleKey=key;updateShare();
+ styleKey=key;updateShare(true);
  animateMoon(start);
 }
 function animateMoon(start,preview=false){
  cancelAnimationFrame(frame);
- if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){paintMoon(phase);return}
  const time=performance.now(),duration=preview?2400:1450;
  function tick(now){
   const t=Math.max(0,Math.min(1,(now-time)/duration));
@@ -440,7 +456,7 @@ function animateMoon(start,preview=false){
  tick(time)
 }
 const originals=A(d.myQuotes).map(q=>q.text);
-const voices=[...A(d.voiceExtras),...A(d.myQuotes)];
+const voices=[...A(d.voiceExtras),...A(d.myQuotes)].slice(0,6);
 if(voices.length){
  const reel=E('div','voice-reel'),stage=E('div','voice-stage'),controls=E('div','voice-buttons'),counter=E('span','meta');
  let pos=0;
@@ -472,40 +488,53 @@ code.textContent=x.code||d.persona.name;
 heading.append(code);if(x.code||i)heading.append(panel.querySelector('.share-caption'));else panel.querySelector('.share-caption').remove();
 panel.insertBefore(heading,panel.querySelector('.share-quote'));
 if(!i&&(notes.invite||notes.invites?.length))panel.append(P(notes.invites?.[0]||notes.invite,'share-invite'));
-metrics.append(shareFooter());panel.append(metrics);panel.append(E('span','motif'));sharePanels.push(panel)});const shareIndex=0;shareIcon(download,'下载分享卡');toolbar.append(download);shareSection.append(...sharePanels);const downloadStatus=P('','feedback');downloadStatus.classList.add('share-status');downloadStatus.setAttribute('role','status');shareSection.append(downloadStatus);
+metrics.append(shareFooter());panel.append(metrics);panel.append(E('span','motif'));sharePanels.push(panel)});const shareIndex=0;shareIcon(download,'下载分享卡');toolbar.append(download);shareSection.append(...sharePanels);const downloadStatus=P('','feedback');downloadStatus.classList.add('share-status');downloadStatus.setAttribute('role','status');shareSection.append(downloadStatus,P('图片保存不了？截下卡片也能分享。','share-tip'));
 const styles={forest:{label:'草木绿',bg:'#293e2b',ink:'#f3f3ea',accent:'#d8ef98',muted:'#d0dac6'},paper:{label:'纸白',bg:'#f4f0e7',ink:'#293e2b',accent:'#536b3e',muted:'#526148'},purple:{label:'暮紫',bg:'#e8dff0',ink:'#493653',accent:'#745489',muted:'#63516e'}};let styleKey='forest';const quotes=[...new Set(originals)];const savedQuotes=shareItems.map(()=>originals[0]||null);let selectedQuote=savedQuotes[0];const custom=E('div','share-customize'),swatches=E('div','share-swatches'),nextQuote=E('button','share-next');
 swatches.setAttribute('role','group');swatches.setAttribute('aria-label','选择卡片配色');const colorButtons=[];
 for(const [key,v] of Object.entries(styles)){const b=E('button','share-swatch');b.type='button';b.setAttribute('aria-label',v.label);b.title=v.label+' · 换个颜色，看看月相';b.dataset.style=key;b.style.setProperty('--swatch',v.bg);b.append(E('span'));b.addEventListener('click',()=>{changeMoon(key);downloadStatus.textContent='已换成'+v.label+'。'});swatches.append(b);colorButtons.push(b)}
 nextQuote.type='button';nextQuote.setAttribute('aria-label','换一句描述');nextQuote.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9a7.5 7.5 0 0 0-13-3L3 9m0-5v5h5M5 15a7.5 7.5 0 0 0 13 3l3-3m0 5v-5h-5"/></svg>';nextQuote.title='换一句描述';
 custom.append(nextQuote,swatches);const shareHead=shareSection.querySelector('.section-head');shareHead.append(custom,toolbar);
+let fitFrame;
+const sizes=new Map();
 function fitQuotes(){
  for(const panel of sharePanels){
   const q=panel.querySelector('.share-quote');
-  if(!q.clientWidth)continue;
+  const width=q.clientWidth;
+  if(!width)continue;
+  const key=innerWidth+'|'+width+'|'+q.textContent;
+  if(sizes.has(key)){q.style.fontSize=sizes.get(key);continue}
   q.style.fontSize='';
-  let size=parseFloat(getComputedStyle(q).fontSize);
-  while(size>15&&q.scrollHeight>2*parseFloat(getComputedStyle(q).lineHeight)+1){
-   size=Math.max(15,size-.5);
-   q.style.fontSize=size+'px';
+  let low=15,high=parseFloat(getComputedStyle(q).fontSize);
+  const fits=()=>q.scrollHeight<=2*parseFloat(getComputedStyle(q).lineHeight)+1;
+  if(!fits()){
+   while(high-low>.5){
+    const mid=(high+low)/2;
+    q.style.fontSize=mid+'px';
+    if(fits())low=mid;else high=mid;
+   }
+   q.style.fontSize=low+'px';
   }
+  if(sizes.size>80)sizes.clear();
+  sizes.set(key,q.style.fontSize);
  }
 }
-window.addEventListener('resize',fitQuotes);
-document.fonts.ready.then(fitQuotes);
-const updateShare=()=>{closePreview();savedQuotes[shareIndex]=selectedQuote;const c=styles[styleKey];colorButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===styleKey)));sharePanels.forEach((panel,i)=>{panel.dataset.style=styleKey;
+window.addEventListener('resize',()=>{cancelAnimationFrame(fitFrame);fitFrame=requestAnimationFrame(fitQuotes)});
+document.fonts.ready.then(()=>{sizes.clear();fitQuotes()});
+const updateShare=(colorOnly=false)=>{closePreview();savedQuotes[shareIndex]=selectedQuote;const c=styles[styleKey];colorButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===styleKey)));sharePanels.forEach((panel,i)=>{panel.dataset.style=styleKey;
 panel.style.setProperty('--logo-filter',styleKey==='forest'?'invert(1)':'none');panel.style.setProperty('--share-bg',c.bg);panel.style.setProperty('--share-ink',c.ink);panel.style.setProperty('--share-accent',c.accent);panel.style.setProperty('--share-muted',c.muted);const text=savedQuotes[i]||shareItems[i].title;
-panel.querySelector('.share-quote').textContent=text;
+if(colorOnly)return;panel.querySelector('.share-quote').textContent=text;
 const invite=panel.querySelector('.share-invite');
-if(invite)invite.textContent=notes.invites?.[originals.indexOf(text)]||notes.invite||''});cancelAnimationFrame(frame);paintMoon(phase);fitQuotes()};
+if(invite)invite.textContent=notes.invites?.[originals.indexOf(text)]||notes.invite||''});if(!colorOnly){if(!moonNodes.has(sharePanels[0]))paintMoon(phase);fitQuotes()}};
 
 function animateQuote(){
  const q=sharePanels[shareIndex].querySelector('.share-quote');
  if(!q.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  q.getAnimations?.().forEach(a=>a.cancel());
  q.animate([{opacity:.24,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.25,1)'});
+ nextQuote.querySelector('svg').getAnimations().forEach(a=>a.cancel());
  nextQuote.querySelector('svg').animate([{transform:'rotate(-100deg)'},{transform:'rotate(0deg)'}],{duration:380,easing:'ease-out'});
 }
-nextQuote.hidden=quotes.length<2;nextQuote.addEventListener('click',()=>{const now=selectedQuote||shareItems[shareIndex].title,index=quotes.indexOf(now);selectedQuote=quotes[(index+1)%quotes.length];updateShare();animateQuote();downloadStatus.textContent=selectedQuote});updateShare();
+nextQuote.hidden=quotes.length<2;nextQuote.addEventListener('click',()=>{nextQuote.classList.remove('suggest');const now=selectedQuote||shareItems[shareIndex].title,index=quotes.indexOf(now);selectedQuote=quotes[(index+1)%quotes.length];updateShare();animateQuote();downloadStatus.textContent=selectedQuote});updateShare();
 
 // Wait for the palette itself to be visible on short screens.
 let hintObserver;
@@ -518,6 +547,7 @@ if('IntersectionObserver' in window){
   if(entries.some(e=>e.intersectionRatio>=.9)){
    hintObserver.disconnect();
    swatches.classList.add('hint-colors');
+   if(!nextQuote.hidden)nextQuote.classList.add('suggest');
   }
  },{threshold:.9});
  hintObserver.observe(swatches);
@@ -671,7 +701,7 @@ download.addEventListener('click',async()=>{
 
 const end=chapter('closing','To be continued','','green');
 const letter=E('article','personal-letter'),closing=d.closing||{};
-letter.append(P('亲爱的'+(d.meta.demo?'你':d.meta.displayName||'你')+'，','salutation'));
+letter.append(P('亲爱的 '+(d.meta.demo?'你':d.meta.displayName||'你')+'，','salutation'));
 for(const block of d.letterBlocks){
  const source=block.field==='response'?closing:closing[block.field];
  const cls=block.field==='quote'?'letter-quote':block.field==='message'?'letter-wish':'';

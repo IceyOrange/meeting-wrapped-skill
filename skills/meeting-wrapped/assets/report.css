@@ -420,3 +420,23 @@ svg.axis-letter text{font:600 54px Arial,sans-serif}
 .more-people .encounter{--tone:#7155a4;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;overflow-wrap:anywhere;padding:10px 0}
 .more-people .rank-name{font-size:15px}
 .rank-detail p:last-child:not(:first-of-type){font-size:13px;color:#655a70}
+
+/* Keep the four controls as one unit even when the heading has to wrap. */
+#share .share-customize,#share .share-swatches{flex-flow:row nowrap;width:max-content;max-width:none;flex-shrink:0}
+#share .share-next,#share .share-swatch{flex:none}
+#share .share-next{border-radius:50%;color:#28482e;background:#d7e8bd;cursor:pointer}
+#share .share-next:hover{background:#bedb99}
+#share .share-tip{margin:10px auto 0;text-align:center;font:13px/1.6 var(--sans);color:#52604d}
+@keyframes turnHint{0%,100%{transform:rotate(0)}50%{transform:rotate(95deg) scale(1.16)}}
+@media(prefers-reduced-motion:no-preference){
+ #share .share-next.suggest svg{animation:turnHint 1.15s ease-in-out .25s 2}
+}
+@media print{#share .share-customize,#share .share-tip{display:none!important}}
+#report-content :is(h1,h2,h3,h4,.persona-line,.voice-line){text-wrap:balance;overflow-wrap:anywhere;line-break:strict}
+#report-content :is(p,.greeting,.rank-topic,.axis-description){overflow-wrap:anywhere;line-break:strict;text-wrap:pretty}
+#report-content :is(.greeting,.personal-letter,.persona-line,.voice-line,.axis-description){max-inline-size:38em}
+#personality .axis-percent{font-size:clamp(11px,2.8vw,15px);white-space:nowrap;letter-spacing:0}
+@container(max-width:301px){
+ #share .share-customize{justify-self:start}
+ #share .share-next,#share .share-swatch{width:clamp(30px,13cqw,38px)}
+}

@@ -55,6 +55,9 @@ def main():
             assert q.locator('.share-logo').first.evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgba(0, 0, 0, 0)'
             assert q.locator('.share-next').evaluate('e=>!e.textContent.trim() && !!e.getAttribute("aria-label")')
             assert q.evaluate('''()=>{const y=s=>{const r=document.querySelector("#share "+s).getBoundingClientRect();return r.top+r.height/2};return innerWidth<360 || Math.abs(y("h2")-y(".share-customize"))<4}''')
+            assert q.locator('.share-customize button').evaluate_all(
+                'bs=>bs.length===4 && new Set(bs.map(b=>Math.round(b.getBoundingClientRect().top))).size===1')
+            assert q.locator('.share-tip').is_visible()
             colors=[]
             for key in ['EI','SN','TF','JP']:
                 action=q.locator('#axis-tab-'+key);action.tap() if mobile else action.click();colors.append(q.locator('#personality').evaluate('(e)=>getComputedStyle(e).backgroundColor'))

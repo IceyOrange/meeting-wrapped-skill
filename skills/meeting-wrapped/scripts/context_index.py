@@ -73,6 +73,12 @@ def index(journal, people=None, account_name='', zone=None):
     if coverage['kind']=='recording' and not counts['linked'] and any(
             b['kind']=='selfHint' and b['indices'] and not b['conflict'] for b in speakers['bindings']):
         coverage['flags'].append('selfWithoutLinkedMemory')
+    # Keep recall independent of the six published excerpts. Never lose short turns.
+    candidates=set(speakers['extraSelfIndices']) | set(speakers['selfDisplayIndices'])
+    for binding in speakers['bindings']:
+        if binding['kind'] in ('selfHint','checkSelf'):
+            candidates.update(binding['indices'])
+    speakers['reviewSelfIndices']=sorted(candidates-blocked)
     return dict(coverage=coverage,journalId=journal['id'],speakerReview=speakers,
                 segments=len(segments),memoryCounts=dict(counts),
                 restrictedIndices=sorted(blocked),review=order)

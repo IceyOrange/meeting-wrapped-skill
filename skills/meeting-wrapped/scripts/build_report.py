@@ -452,6 +452,37 @@ def with_todos(data,pages):
     return dict(data,metrics=metrics)
 
 
+def verify_spoken_edit(original, text):
+    """Only delete disfluencies/restarts and edit punctuation. Never add content."""
+    def words(t):
+        return re.sub(r'[，。！？、,!?；;：:“”「」…\s]', '', t)
+    raw,clean=words(original),words(text)
+    if not clean or len(text)>60:
+        raise ValueError('Select a shorter complete thought')
+    # Keep numeric values, negation, conditions and uncertainty in the same order.
+    protected=r'不|没|无|别|未|非|只要|除非|如果|可能|也许|大概|应该|必须|有时|似乎|\d+'
+    if re.findall(protected,raw)!=re.findall(protected,clean):
+        raise ValueError('Edit changes a qualifier or number')
+    from difflib import SequenceMatcher
+    for op,a,b,_,_ in SequenceMatcher(None,raw,clean,autojunk=False).get_opcodes():
+        if op=='equal':
+            continue
+        part=raw[a:b]
+        noise=r'(?:嗯|呃|唔|啊|哎|呦|哟|那个|就是|这个嘛)+'
+        filler=re.fullmatch(noise,part)
+        rest=re.sub('^'+noise+'|'+noise+'$', '',part)
+        repeat=bool(rest) and (raw[b:].startswith(rest) or raw[:a].endswith(rest))
+        if op!='delete' or not (filler or repeat):
+            raise ValueError('Select a verbatim excerpt or only remove filler and repetitions')
+
+
+def apply_account(data,info):
+    name=(info.get('name') or '').strip()
+    if not name:
+        raise ValueError('Moonix account has no display name')
+    return dict(data,meta=dict(data['meta'],displayName=name,demo=False))
+
+
 def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
     if todo_pages is not None:
         data=with_todos(data,todo_pages)
@@ -523,7 +554,9 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
         if not key or key in seen_quotes:
             raise ValueError('Repeated or empty personal quote')
         seen_quotes.add(key)
-        if not q['text'].strip() or q['text'] not in sources.get(q['sourceIds'][0],{}).get('excerpt',''):
+        if 'original' in q:
+            verify_spoken_edit(q['original'],q['text'])
+        if not q['text'].strip() or q.get('original',q['text']) not in sources.get(q['sourceIds'][0],{}).get('excerpt',''):
             raise ValueError('Personal quote must match the cited source excerpt')
     for axis in data['persona'].get('axes',[]):
         for e in axis['evidence']:
@@ -547,11 +580,16 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
         persona['name']=persona['name'] or '会议中的你'
     for field in ('myQuotes','voiceExtras'):
         if data.get(field):
-            data[field]=[dict(text=q['text'],sourceIds=q['sourceIds']) for q in data[field]]
+            data[field]=[dict(text=q['text'],sourceIds=q['sourceIds'],**({'note':'口语略作整理，原文见下方。'} if q.get('original') else {})) for q in data[field]]
     notes=dict(data.get('reflections',{}))
     if not notes.get('hello'):
         name='' if data['meta'].get('demo') else data['meta'].get('displayName','')
         notes['hello']=('嗨，'+name+'。' if name else '嗨，见字如面。')+'\n岁末了，想陪你回听几段声音。'
+    if not data['meta'].get('demo') and data['meta'].get('displayName'):
+        lines=notes['hello'].splitlines()
+        if len(lines)>1:
+            lines[0]='亲爱的 '+data['meta']['displayName'].strip()+'，'
+        notes['hello']='\n'.join(lines)
     if not data.get('myQuotes'):
         notes.pop('invites',None)
     data=dict(data,reflections=notes)
@@ -576,19 +614,22 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
     return html
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('data',type=Path);ap.add_argument('output',type=Path);ap.add_argument('--system-fonts',action='store_true',help='Lightweight offline mode with platform fonts');ap.add_argument('--logo',type=Path,help='Exact logo file; embedded without redrawing');ap.add_argument('--full-fonts',action='store_true',help='Skip optional fontTools subsetting');ap.add_argument('--todos',type=Path,help='Unfiltered moonix_list_my_todos response page or array of pages');ap.add_argument('--scores',type=Path,help='Write aggregate MeetingBTI scores without excerpts');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('data',type=Path);ap.add_argument('output',type=Path);ap.add_argument('--system-fonts',action='store_true',help='Lightweight offline mode with platform fonts');ap.add_argument('--logo',type=Path,help='Exact logo file; embedded without redrawing');ap.add_argument('--full-fonts',action='store_true',help='Skip optional fontTools subsetting');ap.add_argument('--todos',type=Path,help='Unfiltered moonix_list_my_todos response page or array of pages');ap.add_argument('--scores',type=Path,help='Write aggregate MeetingBTI scores without excerpts');ap.add_argument('--account-info',type=Path);args=ap.parse_args()
     try:
-        if args.scores and args.scores.resolve() in {x.resolve() for x in (args.data,args.output,args.todos) if x}:
+        if args.scores and args.scores.resolve() in {x.resolve() for x in (args.data,args.output,args.todos,args.account_info) if x}:
             raise ValueError('Choose a distinct path for --scores')
         from report_bundle import publish, paths, IMAGES
         images, archive = paths(args.output)
         if args.output.suffix.lower() not in ('.html','.htm'):
             raise ValueError('Choose an HTML output file')
         outputs = [args.output,archive,*(images/n for n in IMAGES)]
-        inputs = [args.data,args.todos,args.logo,args.scores]
+        inputs = [args.data,args.todos,args.logo,args.scores,args.account_info]
         if {p.resolve() for p in outputs} & {p.resolve() for p in inputs if p}:
             raise ValueError('Bundle paths must be distinct from inputs and scores')
-        result=build(json.loads(args.data.read_text(encoding='utf-8')),args.full_fonts,args.logo,args.system_fonts,json.loads(args.todos.read_text(encoding="utf-8")) if args.todos else None)
+        data=json.loads(args.data.read_text(encoding='utf-8'))
+        if args.account_info:
+            data=apply_account(data,json.loads(args.account_info.read_text(encoding='utf-8')))
+        result=build(data,args.full_fonts,args.logo,args.system_fonts,json.loads(args.todos.read_text(encoding="utf-8")) if args.todos else None)
         publish(args.output,result)
         if args.scores:
             payload=result.split('<script id="report-data" type="application/json">',1)[1].split('</script>',1)[0]

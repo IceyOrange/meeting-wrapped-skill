@@ -3,7 +3,7 @@ import argparse
 import json
 import re
 from pathlib import Path
-from build_report import build, letter_paragraphs, task_name
+from build_report import apply_account, build, letter_paragraphs, task_name
 
 
 def check_writing(data):
@@ -32,8 +32,11 @@ def main():
     parser.add_argument('data',type=Path)
     parser.add_argument('html',type=Path)
     parser.add_argument('--todos',type=Path)
+    parser.add_argument('--account-info',type=Path)
     args=parser.parse_args()
     data=json.loads(args.data.read_text(encoding='utf-8'))
+    if args.account_info:
+        data=apply_account(data,json.loads(args.account_info.read_text(encoding='utf-8')))
     try:check_writing(data)
     except ValueError as exc:raise SystemExit(str(exc))
     pages=json.loads(args.todos.read_text(encoding='utf-8')) if args.todos else None

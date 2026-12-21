@@ -30,6 +30,7 @@ def check_limits(browser, original):
         if i<4:
             page.locator('.recall .angle-next').click()
     assert not page.locator('.recall .angle-next').count()
+    assert page.locator('.voice-buttons .meta').inner_text().endswith('/ 6')
     for quote in data['myQuotes']:
         assert page.locator('.share-quote').first.text_content()==quote['text']
         page.locator('.share-next').click()

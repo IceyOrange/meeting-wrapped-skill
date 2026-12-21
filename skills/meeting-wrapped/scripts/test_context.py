@@ -75,3 +75,36 @@ class SummaryScan(unittest.TestCase):
             review=index(journal,account_name='Tester')['speakerReview']
             self.assertEqual(review['bindings'][0]['kind'],expected)
             self.assertEqual(review['selfDisplayIndices'],[1])
+
+
+class VoiceReview(unittest.TestCase):
+    def test_edit_and_account(self):
+        from build_report import apply_account
+        d=json.loads((ROOT/'examples/interactive.json').read_text())
+        d=apply_account(d,dict(name='Case User',email='private@example.org'))
+        q=d['voiceExtras'][0]
+        q['original']='嗯，就是'+q['text']
+        next(s for s in d['sources'] if s['id']==q['sourceIds'][0])['excerpt']+=q['original']
+        html=build(d,system_fonts=True)
+        self.assertIn('亲爱的 Case User，',html)
+        self.assertNotIn('private@example.org',html)
+        self.assertIn('口语略作整理',html)
+        q['original']='嗯，缺少原文。'
+        q['text']='缺少原文。'
+        with self.assertRaisesRegex(ValueError,'Personal quote'):
+            build(d,system_fonts=True)
+
+    def test_minimal_edits(self):
+        from build_report import verify_spoken_edit
+        verify_spoken_edit('嗯，我想，我想先把地图收起来。','我想先把地图收起来。')
+        verify_spoken_edit('我我觉得，嗯，不一定。','我觉得，不一定。')
+        for text in ['我觉得可以。','我觉得不可能。','我觉得不一定要做。']:
+            with self.assertRaises(ValueError):
+                verify_spoken_edit('我觉得不一定。',text)
+
+    def test_all_self_paths(self):
+        d=dict(id='j',transcript_segments=[
+            dict(speaker='a',text='嗯'),dict(speaker='b',text='好',is_user=True),
+            dict(speaker='c',text='明天',speaker_display_name='Tester（你）')],
+            speaker_summary=dict(speakers=[dict(speaker='a',name='我',is_user=True)]))
+        self.assertEqual(index(d)['speakerReview']['reviewSelfIndices'],[0,1,2])

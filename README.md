@@ -53,7 +53,7 @@ Python 3.9+；默认内嵌裁剪字体需要 fonttools。没有该包时可用 `
 
 ## 找回容易漏掉的原话
 
-按[原文与记忆复查](skills/meeting-wrapped/references/context-review.md)逐条检查记录详情中的 memories，用来源片段回看上下文，并复查没有记忆标记的记录。01 可额外展示最长 100 字的完整本人表达。05 从全部本人表达中精选最多 12 条适合分享的短句。03 可出 0–5 道回忆题。检索索引仅用于私有工作区。
+按[原文与记忆复查](skills/meeting-wrapped/references/context-review.md)逐条检查记录详情中的 memories，用来源片段回看上下文，并复查没有记忆标记的记录。01 [精选最多 6 条本人表达](skills/meeting-wrapped/references/voice-editing.md)，去掉口头重复时保留可查原文。字母下显示偏好占比，填色表示判断把握。05 从全部本人表达中精选最多 12 条适合分享的短句。03 可出 0–5 道回忆题。检索索引仅用于私有工作区。
 
 ## 身份与人格
 
