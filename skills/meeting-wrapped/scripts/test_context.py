@@ -64,3 +64,14 @@ class SummaryScan(unittest.TestCase):
         self.assertEqual(len(record('f','SPEAKER_01','private-1','发言者 1')),1)
         self.assertNotIn('小林',str(b))
         self.assertNotIn('private-1',str(b))
+
+    def test_app_and_api_self_labels(self):
+        for label, flag, expected in [('我',True,'selfHint'),('你',True,'selfHint'),
+                ('Tester（你）',True,'selfHint'),('Tester (你)',False,'checkSelf'),
+                ('Tester',True,'checkSelf'),('Other（你）',True,'checkSelf')]:
+            journal=dict(id='j',speaker_summary=dict(speakers=[
+                dict(speaker='S',name=label,is_user=flag,person_id='p')]),
+                transcript_segments=[dict(speaker='S',text='你说呢'),dict(speaker='S',speaker_display_name='Tester（你）',text='好')])
+            review=index(journal,account_name='Tester')['speakerReview']
+            self.assertEqual(review['bindings'][0]['kind'],expected)
+            self.assertEqual(review['selfDisplayIndices'],[1])

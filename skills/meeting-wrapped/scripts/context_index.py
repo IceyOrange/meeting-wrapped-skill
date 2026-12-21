@@ -18,7 +18,7 @@ CUES = {
 }
 
 
-def index(journal, people=None):
+def index(journal, people=None, account_name=''):
     segments=journal.get('transcript_segments') or []
     positions={s['id']:i for i,s in enumerate(segments) if s.get('id')}
     counts=Counter()
@@ -66,7 +66,7 @@ def index(journal, people=None):
     for group in buckets:
         group.sort(key=lambda r:('interesting' in r['tags'],len(r['tags'])),reverse=True)
     order=[g[n] for n in range(max(map(len,buckets))) for g in buckets if n<len(g)]
-    return dict(journalId=journal['id'],speakerReview=summary_review(journal,people if people is not None else {}),segments=len(segments),memoryCounts=dict(counts),
+    return dict(journalId=journal['id'],speakerReview=summary_review(journal,people if people is not None else {},account_name),segments=len(segments),memoryCounts=dict(counts),
                 restrictedIndices=sorted(blocked),review=order)
 
 
@@ -75,7 +75,9 @@ if __name__=='__main__':
     parser.add_argument('directory',type=Path)
     parser.add_argument('output',type=Path)
     parser.add_argument('--expected',type=int,help='Distinct journal count from all list pages')
+    parser.add_argument('--account-info',type=Path,help='Private moonix_get_info JSON for self label checks')
     args=parser.parse_args()
+    account_name=json.loads(args.account_info.read_text(encoding='utf-8')).get('name','') if args.account_info else ''
     files=sorted(args.directory.glob('*.json'))
     if not files:
         parser.error('Expected one Moonix journal detail JSON per file')
@@ -86,7 +88,7 @@ if __name__=='__main__':
     with args.output.open('x',encoding='utf-8') as out:
         args.output.chmod(0o600)
         for f in files:
-            result=index(json.loads(f.read_text(encoding='utf-8')),people)
+            result=index(json.loads(f.read_text(encoding='utf-8')),people,account_name)
             jid=result['journalId']
             if jid in seen:
                 parser.error('Duplicate journal ID, deduplicate and rebuild the private index')

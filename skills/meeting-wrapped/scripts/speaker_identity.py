@@ -22,7 +22,20 @@ def resolve_speaker(segment,journal_id,*,user_person_ids=(),user_aliases=(),bind
     return {'state':state,'evidence':[x[1] for x in evidence]}
 
 
-def summary_review(journal, people):
+def self_label(value, account_name=''):
+    """UI labels are hints, never proof from a mention in transcript text."""
+    label = unicodedata.normalize('NFKC', norm(value))
+    account = unicodedata.normalize('NFKC', norm(account_name))
+    marker = re.fullmatch(r'(.*?)\s*\(\s*(?:你|我|本人)\s*\)', label)
+    if marker:
+        base = marker.group(1).strip()
+        return 'review' if base and account and base != account else 'marked'
+    if label in ('我','本人','你'):
+        return 'marked'
+    return 'review' if account and label == account else None
+
+
+def summary_review(journal, people, account_name=''):
     """Private review hints only. Keep names, person IDs and text out of the index."""
     summary = journal.get('speaker_summary') or {}
     speakers = summary.get('speakers') or []
@@ -35,8 +48,9 @@ def summary_review(journal, people):
         pid = str(entry.get('person_id') or '').strip()
         if not key:
             continue
-        if name in ('我','本人') and entry.get('is_user') is True:
-            kind = 'selfHint'
+        marker = self_label(name, account_name)
+        if marker:
+            kind = 'selfHint' if marker=='marked' and entry.get('is_user') is True else 'checkSelf'
         elif (pid and name and name not in ('我','本人','未知','匿名','unknown','未命名')
               and not re.fullmatch(r'(speaker|发言者|发言人|说话人|说话者)[ _-]*\d*', name)):
             kind = 'checkSelf' if entry.get('is_user') is True else 'named'
@@ -47,9 +61,14 @@ def summary_review(journal, people):
         labels[key] = (slot,pid,kind)
 
     matched = {key:[] for key in labels}
+    display_hints = []
     for i, segment in enumerate(segments):
         key = norm(segment.get('speaker'))
         pid = str(segment.get('person_id') or '').strip()
+        if self_label(segment.get('speaker_display_name'), account_name):
+            display_hints.append(i)
+            if key in labels and labels[key][2]=='named':
+                conflicts.add(key)
         if key not in labels or not (segment.get('text') or '').strip():
             continue
         if pid and labels[key][1] and pid != labels[key][1]:
@@ -62,4 +81,4 @@ def summary_review(journal, people):
         if pid:
             row['personKey'] = people.setdefault(pid, len(people)+1)
         rows.append(row)
-    return dict(summaryPresent=bool(speakers), bindings=rows)
+    return dict(summaryPresent=bool(speakers), bindings=rows, selfDisplayIndices=display_hints)

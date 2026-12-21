@@ -17,7 +17,7 @@ description: 基于单一用户的 Moonix 录音、摘要、原文、speaker 标
 
 ## 每次生成必做
 
-**先执行 [原文与记忆复查](references/context-review.md)，逐条检查详情内的 memories，用 `python scripts/context_index.py details review.jsonl --expected N` 建私有索引（N 为列表去重数），每次重新获取详情，逐条复核 speakerReview，复查未命中的记录。**
+**先执行 [原文与记忆复查](references/context-review.md)，逐条检查详情内的 memories，用 `python scripts/context_index.py details review.jsonl --expected N --account-info info.json` 建私有索引（N 为列表去重数，info.json 为私有 moonix_get_info 结果，缺失则略去 --account-info 参数），每次重新获取详情，逐条复核 speakerReview，复查未命中的记录。**
 
 **写正文前先读并执行 [跨年信写作提示词](references/writing-prompt.md)。** 先写 06，再写问候和 01–05，最后按阅读顺序通读重写。保留 06。以朋友的口吻，从一件真实的小事写到它为什么值得感谢，再把这份善意还给读者，落在具体的新年愿望上。称呼和落款由页面添加。response 和 messageIntro 各一段，message 用空行分段。禁止直接套用示例。
 
