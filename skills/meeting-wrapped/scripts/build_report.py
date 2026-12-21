@@ -240,9 +240,7 @@ def companion_card(pair,sources):
     """Count only distinct, reliably attributed meetings with the same person."""
     if not pair:
         return None
-    alias, memory = pair['alias'].strip(), pair.get('memory','').strip()
-    if not alias or re.fullmatch(r'(?:speaker|发言人|说话人|未知|匿名|我|本人)[ _-]*[0-9]*',alias,re.I):
-        return None
+    memory = pair.get('memory','').strip()
     dates = {}
     qualified = {}
     for m in pair['meetings']:
@@ -260,7 +258,16 @@ def companion_card(pair,sources):
             continue
         dates[sid] = day
         qualified[sid] = m
-    if len(dates)<2 or len(set(dates.values()))<2:
+    ordered = sorted(dates,key=dates.get,reverse=True)
+    marked = [qualified[s]['markedName'].strip() for s in ordered if qualified[s].get('markedName')]
+    alias = marked[0] if marked else pair.get('alias','').strip()
+    if not alias or re.fullmatch(r'(?:speaker|发言者|发言人|说话人|未知|匿名|我|你|本人)[ _-]*[0-9]*',alias,re.I):
+        return None
+    moments = [dates[s].strftime('%m.%d')+'  '+qualified[s]['moment'].strip()
+               for s in ordered if qualified[s].get('moment','').strip()][:3]
+    if len(set(dates.values()))<2:
+        if marked and moments:
+            return dict(alias=alias,moments=moments,topic=pair.get('topic',''),singleDay=True)
         return None
     quotes = []
     for quote in [pair.get('dialogue'), *pair.get('dialogues', [])]:
@@ -285,7 +292,10 @@ def companion_card(pair,sources):
     else:
         stats.update({key:sum(m['exchange'][key] for m in meetings) for key in ('replies','characters','words','seconds')})
     dialogue = quotes[0] if quotes else None
-    return dict(title='和你一起的人',alias=alias,memory=memory,dialogue=dialogue,quotes=quotes,stats=stats,topic=pair.get('topic','').strip(),duo=pair.get('duo',''),
+    if not moments and not memory and not quotes:
+        moments = [dates[s].strftime('%m.%d')+'  '+sources[s]['title']
+                   for s in ordered if sources[s].get('title')][:3]
+    return dict(title='和你一起的人',alias=alias,memory=memory,moments=moments,dialogue=dialogue,quotes=quotes,stats=stats,topic=pair.get('topic','').strip(),duo=pair.get('duo',''),
                 count=f'一起开了 {len(dates)} 场会',sourceIds=list(dates))
 
 
@@ -470,10 +480,14 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
     if 'companion' in data:
         pairs=[*pairs,data.pop('companion')]
     people={}
+    singles={}
     for pair in pairs:
         person=companion_card(pair,sources)
         if person:
-            key=person['alias'].casefold()
+            key=pair.get('personKey',person['alias'].casefold())
+            if person.pop('singleDay',False):
+                singles[key]=person
+                continue
             if key not in people or len(person['sourceIds'])>len(people[key]['sourceIds']):
                 people[key]=person
     if people:
@@ -491,6 +505,7 @@ def build(data,full_fonts=False,logo=None,system_fonts=False,todo_pages=None):
                 rank=i+1
             person.update(rank=rank,ratio=ratio)
         data['partners']=group
+        data['encounters']=[v for k,v in singles.items() if k not in people]
     memories=[]
     for q in data.get('recall',[]):
         if len(set(x.strip() for x in q['options']))!=len(q['options']) or q['answer']>=len(q['options']):

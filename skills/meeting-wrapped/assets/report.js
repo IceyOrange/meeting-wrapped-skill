@@ -380,11 +380,24 @@ if(d.partners?.length){
   const caption=append(E('span','rank-caption'),name,E('span','rank-topic',p.topic));
   const amount=append(E('span','rank-value'),E('strong','',p.frequency.toLocaleString('zh-CN')),E('small','',unit));
   append(row,E('span','rank-no',String(p.rank).padStart(2,'0')),caption,amount,track);
-  const details=[...(p.memory?[p.memory]:[]),...p.quotes.map(q=>q.map(r=>r.name+'：'+r.text).join('\n')),...duoStats(p)];
+  const details=[...(p.memory?[p.memory]:[]),...A(p.moments),...p.quotes.map(q=>q.map(r=>r.name+'：'+r.text).join('\n')),...duoStats(p)];
   noteStore.set(row,{title:p.alias+(p.duo?' · '+p.duo:''),note:details.join('\n'),ids:[]});
   item.append(row);list.append(item);
  }
- append(card,head,list);themes.append(card);
+ append(card,head,list);
+ if(d.encounters?.length){
+  const more=E('details','more-people');
+  more.append(E('summary','','还记得这些对话吗？ · '+d.encounters.length+' 人'));
+  for(const p of d.encounters){
+   const row=E('button','partner-row encounter');
+   row.type='button';row.setAttribute('aria-expanded','false');
+   append(row,E('strong','rank-name',p.alias),E('span','rank-topic',p.topic||'查看对话'),E('span','','↗'));
+   noteStore.set(row,{title:p.alias,note:p.moments.join('\n'),ids:[]});
+   more.append(row);
+  }
+  card.append(more);
+ }
+ themes.append(card);
 }
 const ins=chapter('inspiration','我的碎碎念','','amber'),egg=E('div','egg'),eggLead=append(E('div','egg-lead'),E('h3','',d.inspiration.title),P(d.inspiration.description)),eggItems=E('div','egg-stories');A(d.inspiration.items).forEach(x=>{const item=append(E('article','egg-item'),E('time','meta',x.date));const title=E('h4','',x.title);info(title,x);append(item,title,P(x.description));eggItems.append(item)});append(egg,eggLead,eggItems.childElementCount?eggItems:null);ins.append(egg);respond(ins,notes.life);
 

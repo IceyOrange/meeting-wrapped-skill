@@ -75,3 +75,22 @@ class Companion(unittest.TestCase):
         payload=json.loads(html.split('<script id="report-data" type="application/json">')[1].split('</script>')[0])
         self.assertEqual([p['alias'] for p in payload['partners']],['小满','小乔'])
         self.assertNotIn('小雨',html)
+
+    def test_original_label_and_single_day(self):
+        first=self.data.pop('companion')
+        first['alias']='擅改称呼'
+        first['personKey']=1
+        for row in first['meetings']:
+            row.update(markedName='River',moment='两人比较了两种找反馈的方法。')
+        second=dict(personKey=2,meetings=[dict(first['meetings'][0],markedName='小江')])
+        other=dict(first,personKey=3)
+        self.data['companions']=[first,second,other]
+        html=build(self.data,system_fonts=True)
+        data=json.loads(html.split('<script id="report-data" type="application/json">')[1].split('</script>')[0])
+        self.assertEqual([p['alias'] for p in data['partners']],['River','River'])
+        self.assertEqual(data['encounters'][0]['alias'],'小江')
+        self.assertIn('找反馈',data['partners'][0]['moments'][0])
+        self.assertNotIn('擅改称呼',html)
+        self.assertNotIn('personKey',html)
+        self.data['companions']=[second]
+        self.assertNotIn('小江',build(self.data,system_fonts=True))

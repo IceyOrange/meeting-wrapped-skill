@@ -414,3 +414,9 @@ svg.axis-letter text{font:600 54px Arial,sans-serif}
  .rank-no{font-size:15px;padding-top:2px}
  .rank-track{height:7px}
 }
+
+.more-people{margin-top:10px;color:#584568}
+.more-people summary{cursor:pointer;font:500 14px/2 var(--sans);padding:5px 0}
+.more-people .encounter{--tone:#7155a4;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;overflow-wrap:anywhere;padding:10px 0}
+.more-people .rank-name{font-size:15px}
+.rank-detail p:last-child:not(:first-of-type){font-size:13px;color:#655a70}
